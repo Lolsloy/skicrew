@@ -141,6 +141,12 @@ nav .dot{position:absolute;top:9px;left:calc(50% + 9px);width:10px;height:10px;b
 .sheet .sh{display:flex;align-items:center;gap:10px;padding:8px 16px 8px;flex-wrap:wrap}
 .sheet .sh h3{font-size:26px;flex:1}
 .sheet .sb{overflow:auto;padding:0 16px 20px}
+#bCompass{position:absolute;left:12px;top:calc(var(--top) + 136px);z-index:500;width:46px;height:46px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;color:var(--ink);background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:var(--sh-lg);animation:popIn .45s var(--ease) both;transition:box-shadow .25s,background .25s}
+#bCompass svg{width:30px;height:30px;transition:transform .15s linear}
+#bCompass span{position:absolute;top:-3px;font:700 9px Jost;color:#d92d20;opacity:0}
+#bCompass.follow{background:var(--brand);color:#fff;box-shadow:0 0 0 4px color-mix(in srgb,var(--brand) 30%,transparent),var(--sh-lg)}
+#bCompass.follow svg path:last-of-type{fill:#fff}
+.headcone{width:130px;height:130px;margin:-48px 0 0 -48px;background:conic-gradient(from -30deg,#1b77a1 0deg 60deg,transparent 60deg);-webkit-mask:radial-gradient(circle,#000 0 30%,#000b 46%,transparent 71%);mask:radial-gradient(circle,#000 0 30%,#000b 46%,transparent 71%);pointer-events:none;transition:transform .2s linear}
 .leaflet-control-attribution{font-size:10px!important;line-height:1.5;max-width:calc(100vw - 20px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:8px 0 0 0}
 .lgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .lgrid button{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;min-height:0;border-radius:18px;overflow:hidden;background:var(--card);border:2px solid var(--line);color:var(--ink);text-align:left;animation:popIn .4s var(--ease) both;transition:border-color .2s,transform .2s}
@@ -366,6 +372,7 @@ nav .dot{position:absolute;top:9px;left:calc(50% + 9px);width:10px;height:10px;b
         <div class="pill where"><b id="hWhere">Warte auf GPS …</b><span class="mute" id="hSub"></span></div>
       </div>
       <button id="areaChip" class="chip pill" aria-label="Skigebiet wählen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 20 9 7l4 6 2-3 7 10z"/></svg><b id="areaName">Rittisberg</b> ▾</button>
+      <button id="bCompass" aria-label="Karte nach Norden ausrichten" title="Norden / Blickrichtung"><svg viewBox="0 0 40 40" id="needle"><path d="M20 4 26 20H14z" fill="#d92d20"/><path d="M20 36 14 20h12z" fill="currentColor" opacity=".55"/><circle cx="20" cy="20" r="2.4" fill="var(--card)"/></svg><span id="compassN">N</span></button>
       <div class="fab">
         <button id="bArea" aria-label="Ganzes Skigebiet zeigen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 20 9 7l4 6 2-3 7 10z"/><path d="M7.5 10.5 9 12l1.5-1.5"/></svg></button>
         <button id="bLayers" aria-label="Kartenstil wählen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3 2 8.5 12 14l10-5.5z"/><path d="m2 13 10 5.5L22 13"/><path d="m2 17.5 10 5.5 10-5.5" opacity=".5"/></svg></button>
@@ -489,6 +496,7 @@ nav .dot{position:absolute;top:9px;left:calc(50% + 9px);width:10px;height:10px;b
 <div id="modal" class="modal hidden"><div class="card"><h3 id="mTitle"></h3><p id="mText" style="margin:0"></p><div id="mBody"></div><div class="row" id="mBtns"></div></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/leaflet-rotate@0.2.8/dist/leaflet-rotate.js" integrity="sha384-MtIdllebpZyms2pw9K3YJl8BEqrKNQCdSFAySjeglab6z2PkeFdF4Lb9cDsnxQuG" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script>
 {
@@ -695,6 +703,44 @@ document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>tab(b.dataset
 function tab(v){document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));{const sec=$(v);sec.classList.add('enter');clearTimeout(sec._t);sec._t=setTimeout(()=>sec.classList.remove('enter'),800)}document.querySelectorAll('.view').forEach(s=>s.classList.toggle('hidden',s.id!==v));if(v==='vMap')setTimeout(()=>map.invalidateSize(),50);if(v==='vChat'){$('chatDot').classList.add('hidden');unread[chan]=0;renderMessages();scrollChat()}if(v==='vStats'){loadRuns().then(renderStats)}if(v==='vAdmin')renderAdmin()}
 
 /* ---------- map ---------- */
+/* Drehen + Kompass: 2 Finger drehen die Karte. Knopf: gedreht -> Norden; Norden -> Blickrichtung folgen. */
+let heading=null,headSrc=null,follow=false,headMarker=null,orientOn=false,lastHeadT=0;
+const canRotate=()=>map&&typeof map.setBearing==='function';
+function bearingDeg(){return canRotate()?(map.getBearing()||0):0}
+function updateCompass(){const b=bearingDeg();$('needle').style.transform='rotate('+b+'deg)';$('bCompass').style.opacity=(!follow&&Math.abs(((b+180)%360)-180)<1)?.85:1;drawHead()}
+function drawHead(){if(heading==null||!myPos||!map){if(headMarker){map.removeLayer(headMarker);headMarker=null}return}
+  const ang=heading+bearingDeg();
+  if(!headMarker){headMarker=L.marker(myPos,{icon:L.divIcon({className:'',iconSize:[34,34],iconAnchor:[17,17],html:'<div class="headcone"></div>'}),interactive:false,zIndexOffset:900}).addTo(map)}
+  else headMarker.setLatLng(myPos);
+  const el=headMarker.getElement()?.querySelector('.headcone');if(el)el.style.transform='rotate('+ang+'deg)'}
+function setHeading(h,src){if(h==null||isNaN(h))return;
+  /* beim Fahren gewinnt die GPS-Richtung, das Handy steckt dann meist in der Jacke */
+  if(src==='compass'&&headSrc==='gps'&&Date.now()-lastHeadT<4000)return;
+  heading=(h%360+360)%360;headSrc=src;lastHeadT=Date.now();
+  if(follow&&canRotate()){map.setBearing(360-heading);if(myPos)map.panTo(myPos,{animate:false})}
+  drawHead()}
+function onOrient(e){let h=null;
+  if(typeof e.webkitCompassHeading==='number')h=e.webkitCompassHeading;
+  else if(e.absolute&&typeof e.alpha==='number')h=360-e.alpha;
+  else return;
+  h+=(screen.orientation&&screen.orientation.angle)||0;
+  setHeading(h,'compass')}
+const onOrientT=(()=>{let t=0;return e=>{const n=Date.now();if(n-t<120)return;t=n;onOrient(e)}})();
+async function startOrient(){if(orientOn)return true;
+  try{if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){const r=await DeviceOrientationEvent.requestPermission();if(r!=='granted')return false}}catch{return false}
+  const ev='ondeviceorientationabsolute' in window?'deviceorientationabsolute':'deviceorientation';
+  addEventListener(ev,onOrientT,true);orientOn=true;return true}
+async function compassClick(){
+  if(!canRotate()){toast('Drehen geht in diesem Browser nicht.');return}
+  if(follow){follow=false;$('bCompass').classList.remove('follow');map.setBearing(0);toast('Karte zeigt nach Norden.');return}
+  const b=bearingDeg();
+  if(Math.abs(((b+180)%360)-180)>=1){map.setBearing(0);return}
+  const ok=await startOrient();
+  if(!myPos){toast('Für die Blickrichtung zuerst GPS starten.');if(typeof startGps==='function')startGps();}
+  follow=true;$('bCompass').classList.add('follow');
+  toast(ok?'Karte dreht sich mit deiner Blickrichtung. Nochmal tippen zum Beenden.':'Kompass nicht erlaubt – ich drehe nach deiner Fahrtrichtung (GPS).',4500);
+  if(heading!=null)setHeading(heading,headSrc);else if(myPos)map.panTo(myPos)}
+
 const ESRI='https://server.arcgisonline.com/ArcGIS/rest/services/';
 const OSMA='© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
 const BASES={
@@ -715,7 +761,10 @@ function setBase(k){if(!BASES[k])k='std';baseKey=k;store.set('mapStyle',k);
 function renderLayerGrid(){$('layerGrid').innerHTML=Object.entries(BASES).map(([k,b])=>'<button data-base="'+k+'" aria-pressed="'+(k===baseKey)+'"><div class="th" style="background-image:'+b.thumb.map(u=>'url(\''+u+'\')').join(',')+'"></div><b>'+b.name+'</b><small>'+b.sub+'</small></button>').join('');
   $('layerGrid').querySelectorAll('[data-base]').forEach(b=>b.onclick=()=>{setBase(b.dataset.base);$('layerGrid').querySelectorAll('[data-base]').forEach(x=>x.setAttribute('aria-pressed',x===b));toast('Kartenstil: '+BASES[b.dataset.base].name);setTimeout(()=>$('layerSheet').classList.add('hidden'),350)})}
 function initMap(){
-  map=L.map('map',{zoomControl:false}).setView(AREAS[area].center,15);
+  map=L.map('map',{zoomControl:false,rotate:true,touchRotate:true,shiftKeyRotate:true,rotateControl:false,bearing:0}).setView(AREAS[area].center,15);
+  map.on('rotate',updateCompass);updateCompass();
+  map.on('dragstart',()=>{if(follow){follow=false;$('bCompass').classList.remove('follow');toast('Mitdrehen pausiert – Kompass antippen für Norden.')}});
+  $('bCompass').onclick=compassClick;
   setBase(store.get('mapStyle')||'std');
   fetch('pisten.json').then(r=>r.json()).then(gj=>{features=gj.features;
     for(const k in AREAS){const fs=features.filter(f=>f.properties.area===k);areaLayers[k]=L.latLngBounds(fs.flatMap(f=>f.geometry.coordinates.map(c=>[c[1],c[0]])))}
@@ -834,6 +883,7 @@ function showRoute(r){tab('vMap');drawRoute(r.map(x=>({properties:{kind:'x'},geo
 function startGps(){
   if(!('geolocation'in navigator)){toast('Dein Gerät kann keinen Standort liefern.');return}
   if(watchId!==null)return;
+  if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission!=='function')startOrient();
   watchId=navigator.geolocation.watchPosition(onPos,err=>{$('hWhere').textContent='GPS aus';$('hSub').textContent=err.code===1?'Standort im Browser erlauben':'Kein Signal';$('bGps').classList.remove('hidden');navigator.geolocation.clearWatch(watchId);watchId=null},{enableHighAccuracy:true,maximumAge:2000,timeout:30000});
   $('bGps').classList.add('hidden');
 }
@@ -850,6 +900,7 @@ function onPos(p){
   if(!meMarker){meMarker=L.marker(ll,{icon:pinIcon(person,true),zIndexOffset:1000}).addTo(map);accCircle=L.circle(ll,{radius:c.accuracy,weight:1,color:'#1f6feb',fillOpacity:.08,interactive:false}).addTo(map)}
   else{meMarker.setLatLng(ll);accCircle.setLatLng(ll).setRadius(c.accuracy)}
   addTrail(person.id,ll);
+  if(c.heading!=null&&!isNaN(c.heading)&&kmh>5)setHeading(c.heading,'gps');else drawHead();
   if(firstFix){firstFix=false;for(const[k,a]of Object.entries(AREAS))if(dist(ll,a.center)<5000){if(k!==area)setArea(k,false);map.setView(ll,16)}}
   if(Date.now()-lastSent>5000||(kmh>3&&Date.now()-lastSent>3000)){lastSent=Date.now();const now=new Date().toISOString();
     sb.from('positions').upsert({person_id:person.id,lat:ll[0],lng:ll[1],alt:c.altitude,accuracy:c.accuracy,updated_at:now}).then(()=>{});
@@ -883,7 +934,7 @@ async function endRun(){
   const res=await send({t:'runs',row});
   if(!res.error){runsToday.push(row);toast('Abfahrt '+runsToday.length+' gespeichert: '+Math.round(vert)+' Hm, max '+Math.round(mx)+' km/h');loadRuns().then(renderStats)}
 }
-window.SkiCrewTest={onPos,run};
+window.SkiCrewTest={onPos,run,get map(){return map}};
 async function reqWake(){try{wakeLock=await navigator.wakeLock.request('screen');wakeLock.addEventListener('release',()=>{wakeLock=null})}catch{toast('Dein Browser kann den Bildschirm nicht anlassen.')}}
 $('wake').checked=!!store.get('wake');
 $('wake').onchange=()=>{store.set('wake',$('wake').checked);if($('wake').checked)reqWake();else if(wakeLock){wakeLock.release();wakeLock=null}};
