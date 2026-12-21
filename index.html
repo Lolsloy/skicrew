@@ -134,6 +134,8 @@ nav .dot{position:absolute;top:8px;left:calc(50% + 8px);width:9px;height:9px;bor
 .lbl::before{display:none}
 .pin{width:34px;height:34px;border-radius:50%;border:3px solid #fff;display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px;box-shadow:0 2px 8px #0006}
 .pin.me{outline:4px solid #1f6feb66}
+.flag{width:40px;height:40px;display:grid;place-items:center}
+.flag svg{width:40px;height:40px;filter:drop-shadow(0 2px 3px #0006)}
 .pin.sos{animation:pulse .8s infinite alternate}
 @keyframes pulse{to{transform:scale(1.25);box-shadow:0 0 0 10px #d7263d55}}
 @media (prefers-reduced-motion:reduce){#sosAlert,.pin.sos{animation:none}}
@@ -141,46 +143,31 @@ nav .dot{position:absolute;top:8px;left:calc(50% + 8px);width:9px;height:9px;bor
 </head>
 <body>
 
-<!-- Login -->
-<section id="gAuth" class="gate hidden">
+
+<section id="gCrew" class="gate hidden">
   <div class="hero">
     <svg viewBox="0 0 400 200" preserveAspectRatio="none" aria-hidden="true"><path d="M0 200 L0 120 L70 60 L110 95 L180 20 L250 110 L300 70 L400 140 L400 200Z" fill="#fff" opacity=".18"/><path d="M0 200 L0 160 L90 105 L150 140 L230 70 L320 150 L400 120 L400 200Z" fill="#fff" opacity=".35"/><path d="M180 20 L205 52 L190 48 L178 60 L165 45 L152 50Z" fill="#fff" opacity=".9"/></svg>
     <h1>SkiCrew</h1>
     <p>Rittisberg · Ramsau am Dachstein</p>
     <div class="pad"></div>
   </div>
-  <form class="form" id="authForm">
-    <h2 id="authTitle" style="font-size:30px">Anmelden</h2>
-    <div id="nameWrap" class="hidden"><label for="aName">Dein Name</label><input id="aName" autocomplete="nickname" maxlength="30"></div>
-    <label for="aEmail">E-Mail</label><input id="aEmail" type="email" autocomplete="email" required>
-    <label for="aPass">Passwort</label><input id="aPass" type="password" autocomplete="current-password" minlength="6" required>
-    <div class="err" id="authErr" role="alert"></div>
-    <div class="row"><button class="pri" type="submit" id="authGo">Anmelden</button></div>
-    <p class="mute" style="text-align:center;margin-top:18px"><a href="#" id="authSwitch" style="color:var(--red)">Neu hier? Konto erstellen</a></p>
-  </form>
-</section>
-
-<!-- Crew wählen -->
-<section id="gCrew" class="gate hidden">
-  <div class="hero" style="min-height:26vh">
-    <h1 style="font-size:42px">Deine Crew</h1>
-    <p>Nur Leute mit eurem Code sehen dich.</p>
-    <div class="pad"></div>
-  </div>
   <div class="form">
+    <label for="gName" style="margin-top:0">Dein Name</label>
+    <input id="gName" maxlength="30" autocomplete="nickname" placeholder="So sehen dich deine Freunde">
     <form id="joinForm">
       <label for="jCode">Crew-Code von deinen Freunden</label>
       <input id="jCode" maxlength="6" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase;letter-spacing:3px;font-weight:600">
-      <div class="row"><button class="pri" type="submit">Beitreten</button></div>
+      <div class="row"><button class="pri" type="submit" id="bJoin">Beitreten</button></div>
     </form>
     <div class="or">oder</div>
     <form id="newForm">
       <label for="nName">Neue Crew gründen</label>
       <input id="nName" maxlength="40" placeholder="z. B. Skiurlaub 2027">
-      <div class="row"><button type="submit">Crew erstellen</button></div>
+      <div class="row"><button type="submit" id="bNew">Crew erstellen</button></div>
     </form>
     <div class="err" id="crewErr" role="alert"></div>
-    <p class="mute" style="text-align:center"><a href="#" id="logout1" style="color:var(--mute)">Abmelden</a></p>
+    <p class="mute" style="text-align:center">Keine E-Mail, kein Passwort. Dein Handy merkt sich dich.</p>
+    <p class="mute hidden" style="text-align:center" id="backWrap"><a href="#" id="bBack" style="color:var(--red)">Zurück zu meiner Crew</a></p>
   </div>
 </section>
 
@@ -196,10 +183,13 @@ nav .dot{position:absolute;top:8px;left:calc(50% + 8px);width:9px;height:9px;bor
       <div class="fab" style="top:calc(env(safe-area-inset-top,0px) + 86px)">
         <button id="bLocate" aria-label="Auf mich zentrieren"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
         <button id="bCrewFit" aria-label="Ganze Crew zeigen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="10" r="2.5"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5M15 20c0-2 1.5-4 4-4"/></svg></button>
+        <button id="bMeet" aria-label="Treffpunkt setzen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 21V4M6 4h11l-2 4 2 4H6"/></svg></button>
         <button id="bRoute" aria-label="Route planen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7"/></svg></button>
       </div>
       <button id="sosBtn" aria-label="SOS: 2 Sekunden gedrückt halten"><i></i><span>SOS</span></button>
       <div id="gpsBar"><button class="pri hidden" id="bGps">GPS starten</button></div>
+      <div id="meetBar" class="hidden pill" style="position:absolute;left:12px;right:12px;bottom:16px;z-index:600;display:flex;gap:10px;align-items:center;justify-content:space-between"><span>Tippe auf die Karte, wo ihr euch trefft.</span><button id="meetCancel">Abbrechen</button></div>
+      <div id="netBar" class="hidden pill" style="position:absolute;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 84px);margin-right:64px;z-index:500;font-size:14px"></div>
       <div id="routeBar" class="hidden">
         <b>Route planen</b> <span class="mute">– tippe Pisten und Lifte in der Reihenfolge an</span>
         <ol id="routeList"></ol>
@@ -209,6 +199,7 @@ nav .dot{position:absolute;top:8px;left:calc(50% + 8px);width:9px;height:9px;bor
 
     <section class="view hidden" id="vCrew">
       <div class="head"><h2 id="crewName">Crew</h2><button id="bShare">Code teilen</button></div>
+      <div class="card hidden" id="meetCard"></div>
       <div class="card"><div id="members"></div></div>
       <div class="card">
         <div class="mute">Crew-Code zum Einladen</div>
@@ -223,7 +214,7 @@ nav .dot{position:absolute;top:8px;left:calc(50% + 8px);width:9px;height:9px;bor
         <label style="display:flex;align-items:center;gap:10px;color:var(--ink);margin-top:16px"><input type="checkbox" id="wake" style="width:22px;min-height:22px"> Bildschirm anlassen (GPS läuft weiter)</label>
       </div>
       <div class="card" id="crewSwitch"></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="bOtherCrew">Andere Crew / beitreten</button><button id="bLogout">Abmelden</button></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="bOtherCrew">Andere Crew / beitreten</button><button id="bLeave">Crew verlassen</button></div>
       <p class="mute" style="margin-top:18px">Notruf Österreich: Bergrettung <b>140</b> · Euro-Notruf <b>112</b></p>
     </section>
 
@@ -261,14 +252,14 @@ nav .dot{position:absolute;top:8px;left:calc(50% + 8px);width:9px;height:9px;bor
   <p style="font-size:15px;opacity:.9">Bei Verletzung: Bergrettung 140 · Euro-Notruf 112</p>
 </div>
 
-<div id="modal" class="modal hidden"><div class="card"><h3 id="mTitle"></h3><p id="mText" style="margin:0"></p><div class="row" id="mBtns"></div></div></div>
+<div id="modal" class="modal hidden"><div class="card"><h3 id="mTitle"></h3><p id="mText" style="margin:0"></p><input id="mInput" class="hidden" maxlength="60" style="margin-top:12px"><div class="row" id="mBtns"></div></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script>
 {
-const SB_URL='https://fdamqfspoytsgeqrkeew.supabase.co';
-const SB_KEY='sb_publishable_HQne5sSEqAxInjRdsvPDbw_jVfDf_t1';
+const SB_URL='https://axnjpxbvdlwxsqbeurhu.supabase.co';
+const SB_KEY='sb_publishable_n8MxlE6MwcEuGFes45rx-w_h4s63mzd';
 const sb=supabase.createClient(SB_URL,SB_KEY);
 const CENTER=[47.4205,13.6195];
 const COLORS=['#d7263d','#1f6feb','#1a9b5a','#f08c00','#8e44ad','#00a3a3','#e84393','#2d3436'];
@@ -279,12 +270,13 @@ const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return 
 
 let me=null, profile=null, crew=null, crews=[], members={}, positions={}, runsToday=[], msgsCache=[];
 let myPos=null, watchId=null, lastSent=0, map, meMarker, accCircle, markers={}, pisteLayer, features=[];
+let meetMode=false,meetMarker=null,trails={},trailLines={},queue=store.get('queue')||[];
 let routeMode=false, route=[], routeLayer=null, shownRoute=null, wakeLock=null, lbKey='runs';
 
 /* ---------- helpers ---------- */
-function show(id){for(const g of ['gAuth','gCrew','app'])$(g).classList.toggle('hidden',g!==id)}
+function show(id){for(const g of ['gCrew','app'])$(g).classList.toggle('hidden',g!==id)}
 function toast(t,ms=2600){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),ms)}
-function ask(title,text,btns){return new Promise(res=>{$('mTitle').textContent=title;$('mText').textContent=text;$('mBtns').innerHTML='';btns.forEach(([l,v,cls])=>{const b=document.createElement('button');b.textContent=l;if(cls)b.className=cls;b.onclick=()=>{$('modal').classList.add('hidden');res(v)};$('mBtns').append(b)});$('modal').classList.remove('hidden')})}
+function ask(title,text,btns,input){return new Promise(res=>{$('mTitle').textContent=title;$('mText').textContent=text;const mi=$('mInput');mi.classList.toggle('hidden',input==null);mi.value=input||'';$('mBtns').innerHTML='';btns.forEach(([l,v,cls])=>{const b=document.createElement('button');b.textContent=l;if(cls)b.className=cls;b.onclick=()=>{$('modal').classList.add('hidden');res(input!=null&&v?{v,text:mi.value.trim()}:v)};$('mBtns').append(b)});$('modal').classList.remove('hidden');if(input!=null)setTimeout(()=>mi.focus(),50)})}
 function dist(a,b){const R=6371000,r=Math.PI/180,dLat=(b[0]-a[0])*r,dLng=(b[1]-a[1])*r;const x=Math.sin(dLat/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dLng/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
 function fmtDist(m){return m<1000?Math.round(m/10)*10+' m':(m/1000).toFixed(1).replace('.',',')+' km'}
 function ago(t){const s=Math.round((Date.now()-new Date(t))/1000);if(s<60)return'gerade eben';if(s<3600)return'vor '+Math.round(s/60)+' min';return'vor '+Math.round(s/3600)+' h'}
@@ -296,48 +288,41 @@ function featLabel(p){if(p.kind==='lift')return p.name;const d=DIFF[p.difficulty
 function nearest(ll,kind){let best=null,bd=1e9;const k=Math.cos(ll[0]*Math.PI/180);for(const f of features){if(kind&&f.properties.kind!==kind)continue;const c=f.geometry.coordinates;for(let i=0;i<c.length-1;i++){const ax=(c[i][0]-ll[1])*k,ay=c[i][1]-ll[0],bx=(c[i+1][0]-ll[1])*k,by=c[i+1][1]-ll[0];const dx=bx-ax,dy=by-ay,L=dx*dx+dy*dy;let t=L?-(ax*dx+ay*dy)/L:0;t=Math.max(0,Math.min(1,t));const px=ax+t*dx,py=ay+t*dy,d=Math.sqrt(px*px+py*py)*111320;if(d<bd){bd=d;best=f}}}return bd<80?best:null}
 function whereText(ll){if(!ll)return'unbekannt';const f=nearest(ll);if(f)return featLabel(f.properties);return dist(ll,CENTER)<4000?'im Skigebiet':'außerhalb vom Skigebiet'}
 
-/* ---------- auth ---------- */
-let signup=false;
-$('authSwitch').onclick=e=>{e.preventDefault();signup=!signup;$('nameWrap').classList.toggle('hidden',!signup);$('authTitle').textContent=signup?'Konto erstellen':'Anmelden';$('authGo').textContent=signup?'Konto erstellen':'Anmelden';$('authSwitch').textContent=signup?'Schon ein Konto? Anmelden':'Neu hier? Konto erstellen';$('aPass').autocomplete=signup?'new-password':'current-password';$('authErr').textContent=''};
-$('authForm').onsubmit=async e=>{e.preventDefault();$('authErr').textContent='';const email=$('aEmail').value.trim(),password=$('aPass').value;$('authGo').disabled=true;
-  try{
-    if(signup){const name=$('aName').value.trim();if(!name){$('authErr').textContent='Bitte gib deinen Namen ein.';return}
-      store.set('pendingName',name);
-      const{data,error}=await sb.auth.signUp({email,password,options:{data:{name}}});if(error)throw error;
-      if(!data.session){$('authErr').textContent='Fast geschafft: Bestätige den Link in deiner E-Mail und melde dich dann an.';signup=true;$('authSwitch').click();return}
-    }else{const{error}=await sb.auth.signInWithPassword({email,password});if(error)throw error}
-  }catch(err){$('authErr').textContent=/Invalid login/i.test(err.message)?'E-Mail oder Passwort falsch.':/registered/i.test(err.message)?'Diese E-Mail hat schon ein Konto. Melde dich an.':/confirm/i.test(err.message)?'Bitte bestätige zuerst den Link in deiner E-Mail.':err.message}
-  finally{$('authGo').disabled=false}};
-async function logout(){stopGps();await sb.auth.signOut();location.reload()}
-$('logout1').onclick=e=>{e.preventDefault();logout()};$('bLogout').onclick=logout;
+/* ---------- gate: name + crew code, anonymous account ---------- */
+async function ensureUser(){
+  const name=$('gName').value.trim().slice(0,30);
+  if(!name){$('crewErr').textContent='Bitte gib zuerst deinen Namen ein.';$('gName').focus();return false}
+  if(!me){const{data,error}=await sb.auth.signInAnonymously();if(error){$('crewErr').textContent=/anonymous/i.test(error.message)?'Anmeldung ist in der Datenbank noch nicht freigeschaltet.':'Keine Verbindung: '+error.message;return false}me=data.user}
+  const color=profile?.color||COLORS[Math.floor(Math.random()*COLORS.length)];
+  const{data:p,error}=await sb.from('profiles').upsert({id:me.id,name,color}).select().single();
+  if(error){$('crewErr').textContent=error.message;return false}
+  profile=p;return true}
+async function gateAction(btn,fn){$('crewErr').textContent='';btn.disabled=true;try{if(await ensureUser())await fn()}finally{btn.disabled=false}}
+$('joinForm').onsubmit=e=>{e.preventDefault();gateAction($('bJoin'),async()=>{const code=$('jCode').value.trim();if(code.length<6){$('crewErr').textContent='Der Code hat 6 Zeichen.';return}const{data,error}=await sb.rpc('join_crew',{join_code:code});if(error){$('crewErr').textContent=/nicht gefunden/.test(error.message)?'Diesen Code gibt es nicht.':error.message;return}crew=data;await loadCrews();enterCrew()})};
+$('newForm').onsubmit=e=>{e.preventDefault();gateAction($('bNew'),async()=>{const n=$('nName').value.trim();if(!n){$('crewErr').textContent='Gib der Crew einen Namen.';return}const{data,error}=await sb.rpc('create_crew',{crew_name:n});if(error){$('crewErr').textContent=error.message;return}crew=data;await loadCrews();enterCrew();setTimeout(()=>ask('Crew erstellt!','Euer Code ist '+data.code+'. Schick ihn deinen Freunden, damit sie beitreten können.',[['Code teilen','share','pri'],['Später','x']]).then(v=>v==='share'&&shareCode()),400)})};
+$('bOtherCrew').onclick=()=>{$('gName').value=profile?.name||'';$('backWrap').classList.remove('hidden');show('gCrew')};
+$('bBack').onclick=e=>{e.preventDefault();show('app')};
+$('bLeave').onclick=async()=>{const v=await ask('Crew verlassen?','Du verschwindest aus „'+crew.name+'“. Mit dem Code '+crew.code+' kannst du später wieder beitreten.',[['Verlassen','y','pri'],['Abbrechen','n']]);if(v!=='y')return;await sb.from('crew_members').delete().eq('crew_id',crew.id).eq('user_id',me.id);if(channel)sb.removeChannel(channel);await loadCrews();crew=crews[0]||null;for(const id in markers)map.removeLayer(markers[id]);markers={};if(crew)enterCrew();else{$('gName').value=profile.name;$('backWrap').classList.add('hidden');show('gCrew')}};
 
 async function boot(session){
-  if(!session){show('gAuth');return}
-  me=session.user;
-  let{data:p}=await sb.from('profiles').select('*').eq('id',me.id).maybeSingle();
-  if(!p){const name=me.user_metadata?.name||store.get('pendingName')||me.email.split('@')[0];const r=await sb.from('profiles').insert({id:me.id,name:name.slice(0,30),color:COLORS[Math.floor(Math.random()*COLORS.length)]}).select().single();p=r.data}
-  profile=p;
-  await loadCrews();
-  const want=store.get('crew');crew=crews.find(c=>c.id===want)||crews[0]||null;
-  if(!crew){show('gCrew');return}
-  enterCrew();
+  if(session){me=session.user;const{data:p}=await sb.from('profiles').select('*').eq('id',me.id).maybeSingle();profile=p}
+  if(profile){$('gName').value=profile.name;await loadCrews();const want=store.get('crew');crew=crews.find(c=>c.id===want)||crews[0]||null;if(crew){enterCrew();return}}
+  else if(store.get('lastName'))$('gName').value=store.get('lastName');
+  show('gCrew');
 }
+$('gName').addEventListener('input',()=>store.set('lastName',$('gName').value));
 async function loadCrews(){const{data}=await sb.from('crew_members').select('crews(*)').eq('user_id',me.id);crews=(data||[]).map(r=>r.crews).filter(Boolean)}
 
-/* ---------- crew gate ---------- */
-$('joinForm').onsubmit=async e=>{e.preventDefault();$('crewErr').textContent='';const{data,error}=await sb.rpc('join_crew',{join_code:$('jCode').value});if(error){$('crewErr').textContent=/nicht gefunden/.test(error.message)?'Diesen Code gibt es nicht.':error.message;return}crew=data;await loadCrews();enterCrew()};
-$('newForm').onsubmit=async e=>{e.preventDefault();$('crewErr').textContent='';const n=$('nName').value.trim();if(!n){$('crewErr').textContent='Gib der Crew einen Namen.';return}const{data,error}=await sb.rpc('create_crew',{crew_name:n});if(error){$('crewErr').textContent=error.message;return}crew=data;await loadCrews();enterCrew();setTimeout(()=>ask('Crew erstellt!','Euer Code ist '+data.code+'. Schick ihn deinen Freunden, damit sie beitreten können.',[['Code teilen','share','pri'],['Später','x']]).then(v=>v==='share'&&shareCode()),400)};
-$('bOtherCrew').onclick=()=>{show('gCrew')};
 
-/* ---------- main app ---------- */
 let channel=null;
 async function enterCrew(){
   store.set('crew',crew.id);show('app');
   $('crewName').textContent=crew.name;$('crewCode').textContent=crew.code;$('chatCrew').textContent=crew.name;
   $('meName').value=profile.name;renderColors();renderCrewSwitch();
   if(!map)initMap();
+  renderMeet();
   await Promise.all([loadMembers(),loadMessages(),loadRuns()]);
-  subscribe();startGps();
+  subscribe();startGps();flushQueue();
 }
 async function loadMembers(){
   const{data:cm}=await sb.from('crew_members').select('user_id').eq('crew_id',crew.id);
@@ -350,11 +335,12 @@ async function loadMembers(){
 function subscribe(){
   if(channel)sb.removeChannel(channel);
   channel=sb.channel('crew-'+crew.id)
-    .on('postgres_changes',{event:'*',schema:'public',table:'positions'},pl=>{const p=pl.new;if(!p||!p.user_id)return;if(!members[p.user_id]){if(pl.eventType==='INSERT')loadMembers();return}positions[p.user_id]=p;renderMarkers();renderMembers()})
+    .on('postgres_changes',{event:'*',schema:'public',table:'positions'},pl=>{const p=pl.new;if(!p||!p.user_id)return;if(!members[p.user_id]){if(pl.eventType==='INSERT')loadMembers();return}positions[p.user_id]=p;addTrail(p.user_id,[p.lat,p.lng]);renderMarkers();renderMembers()})
+    .on('postgres_changes',{event:'UPDATE',schema:'public',table:'crews',filter:'id=eq.'+crew.id},pl=>{const old=crew.meet_at;crew={...crew,...pl.new};const i=crews.findIndex(c=>c.id===crew.id);if(i>=0)crews[i]=crew;renderMeet();if(crew.meet_lat&&crew.meet_at!==old&&crew.meet_by!==me.id){const p=members[crew.meet_by];toast((p?.name||'Jemand')+' hat einen Treffpunkt gesetzt: '+(crew.meet_label||'Treffpunkt'),3500);try{navigator.vibrate?.(120)}catch{}}})
     .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'crew_id=eq.'+crew.id},pl=>{const m=pl.new;if(!members[m.user_id])loadMembers();msgsCache.push(m);renderMessages();onNewMsg(m)})
     .subscribe();
 }
-setInterval(()=>{if(crew&&!$('app').classList.contains('hidden')){renderMembers();renderMarkers()}},15000);
+setInterval(()=>{if(crew&&!$('app').classList.contains('hidden')){renderMembers();renderMarkers();if(crew.meet_lat!=null&&myPos&&$('meetDist'))$('meetDist').textContent=fmtDist(dist(myPos,[crew.meet_lat,crew.meet_lng]))+' von dir, Richtung '+bearing(myPos,[crew.meet_lat,crew.meet_lng])}},15000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&crew){loadMembers();loadMessages();loadRuns();if(wakeLock===null&&$('wake').checked)reqWake()}});
 
 /* tabs */
@@ -367,12 +353,15 @@ function initMap(){
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
   fetch('pisten.json').then(r=>r.json()).then(gj=>{features=gj.features;
     pisteLayer=L.geoJSON(gj,{renderer:L.canvas({tolerance:14}),style:f=>f.properties.kind==='lift'?{color:'#222',weight:3,dashArray:'2 6',lineCap:'round'}:{color:(DIFF[f.properties.difficulty]||DIFF.easy)[0],weight:5,opacity:.85},
-      onEachFeature:(f,l)=>{l.on('click',()=>{if(routeMode)addRoute(f);else L.popup().setLatLng(l.getCenter?l.getCenter():map.getCenter()).setContent(esc(featLabel(f.properties))).openOn(map)});
+      onEachFeature:(f,l)=>{l.on('click',e=>{if(meetMode){L.DomEvent.stopPropagation(e);pickMeet(e.latlng);return}if(routeMode)addRoute(f);else L.popup().setLatLng(l.getCenter?l.getCenter():map.getCenter()).setContent(esc(featLabel(f.properties))).openOn(map)});
         if(f.properties.kind==='lift'||f.properties.name)l.bindTooltip(esc(f.properties.name||''),{permanent:false,direction:'center',className:'lbl'})}}).addTo(map);
   });
   $('bLocate').onclick=()=>{if(myPos)map.setView(myPos,17);else startGps(true)};
   $('bCrewFit').onclick=fitCrew;
   $('bRoute').onclick=()=>setRouteMode(true);
+  $('bMeet').onclick=()=>setMeetMode(true);
+  $('meetCancel').onclick=()=>setMeetMode(false);
+  map.on('click',e=>{if(meetMode)pickMeet(e.latlng)});
 }
 function pinIcon(p,isMe,isSos){return L.divIcon({className:'',iconSize:[34,34],iconAnchor:[17,17],html:'<div class="pin'+(isMe?' me':'')+(isSos?' sos':'')+'" style="background:'+esc(p.color)+'">'+initials(p.name)+'</div>'})}
 let sosUsers={};
@@ -400,9 +389,9 @@ $('rUndo').onclick=()=>{route.pop();renderRouteList();drawRoute(route)};
 $('rCancel').onclick=()=>setRouteMode(false);
 $('rSend').onclick=async()=>{if(!route.length){toast('Tippe zuerst Pisten oder Lifte an.');return}
   const r=route.map(f=>({n:featLabel(f.properties),c:f.geometry.coordinates}));
-  const{error}=await sb.from('messages').insert({crew_id:crew.id,kind:'route',body:'Vorschlag für unsere Route',route:r});
-  if(error){toast('Senden fehlgeschlagen: '+error.message);return}
-  setRouteMode(false);toast('Route an die Crew geschickt.')};
+  const res=await send('messages',{crew_id:crew.id,kind:'route',body:'Vorschlag für unsere Route',route:r});
+  if(res.error){toast('Senden fehlgeschlagen: '+res.error.message);return}
+  setRouteMode(false);toast(res.queued?'Kein Empfang: Route wird gesendet, sobald Netz da ist.':'Route an die Crew geschickt.')};
 function showRoute(r){tab('vMap');drawRoute(r.map(x=>({properties:{kind:'x'},geometry:{coordinates:x.c}})));const b=L.latLngBounds(r.flatMap(x=>x.c.map(c=>[c[1],c[0]])));map.fitBounds(b,{padding:[50,50]});toast('Route auf der Karte. Tippe „Route planen“ und „Abbrechen“, um sie auszublenden.',3500)}
 
 /* ---------- GPS + run detection ---------- */
@@ -426,6 +415,7 @@ function onPos(p){
   $('hSpeed').textContent=Math.round(kmh);$('hWhere').textContent=whereText(ll);$('hSub').textContent=(c.altitude!=null?Math.round(c.altitude)+' m · ':'')+'± '+Math.round(c.accuracy)+' m';
   if(!meMarker){meMarker=L.marker(ll,{icon:pinIcon(profile,true),zIndexOffset:1000}).addTo(map);accCircle=L.circle(ll,{radius:c.accuracy,weight:1,color:'#1f6feb',fillOpacity:.08}).addTo(map)}
   else{meMarker.setLatLng(ll);accCircle.setLatLng(ll).setRadius(c.accuracy)}
+  addTrail(me.id,ll);
   if(firstFix){firstFix=false;if(dist(ll,CENTER)<6000)map.setView(ll,16)}
   if(Date.now()-lastSent>5000||kmh>3&&Date.now()-lastSent>3000){lastSent=Date.now();sb.from('positions').upsert({user_id:me.id,lat:ll[0],lng:ll[1],alt:c.altitude,speed:kmh,accuracy:c.accuracy,updated_at:new Date().toISOString()}).then(()=>{})}
   if(c.accuracy<=50)detect(ll,c.altitude,kmh,t);
@@ -454,8 +444,8 @@ async function endRun(){
   const secs=(pts[pts.length-1][3]-pts[0][3])/1000;
   const mid=pts[Math.floor(pts.length/2)],f=nearest([mid[0],mid[1]],'piste')||nearest([mid[0],mid[1]]);
   const row={started_at:new Date(pts[0][3]).toISOString(),ended_at:new Date(pts[pts.length-1][3]).toISOString(),distance_m:Math.round(d),vertical_m:Math.round(vert),max_kmh:Math.round(mx*10)/10,avg_kmh:secs>0?Math.round(d/secs*36)/10:0,piste:f?featLabel(f.properties):null};
-  const{data,error}=await sb.from('runs').insert(row).select().single();
-  if(!error){runsToday.push(data);toast('Abfahrt '+myRuns().length+' gespeichert: '+Math.round(vert)+' Hm, max '+Math.round(mx)+' km/h');renderStats()}
+  const res=await send('runs',row);
+  if(!res.error){runsToday.push(res.data||{...row,user_id:me.id});toast('Abfahrt '+myRuns().length+' gespeichert: '+Math.round(vert)+' Hm, max '+Math.round(mx)+' km/h');renderStats()}
 }
 window.SkiCrewTest={onPos,endRun,run};
 
@@ -501,13 +491,14 @@ function renderMessages(){
     if(m.kind==='sos')return '<div class="msg sos"><b>SOS von '+esc(p.name)+'</b><div>'+esc(m.body||'braucht Hilfe!')+'</div>'+(m.lat?'<button data-sos="'+i+'">Auf Karte zeigen</button>':'')+'<div class="t">'+hhmm(m.created_at)+'</div></div>';
     if(m.kind==='ok')return '<div class="msg okk">'+head+'<div>'+esc(m.body==='resolved'?'Alles okay, SOS aufgehoben.':m.body)+'</div><div class="t">'+hhmm(m.created_at)+'</div></div>';
     if(m.kind==='route')return '<div class="msg route'+(mine?' me':'')+'">'+head+'<b>Routenvorschlag</b><ol>'+(m.route||[]).map(r=>'<li>'+esc(r.n)+'</li>').join('')+'</ol><button data-route="'+i+'">Auf Karte zeigen</button><div class="t">'+hhmm(m.created_at)+'</div></div>';
-    return '<div class="msg'+(mine?' me':'')+'">'+head+'<div>'+esc(m.body)+'</div><div class="t">'+hhmm(m.created_at)+'</div></div>'}).join('')||'<p class="mute">Noch keine Nachrichten. Schreibt euch hier oder schickt eine Route von der Karte.</p>';
+    if(m.kind==='meet')return '<div class="msg okk">'+head+'<div><b>Treffpunkt:</b> '+esc(m.body)+'</div>'+(m.lat?'<button data-sos="'+i+'">Auf Karte zeigen</button>':'')+'<div class="t">'+hhmm(m.created_at)+'</div></div>';
+    return '<div class="msg'+(mine?' me':'')+'">'+head+'<div>'+esc(m.body)+'</div><div class="t">'+(m.pending?'wartet auf Empfang':hhmm(m.created_at))+'</div></div>'}).join('')||'<p class="mute">Noch keine Nachrichten. Schreibt euch hier oder schickt eine Route von der Karte.</p>';
   box.querySelectorAll('[data-route]').forEach(b=>b.onclick=()=>showRoute(msgsCache[b.dataset.route].route));
   box.querySelectorAll('[data-sos]').forEach(b=>b.onclick=()=>{const m=msgsCache[b.dataset.sos];tab('vMap');map.setView([m.lat,m.lng],17)});
   if(atEnd)scrollChat();
 }
 function scrollChat(){const b=$('msgs');b.scrollTop=b.scrollHeight}
-$('chatForm').onsubmit=async e=>{e.preventDefault();const body=$('chatIn').value.trim();if(!body)return;$('chatIn').value='';const{error}=await sb.from('messages').insert({crew_id:crew.id,body});if(error){toast('Nicht gesendet: '+error.message);$('chatIn').value=body}};
+$('chatForm').onsubmit=async e=>{e.preventDefault();const body=$('chatIn').value.trim();if(!body)return;$('chatIn').value='';const r=await send('messages',{crew_id:crew.id,body});if(r.error){toast('Nicht gesendet: '+r.error.message);$('chatIn').value=body}else if(r.queued){msgsCache.push({...r.row,user_id:me.id,pending:true});renderMessages();scrollChat()}};
 function onNewMsg(m){
   if(m.user_id===me.id)return;
   const p=members[m.user_id]||{name:'Jemand'};
@@ -529,13 +520,14 @@ async function sendSos(){
   const why=await ask('SOS – was ist los?','Deine Crew bekommt sofort einen Alarm mit deinem Standort.',[['Verletzt','Ich bin verletzt!','pri'],['Komme nicht weiter','Ich komme nicht weiter / habe mich verirrt.'],['Abbrechen',null]]);
   if(!why)return;
   const pos=myPos||(positions[me.id]&&[positions[me.id].lat,positions[me.id].lng]);
-  const{error}=await sb.from('messages').insert({crew_id:crew.id,kind:'sos',body:why+(pos?' Bei: '+whereText(pos):''),lat:pos?.[0]??null,lng:pos?.[1]??null});
-  if(error){ask('SOS nicht gesendet','Keine Verbindung. Ruf direkt an: Bergrettung 140 oder 112. ('+error.message+')',[['OK',1,'pri']]);return}
+  const res=await send('messages',{crew_id:crew.id,kind:'sos',body:why+(pos?' Bei: '+whereText(pos):''),lat:pos?.[0]??null,lng:pos?.[1]??null});
+  if(res.error){ask('SOS nicht gesendet','Fehler: '+res.error.message+'. Ruf direkt an: Bergrettung 140 oder 112.',[['OK',1,'pri']]);return}
+  if(res.queued){ask('Kein Empfang!','Dein SOS wird automatisch gesendet, sobald du wieder Netz hast. Bei Verletzung jetzt Bergrettung 140 oder 112 anrufen: Notrufe gehen oft auch ohne eigenes Netz.',[['Verstanden',1,'pri']]);return}
   sosUsers[me.id]=true;renderMembers();
   const v=await ask('SOS gesendet','Deine Crew wurde alarmiert'+(pos?' und sieht deinen Standort.':'. Dein Standort war noch nicht bekannt.')+' Bei Verletzung zusätzlich Bergrettung 140 oder 112 anrufen.',[['Alles okay – SOS aufheben','ok'],['Verstanden','x','pri']]);
   if(v==='ok')resolveSos();else{const b=document.createElement('button');b.textContent='SOS aufheben';b.className='pri';b.style.cssText='position:absolute;left:100px;bottom:28px;z-index:600';b.id='sosCancel';b.onclick=()=>{b.remove();resolveSos()};$('vMap').append(b)}
 }
-async function resolveSos(){await sb.from('messages').insert({crew_id:crew.id,kind:'ok',body:'resolved'});delete sosUsers[me.id];renderMembers();$('sosCancel')?.remove();toast('SOS aufgehoben.')}
+async function resolveSos(){await send('messages',{crew_id:crew.id,kind:'ok',body:'resolved'});delete sosUsers[me.id];renderMembers();$('sosCancel')?.remove();toast('SOS aufgehoben.')}
 let sosCur=null,beepCtx=null,beepInt=null;
 function sosAlert(m,p){sosCur=m;$('sosText').textContent=p.name+': '+(m.body||'braucht Hilfe!');
   $('sosDist').textContent=m.lat&&myPos?fmtDist(dist(myPos,[m.lat,m.lng]))+' entfernt, Richtung '+bearing(myPos,[m.lat,m.lng]):m.lat?'Standort ist auf der Karte.':'Kein Standort mitgeschickt.';
@@ -545,7 +537,45 @@ function sosAlert(m,p){sosCur=m;$('sosText').textContent=p.name+': '+(m.body||'b
 function closeSos(){$('sosAlert').classList.add('hidden');clearInterval(beepInt)}
 $('sosClose').onclick=closeSos;
 $('sosGo').onclick=()=>{closeSos();tab('vMap');if(sosCur?.lat)map.setView([sosCur.lat,sosCur.lng],17)};
-$('sosComing').onclick=async()=>{closeSos();const p=members[sosCur.user_id];await sb.from('messages').insert({crew_id:crew.id,kind:'ok',body:'Ich komme zu '+(p?.name||'dir')+'!'});tab('vMap');if(sosCur?.lat)map.setView([sosCur.lat,sosCur.lng],17)};
+$('sosComing').onclick=async()=>{closeSos();const p=members[sosCur.user_id];await send('messages',{crew_id:crew.id,kind:'ok',body:'Ich komme zu '+(p?.name||'dir')+'!'});tab('vMap');if(sosCur?.lat)map.setView([sosCur.lat,sosCur.lng],17)};
+
+/* ---------- meeting point ---------- */
+const FLAG='<div class="flag"><svg viewBox="0 0 24 24"><path d="M6 22V3" stroke="#111" stroke-width="2.2"/><path d="M6 3h12l-2.5 4.5L18 12H6z" fill="#f08c00" stroke="#fff" stroke-width="1"/></svg></div>';
+function setMeetMode(on){meetMode=on;if(on&&routeMode)setRouteMode(false);$('meetBar').classList.toggle('hidden',!on);$('sosBtn').classList.toggle('hidden',on);$('gpsBar').classList.toggle('hidden',on);if(on)tab('vMap')}
+async function pickMeet(ll){if(!meetMode)return;setMeetMode(false);
+  const f=nearest([ll.lat,ll.lng]);const r=await ask('Treffpunkt hier?','Alle in der Crew sehen die Fahne auf der Karte und bekommen eine Nachricht.',[['Setzen','y','pri'],['Abbrechen',null]],f?f.properties.name||'':'');
+  if(!r)return;const label=(r.text||'Treffpunkt').slice(0,60);
+  const{error}=await sb.rpc('set_meet',{c:crew.id,lat:ll.lat,lng:ll.lng,label});
+  if(error){toast(/fetch|network/i.test(error.message)?'Kein Empfang. Versuch es gleich nochmal.':error.message);return}
+  Object.assign(crew,{meet_lat:ll.lat,meet_lng:ll.lng,meet_label:label,meet_by:me.id,meet_at:new Date().toISOString()});renderMeet();
+  send('messages',{crew_id:crew.id,kind:'meet',body:label,lat:ll.lat,lng:ll.lng});toast('Treffpunkt gesetzt.')}
+async function clearMeet(){const{error}=await sb.rpc('set_meet',{c:crew.id,lat:null,lng:null,label:null});if(error){toast(error.message);return}Object.assign(crew,{meet_lat:null,meet_lng:null,meet_label:null});renderMeet()}
+function renderMeet(){
+  if(meetMarker){map.removeLayer(meetMarker);meetMarker=null}
+  const has=crew&&crew.meet_lat!=null;$('meetCard').classList.toggle('hidden',!has);
+  if(!has)return;
+  const ll=[crew.meet_lat,crew.meet_lng],by=members[crew.meet_by];
+  meetMarker=L.marker(ll,{icon:L.divIcon({className:'',html:FLAG,iconSize:[40,40],iconAnchor:[8,38]}),zIndexOffset:900}).addTo(map).bindTooltip('Treffpunkt: '+esc(crew.meet_label||''),{direction:'top',offset:[10,-34]});
+  $('meetCard').innerHTML='<div class="mute">Treffpunkt'+(by?' von '+esc(by.name):'')+(crew.meet_at?' · '+hhmm(crew.meet_at):'')+'</div><h3 style="font-size:28px;margin:2px 0 4px">'+esc(crew.meet_label||'Treffpunkt')+'</h3><div class="mute" id="meetDist">'+(myPos?fmtDist(dist(myPos,ll))+' von dir, Richtung '+bearing(myPos,ll):'')+'</div><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="pri" id="meetShow">Auf Karte zeigen</button><button id="meetClear">Entfernen</button></div>';
+  $('meetShow').onclick=()=>{tab('vMap');map.setView(ll,17);meetMarker.openTooltip()};$('meetClear').onclick=clearMeet}
+
+/* ---------- trails: last 10 minutes of everyone ---------- */
+function addTrail(id,ll){const t=Date.now(),a=trails[id]||(trails[id]=[]);const last=a[a.length-1];if(!last||dist(last,ll)>8)a.push([ll[0],ll[1],t]);while(a.length&&t-a[0][2]>10*60e3)a.shift();drawTrail(id)}
+function drawTrail(id){if(!map)return;const a=trails[id]||[],p=id===me.id?profile:members[id];if(!p)return;const pts=a.map(x=>[x[0],x[1]]);
+  if(trailLines[id])trailLines[id].setLatLngs(pts).setStyle({color:p.color});else trailLines[id]=L.polyline(pts,{color:p.color,weight:4,opacity:.55,dashArray:'1 7',lineCap:'round',interactive:false}).addTo(map)}
+
+/* ---------- offline queue ---------- */
+const isNet=err=>!navigator.onLine||/fetch|network|Load failed|timeout/i.test(err?.message||'');
+async function send(table,row){
+  if(table==='messages'&&!row.created_at)row={...row,created_at:new Date().toISOString()};
+  if(navigator.onLine){const q=sb.from(table).insert(row);const{data,error}=await (table==='runs'?q.select().single():q);if(!error)return{data};if(!isNet(error))return{error}}
+  queue.push({table,row});store.set('queue',queue);netBar();return{queued:true,row}}
+let flushing=false;
+async function flushQueue(){if(flushing||!queue.length||!navigator.onLine||!me)return;flushing=true;
+  try{while(queue.length){const{table,row}=queue[0];const{error}=await sb.from(table).insert(row);if(error&&isNet(error))break;queue.shift();store.set('queue',queue)}}finally{flushing=false;netBar();if(crew){loadMessages();loadRuns()}}}
+function netBar(){const off=!navigator.onLine,n=queue.length;$('netBar').classList.toggle('hidden',!off&&!n);$('netBar').textContent=off?'Kein Empfang'+(n?' – '+n+' Nachricht'+(n===1?'':'en')+' warten':'')+'. Wird automatisch nachgeschickt.':n+' Nachricht'+(n===1?'':'en')+' werden gesendet …'}
+addEventListener('online',()=>{netBar();flushQueue();if(crew){loadMembers();loadMessages()}});addEventListener('offline',netBar);
+setInterval(flushQueue,15000);
 
 /* ---------- stats ---------- */
 async function loadRuns(){const ids=Object.keys(members).length?Object.keys(members):[me.id];const{data}=await sb.from('runs').select('*').gte('started_at',dayStart().toISOString()).order('started_at');runsToday=data||[];renderStats();renderMembers()}
@@ -563,7 +593,6 @@ function renderStats(){
 
 /* ---------- start ---------- */
 sb.auth.getSession().then(({data})=>boot(data.session));
-sb.auth.onAuthStateChange((ev,s)=>{if(ev==='SIGNED_IN'&&!me)boot(s);if(ev==='SIGNED_OUT'){me=null}});
 }
 </script>
 </body>
