@@ -10,7 +10,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
-<title>SkiCrew Rittisberg</title>
+<title>SkiCrew</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
@@ -20,28 +20,32 @@
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
 h1,h2,h3,.big{font-family:"Barlow Condensed",Inter,sans-serif;font-weight:700;line-height:1.05;margin:0}
-button,input{font:inherit;color:inherit}
-button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:0 16px;background:var(--card);border:1px solid var(--line);font-weight:600}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border-radius:12px;min-height:44px;padding:0 16px;background:var(--card);border:1px solid var(--line);font-weight:600;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 button.pri{background:var(--red);color:#fff;border-color:var(--red)}
-button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
-input{width:100%;min-height:48px;font-size:16px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
+button.sm{min-height:36px;padding:0 12px;font-size:14px}
+button:disabled{opacity:.5}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+input,select{width:100%;min-height:48px;font-size:16px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
+select.sm{min-height:38px;width:auto;padding:0 8px;font-size:14px}
 label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
 .hidden{display:none!important}
 .mute{color:var(--mute);font-size:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>button{flex:1}
 
 /* start screens */
 .gate{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr;overflow:auto;background:var(--bg)}
-.hero{background:var(--red);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 40px) 24px 0;position:relative;overflow:hidden;min-height:38vh;display:flex;flex-direction:column;justify-content:flex-end}
+.hero{background:var(--red);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 40px) 24px 0;position:relative;overflow:hidden;min-height:34vh;display:flex;flex-direction:column;justify-content:flex-end}
 .hero h1{font-size:52px;position:relative;z-index:1}
 .hero p{margin:6px 0 0;font-size:17px;opacity:.92;position:relative;z-index:1}
 .hero svg{position:absolute;inset:auto 0 0 0;width:100%;height:70%}
 .hero .pad{height:28px}
 .form{padding:20px 24px calc(24px + var(--safe));max-width:460px;width:100%;margin:0 auto}
-.form .row{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
-.form .row button{flex:1}
+.form .row{margin-top:20px}
 .err{color:var(--red);font-size:14px;min-height:20px;margin-top:10px}
-.or{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:14px;margin:24px 0 8px}
-.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.invite{background:light-dark(#fff0f1,#3a1219);border:1px solid var(--red);border-radius:12px;padding:10px 14px;margin-bottom:6px}
+details summary{cursor:pointer;color:var(--mute);font-size:14px;margin-top:16px;min-height:32px}
 
 /* app */
 #app{position:fixed;inset:0;display:grid;grid-template-rows:1fr auto}
@@ -49,11 +53,11 @@ label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
 .view{position:absolute;inset:0;overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 16px) 16px 120px}
 #vMap{padding:0;overflow:hidden}
 #map{position:absolute;inset:0;background:#e8eef2}
-nav{display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:1px solid var(--line);padding-bottom:var(--safe)}
-nav button{border:0;border-radius:0;background:none;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;color:var(--mute);font-weight:500;position:relative}
+nav{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--card);border-top:1px solid var(--line);padding-bottom:var(--safe)}
+nav button{border:0;border-radius:0;background:none;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;color:var(--mute);font-weight:500;position:relative;padding:0 4px}
 nav button svg{width:24px;height:24px}
 nav button[aria-selected=true]{color:var(--red)}
-nav .dot{position:absolute;top:8px;left:calc(50% + 8px);width:9px;height:9px;border-radius:50%;background:var(--red)}
+nav .dot{position:absolute;top:8px;left:calc(50% + 8px);min-width:10px;height:10px;border-radius:5px;background:var(--red)}
 
 .hud{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);left:12px;right:12px;display:flex;gap:8px;z-index:500;pointer-events:none}
 .hud>*{pointer-events:auto}
@@ -62,42 +66,66 @@ nav .dot{position:absolute;top:8px;left:calc(50% + 8px);width:9px;height:9px;bor
 .speed b{font-family:"Barlow Condensed";font-size:40px;line-height:1}
 .where{flex:1;display:flex;flex-direction:column;justify-content:center;font-size:14px;line-height:1.3}
 .where b{font-size:15px}
-.fab{position:absolute;right:12px;z-index:500;display:flex;flex-direction:column;gap:10px}
+.fab{position:absolute;right:12px;z-index:500;display:flex;flex-direction:column;gap:10px;top:calc(env(safe-area-inset-top,0px) + 86px)}
 .fab button{width:52px;height:52px;padding:0;border-radius:50%;box-shadow:0 2px 10px #0003;display:grid;place-items:center}
-.fab svg{width:24px;height:24px}
-#sosBtn{position:absolute;left:12px;bottom:16px;z-index:500;width:76px;height:76px;border-radius:50%;background:var(--red);color:#fff;border:4px solid #fff;font-family:"Barlow Condensed";font-size:24px;box-shadow:0 4px 16px #d7263d88;padding:0;overflow:hidden}
-#sosBtn i{position:absolute;inset:0;background:#0005;transform:scaleY(0);transform-origin:bottom}
-#sosBtn span{position:relative}
-#gpsBar{position:absolute;left:100px;right:76px;bottom:22px;z-index:500;text-align:center}
+.fab button.wide{width:auto;border-radius:26px;padding:0 14px;display:flex;gap:6px;align-items:center;font-size:14px}
+.fab svg{width:24px;height:24px;flex:none}
+
+#sosBtn{position:absolute;left:12px;bottom:16px;z-index:500;width:84px;height:84px;border-radius:50%;padding:0;border:4px solid #fff;color:#fff;font-family:"Barlow Condensed";font-size:26px;box-shadow:0 4px 16px #d7263d88;background:conic-gradient(#7a0010 calc(var(--p,0)*1turn),var(--red) 0);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#sosBtn small{display:block;font-family:Inter;font-size:10px;font-weight:600;line-height:1;opacity:.9}
+#sosHint{position:absolute;left:104px;bottom:40px;z-index:500}
+#gpsBar{position:absolute;left:108px;right:76px;bottom:28px;z-index:500;text-align:center}
 #gpsBar button{width:100%}
-#routeBar{position:absolute;left:12px;right:12px;bottom:16px;z-index:600;background:var(--card);border-radius:16px;padding:12px;box-shadow:0 4px 20px #0004}
+.bar-bottom{position:absolute;left:12px;right:12px;bottom:16px;z-index:600;background:var(--card);border-radius:16px;padding:12px;box-shadow:0 4px 20px #0004}
 #routeBar ol{margin:6px 0 10px;padding-left:22px;max-height:120px;overflow:auto;font-size:14px}
-#routeBar .row{display:flex;gap:8px}
-#routeBar .row button{flex:1}
+
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:700;background:var(--card);border-radius:20px 20px 0 0;box-shadow:0 -6px 30px #0005;max-height:72%;display:flex;flex-direction:column}
+.sheet .sh{display:flex;align-items:center;gap:10px;padding:14px 16px 8px;flex-wrap:wrap}
+.sheet .sh h3{font-size:26px;flex:1}
+.sheet .sb{overflow:auto;padding:0 16px 20px}
+.seg{display:flex;gap:6px;margin-bottom:12px}
+.seg button{flex:1}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pst{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:8px 0;font-weight:500}
+.dif{width:28px;height:28px;border-radius:7px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:13px}
+.dif.easy{background:#1f6feb}.dif.intermediate{background:#d7263d}.dif.advanced{background:#111;border:1px solid #666}.dif.lift{background:#fff;color:#111;border:2px dashed #111}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;margin:0 0 10px}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:22px;height:6px;border-radius:3px;display:inline-block}
 
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.card.sosc{border:2px solid var(--red);background:light-dark(#fff0f1,#3a1219)}
 .head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
 .head h2{font-size:34px}
 .member{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}
 .member:last-child{border-bottom:0}
-.av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:17px}
+.av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:15px;flex:none}
 .member .s{font-size:13px;color:var(--mute);line-height:1.35}
 .member .r{text-align:right;font-family:"Barlow Condensed";font-size:22px;line-height:1}
 .member .r small{display:block;font-family:Inter;font-size:12px;color:var(--mute)}
-.code{font-family:"Barlow Condensed";font-size:40px;letter-spacing:4px;color:var(--red)}
+.badge{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:6px;vertical-align:2px;margin-left:4px}
+.badge.admin{background:#111;color:#fff}.badge.leader{background:#f08c00;color:#111}.badge.sos{background:var(--red);color:#fff}
 .stale{opacity:.55}
+
+/* admin */
+.gcard h3{font-size:26px}
+.prow{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.prow:last-child{border-bottom:0}
+.prow .ctl{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap}
+.prow .ctl select{flex:1}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
 
 #vChat{display:flex;flex-direction:column;padding-bottom:0}
 #msgs{flex:1;overflow:auto;padding-bottom:12px}
 .msg{max-width:82%;margin:6px 0;padding:8px 12px;border-radius:16px;background:var(--card);border:1px solid var(--line);overflow-wrap:anywhere}
 .msg.me{margin-left:auto;background:var(--red);color:#fff;border-color:var(--red)}
-.msg .n{font-size:12px;font-weight:600;opacity:.8}
+.msg .n{font-size:12px;font-weight:600;opacity:.85}
 .msg .t{font-size:11px;opacity:.7;text-align:right}
 .msg.sos{background:#fff0f1;border:2px solid var(--red);color:#7a0010;max-width:100%}
 .msg.okk{background:#e9f8ef;border-color:var(--ok);color:#0b4d2c}
 .msg.route ol{margin:4px 0;padding-left:20px;font-size:14px}
 .msg button{min-height:36px;margin-top:6px;font-size:14px;color:var(--ink)}
-#chatForm{display:flex;gap:8px;padding:10px 0 calc(10px + 0px);border-top:1px solid var(--line);background:var(--bg)}
+#chatForm{display:flex;gap:8px;padding:10px 0;border-top:1px solid var(--line);background:var(--bg)}
 #chatForm button{flex:none}
 
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
@@ -112,9 +140,6 @@ nav .dot{position:absolute;top:8px;left:calc(50% + 8px);width:9px;height:9px;bor
 .bar b{text-align:right;font-family:"Barlow Condensed";font-size:20px}
 .runrow{display:grid;grid-template-columns:auto 1fr auto;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px;align-items:center}
 .runrow:last-child{border-bottom:0}
-.seg{display:flex;gap:6px;margin-bottom:12px}
-.seg button{flex:1}
-.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 
 #sosAlert{position:fixed;inset:0;z-index:2000;background:var(--red);color:#fff;display:flex;flex-direction:column;justify-content:center;padding:32px 24px calc(32px + var(--safe));gap:14px;animation:flash 1s infinite alternate}
 #sosAlert h2{font-size:56px}
@@ -124,50 +149,56 @@ nav .dot{position:absolute;top:8px;left:calc(50% + 8px);width:9px;height:9px;bor
 #sosAlert .g{background:transparent;color:#fff;border-color:#fff}
 @keyframes flash{to{background:#a3001b}}
 .modal{position:fixed;inset:0;z-index:1500;background:#0008;display:grid;place-items:end center;padding:16px}
-.modal .card{width:100%;max-width:460px;margin:0 0 var(--safe);padding:20px}
+.modal .card{width:100%;max-width:460px;margin:0 0 var(--safe);padding:20px;max-height:90vh;overflow:auto}
 .modal h3{font-size:30px;margin-bottom:6px}
-.modal .row{display:flex;gap:10px;margin-top:16px}
-.modal .row button{flex:1}
+.modal .row{margin-top:16px}
 .toast{position:fixed;top:calc(env(safe-area-inset-top,0px) + 76px);left:50%;transform:translateX(-50%);z-index:1800;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;max-width:90vw}
 .leaflet-container{font:inherit}
 .lbl{background:none;border:0;box-shadow:none;font-weight:700;font-size:12px;color:#111;text-shadow:0 0 3px #fff,0 0 3px #fff}
 .lbl::before{display:none}
-.pin{width:34px;height:34px;border-radius:50%;border:3px solid #fff;display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px;box-shadow:0 2px 8px #0006}
+.pin{width:34px;height:34px;border-radius:50%;border:3px solid #fff;display:grid;place-items:center;color:#fff;font-weight:700;font-size:13px;box-shadow:0 2px 8px #0006}
 .pin.me{outline:4px solid #1f6feb66}
+.pin.sos{animation:pulse .8s infinite alternate}
 .flag{width:40px;height:40px;display:grid;place-items:center}
 .flag svg{width:40px;height:40px;filter:drop-shadow(0 2px 3px #0006)}
-.pin.sos{animation:pulse .8s infinite alternate}
 @keyframes pulse{to{transform:scale(1.25);box-shadow:0 0 0 10px #d7263d55}}
 @media (prefers-reduced-motion:reduce){#sosAlert,.pin.sos{animation:none}}
 </style>
 </head>
 <body>
 
-
-<section id="gCrew" class="gate hidden">
+<!-- Anmeldung -->
+<section id="gLogin" class="gate hidden">
   <div class="hero">
     <svg viewBox="0 0 400 200" preserveAspectRatio="none" aria-hidden="true"><path d="M0 200 L0 120 L70 60 L110 95 L180 20 L250 110 L300 70 L400 140 L400 200Z" fill="#fff" opacity=".18"/><path d="M0 200 L0 160 L90 105 L150 140 L230 70 L320 150 L400 120 L400 200Z" fill="#fff" opacity=".35"/><path d="M180 20 L205 52 L190 48 L178 60 L165 45 L152 50Z" fill="#fff" opacity=".9"/></svg>
     <h1>SkiCrew</h1>
-    <p>Rittisberg · Ramsau am Dachstein</p>
+    <p>Rittisberg · Abtenau Karkogel</p>
     <div class="pad"></div>
   </div>
+  <form class="form" id="loginForm">
+    <div id="inviteBox" class="invite hidden"></div>
+    <label for="lFirst">Vorname</label>
+    <input id="lFirst" maxlength="30" autocomplete="given-name" required>
+    <label for="lLast">Nachname</label>
+    <input id="lLast" maxlength="30" autocomplete="family-name" required>
+    <details id="codeBox"><summary>Ich bin Admin oder Teamleiter</summary>
+      <label for="lCode">Admin- oder Teamleiter-Code</label>
+      <input id="lCode" maxlength="20" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:2px">
+    </details>
+    <div class="err" id="loginErr" role="alert"></div>
+    <div class="row"><button class="pri" type="submit" id="bLogin">Los geht's</button></div>
+    <p class="mute" style="text-align:center;margin-top:16px">Kein Passwort nötig. Du kommst automatisch in die Gruppe, in die du eingeteilt bist.</p>
+  </form>
+</section>
+
+<!-- Warten auf Einteilung -->
+<section id="gWait" class="gate hidden">
+  <div class="hero" style="min-height:30vh"><h1 style="font-size:42px" id="waitHi">Hallo!</h1><p>Du bist angemeldet.</p><div class="pad"></div></div>
   <div class="form">
-    <label for="gName" style="margin-top:0">Dein Name</label>
-    <input id="gName" maxlength="30" autocomplete="nickname" placeholder="So sehen dich deine Freunde">
-    <form id="joinForm">
-      <label for="jCode">Crew-Code von deinen Freunden</label>
-      <input id="jCode" maxlength="6" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase;letter-spacing:3px;font-weight:600">
-      <div class="row"><button class="pri" type="submit" id="bJoin">Beitreten</button></div>
-    </form>
-    <div class="or">oder</div>
-    <form id="newForm">
-      <label for="nName">Neue Crew gründen</label>
-      <input id="nName" maxlength="40" placeholder="z. B. Skiurlaub 2027">
-      <div class="row"><button type="submit" id="bNew">Crew erstellen</button></div>
-    </form>
-    <div class="err" id="crewErr" role="alert"></div>
-    <p class="mute" style="text-align:center">Keine E-Mail, kein Passwort. Dein Handy merkt sich dich.</p>
-    <p class="mute hidden" style="text-align:center" id="backWrap"><a href="#" id="bBack" style="color:var(--red)">Zurück zu meiner Crew</a></p>
+    <h2 style="font-size:30px">Warte auf Einteilung</h2>
+    <p>Du bist noch keiner Gruppe zugeteilt. Sobald der Admin dich einteilt, geht es hier automatisch weiter.</p>
+    <p class="mute">Oder lass dir von deinem Teamleiter den Einladungslink schicken.</p>
+    <div class="row"><button id="bWaitLogout">Abmelden</button></div>
   </div>
 </section>
 
@@ -178,67 +209,100 @@ nav .dot{position:absolute;top:8px;left:calc(50% + 8px);width:9px;height:9px;bor
       <div id="map"></div>
       <div class="hud">
         <div class="pill speed"><b id="hSpeed">0</b><span class="mute">km/h</span></div>
-        <div class="pill where"><b id="hWhere">Warte auf GPS …</b><span class="mute" id="hSub">Rittisberg</span></div>
+        <div class="pill where"><b id="hWhere">Warte auf GPS …</b><span class="mute" id="hSub"></span></div>
       </div>
-      <div class="fab" style="top:calc(env(safe-area-inset-top,0px) + 86px)">
-        <button id="bLocate" aria-label="Auf mich zentrieren"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
-        <button id="bCrewFit" aria-label="Ganze Crew zeigen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="10" r="2.5"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5M15 20c0-2 1.5-4 4-4"/></svg></button>
+      <div class="fab">
+        <button id="bArea" aria-label="Ganzes Skigebiet zeigen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 20 9 7l4 6 2-3 7 10z"/><path d="M7.5 10.5 9 12l1.5-1.5"/></svg></button>
+        <button id="bPistes" aria-label="Pistenliste"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1.5" fill="#1f6feb" stroke="none"/><circle cx="3.5" cy="12" r="1.5" fill="#d7263d" stroke="none"/><circle cx="3.5" cy="18" r="1.5" fill="currentColor" stroke="none"/></svg></button>
+        <button id="bLocate" aria-label="Zu meinem Standort"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
+        <button id="bCrewFit" aria-label="Ganze Gruppe zeigen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="10" r="2.5"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5M15 20c0-2 1.5-4 4-4"/></svg></button>
         <button id="bMeet" aria-label="Treffpunkt setzen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 21V4M6 4h11l-2 4 2 4H6"/></svg></button>
         <button id="bRoute" aria-label="Route planen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7"/></svg></button>
       </div>
-      <button id="sosBtn" aria-label="SOS: 2 Sekunden gedrückt halten"><i></i><span>SOS</span></button>
+      <button id="sosBtn" aria-label="SOS: 2 Sekunden gedrückt halten">SOS<small>halten</small></button>
       <div id="gpsBar"><button class="pri hidden" id="bGps">GPS starten</button></div>
-      <div id="meetBar" class="hidden pill" style="position:absolute;left:12px;right:12px;bottom:16px;z-index:600;display:flex;gap:10px;align-items:center;justify-content:space-between"><span>Tippe auf die Karte, wo ihr euch trefft.</span><button id="meetCancel">Abbrechen</button></div>
-      <div id="netBar" class="hidden pill" style="position:absolute;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 84px);margin-right:64px;z-index:500;font-size:14px"></div>
-      <div id="routeBar" class="hidden">
+      <div id="meetBar" class="hidden bar-bottom" style="display:flex;gap:10px;align-items:center;justify-content:space-between"><span>Tippe auf die Karte, wo ihr euch trefft.</span><button id="meetCancel">Abbrechen</button></div>
+      <div id="netBar" class="hidden pill" style="position:absolute;left:12px;right:76px;top:calc(env(safe-area-inset-top,0px) + 84px);z-index:500;font-size:14px"></div>
+      <div id="routeBar" class="hidden bar-bottom">
         <b>Route planen</b> <span class="mute">– tippe Pisten und Lifte in der Reihenfolge an</span>
         <ol id="routeList"></ol>
-        <div class="row"><button id="rUndo">Zurück</button><button id="rCancel">Abbrechen</button><button class="pri" id="rSend">An Crew senden</button></div>
+        <div class="row"><button id="rUndo">Zurück</button><button id="rCancel">Abbrechen</button><button class="pri" id="rSend">Senden</button></div>
+      </div>
+      <div id="pisteSheet" class="sheet hidden">
+        <div class="sh"><h3>Pisten</h3><button class="sm" id="psClose">Schließen</button></div>
+        <div class="sb">
+          <div class="seg" id="areaSeg"></div>
+          <div class="legend"><span><i style="background:#1f6feb"></i>Blau · leicht</span><span><i style="background:#d7263d"></i>Rot · mittel</span><span><i style="background:#111"></i>Schwarz · schwer</span><span><i style="background:repeating-linear-gradient(90deg,#111 0 3px,transparent 3px 7px)"></i>Lift</span></div>
+          <div id="pisteList"></div>
+          <p class="mute">Pistendaten: OpenStreetMap. Nicht jede Piste hat dort einen Namen; dann steht der Lift daneben dabei.</p>
+        </div>
       </div>
     </section>
 
-    <section class="view hidden" id="vCrew">
-      <div class="head"><h2 id="crewName">Crew</h2><button id="bShare">Code teilen</button></div>
+    <section class="view hidden" id="vGroup">
+      <div class="head"><div><h2 id="grpName">Gruppe</h2><div class="mute" id="grpArea"></div></div><button id="bInvite" class="hidden">Einladungslink</button></div>
+      <div id="grpSos"></div>
       <div class="card hidden" id="meetCard"></div>
       <div class="card"><div id="members"></div></div>
       <div class="card">
-        <div class="mute">Crew-Code zum Einladen</div>
-        <div class="code" id="crewCode">––––––</div>
-        <p class="mute" style="margin:4px 0 0">Freunde öffnen die App, melden sich an und geben diesen Code ein.</p>
-      </div>
-      <div class="card">
-        <label for="meName" style="margin-top:0">Dein Name</label>
-        <div style="display:flex;gap:8px"><input id="meName" maxlength="30"><button id="bSaveName">Speichern</button></div>
-        <label>Deine Farbe</label>
+        <div class="mute">Angemeldet als</div>
+        <h3 style="font-size:26px" id="meLine"></h3>
+        <label>Deine Farbe auf der Karte</label>
         <div id="colors" style="display:flex;gap:8px;flex-wrap:wrap"></div>
         <label style="display:flex;align-items:center;gap:10px;color:var(--ink);margin-top:16px"><input type="checkbox" id="wake" style="width:22px;min-height:22px"> Bildschirm anlassen (GPS läuft weiter)</label>
       </div>
-      <div class="card" id="crewSwitch"></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="bOtherCrew">Andere Crew / beitreten</button><button id="bLeave">Crew verlassen</button></div>
-      <p class="mute" style="margin-top:18px">Notruf Österreich: Bergrettung <b>140</b> · Euro-Notruf <b>112</b></p>
+      <div class="row"><button id="bLogout">Abmelden</button></div>
+      <p class="mute">Beim Abmelden bleiben alle deine Daten gespeichert. Mit Vor- und Nachnamen kommst du jederzeit wieder rein.</p>
+      <p class="mute">Notruf Österreich: Bergrettung <b>140</b> · Euro-Notruf <b>112</b></p>
     </section>
 
     <section class="view hidden" id="vChat">
-      <div class="head" style="margin-bottom:6px"><h2>Chat</h2><span class="mute" id="chatCrew"></span></div>
+      <div class="head" style="margin-bottom:6px"><h2>Chat</h2><select id="chatGroup" class="sm hidden" aria-label="Gruppe wählen"></select><span class="mute" id="chatGrpName"></span></div>
       <div id="msgs"></div>
-      <form id="chatForm"><input id="chatIn" placeholder="Nachricht an die Crew" maxlength="500" autocomplete="off"><button class="pri" type="submit">Senden</button></form>
+      <form id="chatForm"><input id="chatIn" placeholder="Nachricht an die Gruppe" maxlength="500" autocomplete="off"><button class="pri" type="submit">Senden</button></form>
     </section>
 
     <section class="view hidden" id="vStats">
       <div class="head"><h2>Statistik</h2><span class="mute" id="statDay"></span></div>
       <div class="stats" id="myStats"></div>
-      <div class="card"><h3 style="font-size:24px;margin-bottom:6px">Crew heute</h3>
-        <div class="seg" id="lbSeg"><button data-k="runs" aria-pressed="true">Abfahrten</button><button data-k="max">Top-Speed</button><button data-k="vert">Höhenmeter</button></div>
+      <div class="card"><h3 style="font-size:24px;margin-bottom:6px">Gruppe heute</h3>
+        <div class="seg" id="lbSeg"></div>
         <div id="board"></div></div>
       <div class="card"><h3 style="font-size:24px;margin-bottom:6px">Meine Abfahrten heute</h3><div id="runList"></div></div>
-      <p class="mute">Abfahrten werden automatisch erkannt, sobald es mindestens 40 Höhenmeter bergab geht. Das Handy muss dafür offen sein.</p>
+      <p class="mute">Abfahrten werden automatisch erkannt, sobald es mindestens 40 Höhenmeter bergab geht. Die App muss dafür offen sein.</p>
+    </section>
+
+    <section class="view hidden" id="vAdmin">
+      <div class="head"><h2>Admin</h2><button id="bNewGroup" class="pri">Neue Gruppe</button></div>
+      <div class="kpis" id="adKpis"></div>
+      <div id="adSos"></div>
+      <div id="adGroups"></div>
+      <div class="card">
+        <h3 style="font-size:24px">Person vorab einteilen</h3>
+        <p class="mute" style="margin:2px 0 0">Wer sich später mit genau diesem Namen anmeldet, landet direkt in der Gruppe.</p>
+        <form id="addPerson">
+          <div class="row" style="margin-top:8px"><input id="apFirst" placeholder="Vorname" maxlength="30" style="flex:1 1 140px"><input id="apLast" placeholder="Nachname" maxlength="30" style="flex:1 1 140px"></div>
+          <div class="row" style="margin-top:8px"><select id="apGroup" style="flex:1 1 140px"></select><select id="apRole" style="flex:1 1 140px"><option value="member">Mitglied</option><option value="leader">Teamleiter</option><option value="admin">Admin</option></select></div>
+          <div class="row" style="margin-top:10px"><button class="pri" type="submit">Anlegen</button></div>
+        </form>
+      </div>
+      <div class="card">
+        <h3 style="font-size:24px">Codes ändern</h3>
+        <p class="mute" style="margin:2px 0 0">Mindestens 6 Zeichen. Wer den Code kennt, kann sich als Admin oder Teamleiter anmelden.</p>
+        <form id="setCodes">
+          <label for="cAdmin">Neuer Admin-Code</label><input id="cAdmin" maxlength="20" autocomplete="off" style="text-transform:uppercase">
+          <label for="cLeader">Neuer Teamleiter-Code</label><input id="cLeader" maxlength="20" autocomplete="off" style="text-transform:uppercase">
+          <div class="row" style="margin-top:10px"><button type="submit">Codes speichern</button></div>
+        </form>
+      </div>
     </section>
   </div>
-  <nav role="tablist">
+  <nav role="tablist" id="tabs">
     <button role="tab" data-v="vMap" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 20 9 8l4 7 3-4 5 9z"/></svg>Karte</button>
-    <button role="tab" data-v="vCrew"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="10" r="2.5"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5M15 20c0-2 1.5-4 4-4"/></svg>Crew</button>
+    <button role="tab" data-v="vGroup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="10" r="2.5"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5M15 20c0-2 1.5-4 4-4"/></svg>Gruppe</button>
     <button role="tab" data-v="vChat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/></svg>Chat<span class="dot hidden" id="chatDot"></span></button>
     <button role="tab" data-v="vStats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Statistik</button>
+    <button role="tab" data-v="vAdmin" class="hidden" id="tabAdmin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/></svg>Admin<span class="dot hidden" id="adminDot"></span></button>
   </nav>
 </div>
 
@@ -248,11 +312,11 @@ nav .dot{position:absolute;top:8px;left:calc(50% + 8px);width:9px;height:9px;bor
   <p id="sosDist" style="font-size:22px;font-weight:600"></p>
   <button class="w" id="sosGo">Auf Karte zeigen</button>
   <button class="g" id="sosComing">Ich komme!</button>
-  <button class="g" id="sosClose">Schließen</button>
+  <button class="g" id="sosClose">Ton aus / Schließen</button>
   <p style="font-size:15px;opacity:.9">Bei Verletzung: Bergrettung 140 · Euro-Notruf 112</p>
 </div>
 
-<div id="modal" class="modal hidden"><div class="card"><h3 id="mTitle"></h3><p id="mText" style="margin:0"></p><input id="mInput" class="hidden" maxlength="60" style="margin-top:12px"><div class="row" id="mBtns"></div></div></div>
+<div id="modal" class="modal hidden"><div class="card"><h3 id="mTitle"></h3><p id="mText" style="margin:0"></p><div id="mBody"></div><div class="row" id="mBtns"></div></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
@@ -261,163 +325,249 @@ nav .dot{position:absolute;top:8px;left:calc(50% + 8px);width:9px;height:9px;bor
 const SB_URL='https://axnjpxbvdlwxsqbeurhu.supabase.co';
 const SB_KEY='sb_publishable_n8MxlE6MwcEuGFes45rx-w_h4s63mzd';
 const sb=supabase.createClient(SB_URL,SB_KEY);
-const CENTER=[47.4205,13.6195];
+const AREAS={rittisberg:{name:'Rittisberg',sub:'Ramsau am Dachstein',center:[47.4205,13.6195]},karkogel:{name:'Karkogel',sub:'Abtenau',center:[47.5545,13.3556]}};
 const COLORS=['#d7263d','#1f6feb','#1a9b5a','#f08c00','#8e44ad','#00a3a3','#e84393','#2d3436'];
-const DIFF={easy:['#1f6feb','leicht (blau)'],intermediate:['#d7263d','mittel (rot)'],advanced:['#111111','schwer (schwarz)']};
+const DIFF={easy:['#1f6feb','Blau','leicht'],intermediate:['#d7263d','Rot','mittel'],advanced:['#111111','Schwarz','schwer']};
+const ROLE={admin:'Admin',leader:'Teamleiter',member:'Mitglied'};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
 
-let me=null, profile=null, crew=null, crews=[], members={}, positions={}, runsToday=[], msgsCache=[];
-let myPos=null, watchId=null, lastSent=0, map, meMarker, accCircle, markers={}, pisteLayer, features=[];
-let meetMode=false,meetMarker=null,trails={},trailLines={},queue=store.get('queue')||[];
-let routeMode=false, route=[], routeLayer=null, shownRoute=null, wakeLock=null, lbKey='runs';
+let me=null,person=null,isAdmin=false,groups={},people={},positions={},speeds={},alerts={},msgs=[],runsToday=[],dayStats=[];
+let viewGid=null,area='rittisberg',myPos=null,myKmh=0,watchId=null,lastSent=0,map,meMarker,accCircle,markers={},pisteLayer,features=[],areaLayers={};
+let meetMode=false,meetMarker=null,trails={},trailLines={},queue=store.get('queue')||[],routeMode=false,route=[],routeLayer=null,wakeLock=null,lbKey='runs',channel=null,invites={};
+const invite=new URLSearchParams(location.search).get('join');
 
 /* ---------- helpers ---------- */
-function show(id){for(const g of ['gCrew','app'])$(g).classList.toggle('hidden',g!==id)}
-function toast(t,ms=2600){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),ms)}
-function ask(title,text,btns,input){return new Promise(res=>{$('mTitle').textContent=title;$('mText').textContent=text;const mi=$('mInput');mi.classList.toggle('hidden',input==null);mi.value=input||'';$('mBtns').innerHTML='';btns.forEach(([l,v,cls])=>{const b=document.createElement('button');b.textContent=l;if(cls)b.className=cls;b.onclick=()=>{$('modal').classList.add('hidden');res(input!=null&&v?{v,text:mi.value.trim()}:v)};$('mBtns').append(b)});$('modal').classList.remove('hidden');if(input!=null)setTimeout(()=>mi.focus(),50)})}
+function show(id){for(const g of ['gLogin','gWait','app'])$(g).classList.toggle('hidden',g!==id)}
+function toast(t,ms=2800){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),ms)}
+function ask(title,text,btns,bodyHtml){return new Promise(res=>{$('mTitle').textContent=title;$('mText').textContent=text;$('mBody').innerHTML=bodyHtml||'';$('mBtns').innerHTML='';btns.forEach(([l,v,cls])=>{const b=document.createElement('button');b.textContent=l;if(cls)b.className=cls;b.onclick=()=>{const vals={};$('mBody').querySelectorAll('input,select').forEach(e=>vals[e.id]=e.value.trim());$('modal').classList.add('hidden');res(v&&bodyHtml?{v,vals}:v)};$('mBtns').append(b)});$('modal').classList.remove('hidden');const f=$('mBody').querySelector('input');if(f)setTimeout(()=>f.focus(),50)})}
 function dist(a,b){const R=6371000,r=Math.PI/180,dLat=(b[0]-a[0])*r,dLng=(b[1]-a[1])*r;const x=Math.sin(dLat/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dLng/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
 function fmtDist(m){return m<1000?Math.round(m/10)*10+' m':(m/1000).toFixed(1).replace('.',',')+' km'}
-function ago(t){const s=Math.round((Date.now()-new Date(t))/1000);if(s<60)return'gerade eben';if(s<3600)return'vor '+Math.round(s/60)+' min';return'vor '+Math.round(s/3600)+' h'}
+function ago(t){if(!t)return'nie';const s=Math.round((Date.now()-new Date(t))/1000);if(s<60)return'gerade eben';if(s<3600)return'vor '+Math.round(s/60)+' min';if(s<86400)return'vor '+Math.round(s/3600)+' h';return'vor '+Math.round(s/86400)+' Tagen'}
 function hhmm(t){return new Date(t).toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit'})}
 function dayStart(){const d=new Date();d.setHours(0,0,0,0);return d}
 function bearing(a,b){const r=Math.PI/180,y=Math.sin((b[1]-a[1])*r)*Math.cos(b[0]*r),x=Math.cos(a[0]*r)*Math.sin(b[0]*r)-Math.sin(a[0]*r)*Math.cos(b[0]*r)*Math.cos((b[1]-a[1])*r);const deg=(Math.atan2(y,x)/r+360)%360;return['N','NO','O','SO','S','SW','W','NW'][Math.round(deg/45)%8]}
-function initials(n){return esc((n||'?').trim().slice(0,1).toUpperCase())}
-function featLabel(p){if(p.kind==='lift')return p.name;const d=DIFF[p.difficulty]||DIFF.easy;return(p.name||(p.ref?'Piste '+p.ref:'Piste'))+' · '+d[1]}
+const fullName=p=>p?((p.first_name||'?')+' '+(p.last_name||'')).trim():'?';
+const initials=p=>esc(((p?.first_name||'?')[0]+(p?.last_name||'')[0]||'').toUpperCase());
+const roleBadge=p=>p&&p.role!=='member'?'<span class="badge '+p.role+'">'+ROLE[p.role]+'</span>':'';
+function featLabel(p){if(p.kind==='lift')return p.name+' (Lift)';const d=DIFF[p.difficulty]||DIFF.easy;return p.name.startsWith(d[1])||p.name.includes('Piste')?p.name:p.name+' · '+d[1]}
 function nearest(ll,kind){let best=null,bd=1e9;const k=Math.cos(ll[0]*Math.PI/180);for(const f of features){if(kind&&f.properties.kind!==kind)continue;const c=f.geometry.coordinates;for(let i=0;i<c.length-1;i++){const ax=(c[i][0]-ll[1])*k,ay=c[i][1]-ll[0],bx=(c[i+1][0]-ll[1])*k,by=c[i+1][1]-ll[0];const dx=bx-ax,dy=by-ay,L=dx*dx+dy*dy;let t=L?-(ax*dx+ay*dy)/L:0;t=Math.max(0,Math.min(1,t));const px=ax+t*dx,py=ay+t*dy,d=Math.sqrt(px*px+py*py)*111320;if(d<bd){bd=d;best=f}}}return bd<80?best:null}
-function whereText(ll){if(!ll)return'unbekannt';const f=nearest(ll);if(f)return featLabel(f.properties);return dist(ll,CENTER)<4000?'im Skigebiet':'außerhalb vom Skigebiet'}
+function whereText(ll){if(!ll)return'unbekannt';const f=nearest(ll);if(f)return featLabel(f.properties);for(const[k,a]of Object.entries(AREAS))if(dist(ll,a.center)<4000)return'im Skigebiet '+a.name;return'außerhalb vom Skigebiet'}
+const myGroup=()=>person&&groups[person.group_id];
+const viewGroup=()=>groups[viewGid];
+const canSeeSpeed=pid=>isAdmin||pid===person?.id;
+const ERR={NAME_MISSING:'Bitte Vor- und Nachnamen eingeben.',CODE_WRONG:'Dieser Code stimmt nicht.',CODE_NEEDED_ADMIN:'Dieser Name gehört einem Admin. Bitte den Admin-Code eingeben.',CODE_NEEDED_LEADER:'Dieser Name gehört einem Teamleiter. Bitte den Teamleiter-Code eingeben.',INVITE_WRONG:'Dieser Einladungslink gilt nicht mehr. Frag deinen Teamleiter nach einem neuen.',NOT_ADMIN:'Nur für Admins.',SELF_DEMOTE:'Du kannst dir die Admin-Rolle nicht selbst wegnehmen.',SELF_DELETE:'Du kannst dich nicht selbst löschen.',CODE_WEAK:'Codes brauchen mindestens 6 Zeichen und müssen verschieden sein.',NOT_ALLOWED:'Dafür hast du keine Berechtigung.',NO_GROUP:'Du bist in keiner Gruppe.'};
+const errText=e=>{const m=e?.message||String(e);for(const k in ERR)if(m.includes(k))return ERR[k];if(/duplicate|unique/i.test(m))return'Diesen Namen gibt es schon.';if(/fetch|network/i.test(m))return'Keine Verbindung. Versuch es gleich nochmal.';return m};
 
-/* ---------- gate: name + crew code, anonymous account ---------- */
-async function ensureUser(){
-  const name=$('gName').value.trim().slice(0,30);
-  if(!name){$('crewErr').textContent='Bitte gib zuerst deinen Namen ein.';$('gName').focus();return false}
-  if(!me){const{data,error}=await sb.auth.signInAnonymously();if(error){$('crewErr').textContent=/anonymous/i.test(error.message)?'Anmeldung ist in der Datenbank noch nicht freigeschaltet.':'Keine Verbindung: '+error.message;return false}me=data.user}
-  const color=profile?.color||COLORS[Math.floor(Math.random()*COLORS.length)];
-  const{data:p,error}=await sb.from('profiles').upsert({id:me.id,name,color}).select().single();
-  if(error){$('crewErr').textContent=error.message;return false}
-  profile=p;return true}
-async function gateAction(btn,fn){$('crewErr').textContent='';btn.disabled=true;try{if(await ensureUser())await fn()}finally{btn.disabled=false}}
-$('joinForm').onsubmit=e=>{e.preventDefault();gateAction($('bJoin'),async()=>{const code=$('jCode').value.trim();if(code.length<6){$('crewErr').textContent='Der Code hat 6 Zeichen.';return}const{data,error}=await sb.rpc('join_crew',{join_code:code});if(error){$('crewErr').textContent=/nicht gefunden/.test(error.message)?'Diesen Code gibt es nicht.':error.message;return}crew=data;await loadCrews();enterCrew()})};
-$('newForm').onsubmit=e=>{e.preventDefault();gateAction($('bNew'),async()=>{const n=$('nName').value.trim();if(!n){$('crewErr').textContent='Gib der Crew einen Namen.';return}const{data,error}=await sb.rpc('create_crew',{crew_name:n});if(error){$('crewErr').textContent=error.message;return}crew=data;await loadCrews();enterCrew();setTimeout(()=>ask('Crew erstellt!','Euer Code ist '+data.code+'. Schick ihn deinen Freunden, damit sie beitreten können.',[['Code teilen','share','pri'],['Später','x']]).then(v=>v==='share'&&shareCode()),400)})};
-$('bOtherCrew').onclick=()=>{$('gName').value=profile?.name||'';$('backWrap').classList.remove('hidden');show('gCrew')};
-$('bBack').onclick=e=>{e.preventDefault();show('app')};
-$('bLeave').onclick=async()=>{const v=await ask('Crew verlassen?','Du verschwindest aus „'+crew.name+'“. Mit dem Code '+crew.code+' kannst du später wieder beitreten.',[['Verlassen','y','pri'],['Abbrechen','n']]);if(v!=='y')return;await sb.from('crew_members').delete().eq('crew_id',crew.id).eq('user_id',me.id);if(channel)sb.removeChannel(channel);await loadCrews();crew=crews[0]||null;for(const id in markers)map.removeLayer(markers[id]);markers={};if(crew)enterCrew();else{$('gName').value=profile.name;$('backWrap').classList.add('hidden');show('gCrew')}};
+/* ---------- login ---------- */
+if(invite){sb.auth.getSession().then(async({data})=>{if(!data.session)await sb.auth.signInAnonymously();const{data:g}=await sb.rpc('invite_info',{invite});$('inviteBox').classList.remove('hidden');$('inviteBox').innerHTML=g?'Du wurdest in <b>'+esc(g.name)+'</b> eingeladen ('+esc(AREAS[g.area]?.name||'')+').':'Dieser Einladungslink gilt nicht mehr.'})}
+const last=store.get('lastName');if(last){$('lFirst').value=last.f||'';$('lLast').value=last.l||''}
+$('loginForm').onsubmit=async e=>{e.preventDefault();$('loginErr').textContent='';const f=$('lFirst').value.trim(),l=$('lLast').value.trim();if(!f||!l){$('loginErr').textContent=ERR.NAME_MISSING;return}
+  $('bLogin').disabled=true;
+  try{
+    let{data:{session}}=await sb.auth.getSession();
+    if(!session){const r=await sb.auth.signInAnonymously();if(r.error)throw r.error;session=r.data.session}
+    me=session.user;
+    const{data,error}=await sb.rpc('login',{first:f,last:l,code:$('lCode').value.trim()||null,invite:invite||null});
+    if(error)throw error;
+    store.set('lastName',{f,l});$('lCode').value='';
+    if(invite)history.replaceState(null,'',location.pathname);
+    person=data;await start();
+  }catch(err){$('loginErr').textContent=errText(err)}finally{$('bLogin').disabled=false}};
+async function logout(){stopGps();try{await sb.rpc('logout')}catch{}await sb.auth.signOut();store.del('queue');location.href=location.pathname}
+$('bLogout').onclick=async()=>{const v=await ask('Abmelden?','Deine Daten bleiben gespeichert. Mit deinem Vor- und Nachnamen kommst du jederzeit wieder rein.',[['Abmelden','y','pri'],['Abbrechen',null]]);if(v)logout()};
+$('bWaitLogout').onclick=logout;
 
-async function boot(session){
-  if(session){me=session.user;const{data:p}=await sb.from('profiles').select('*').eq('id',me.id).maybeSingle();profile=p}
-  if(profile){$('gName').value=profile.name;await loadCrews();const want=store.get('crew');crew=crews.find(c=>c.id===want)||crews[0]||null;if(crew){enterCrew();return}}
-  else if(store.get('lastName'))$('gName').value=store.get('lastName');
-  show('gCrew');
+async function boot(){
+  const{data:{session}}=await sb.auth.getSession();
+  if(session&&!invite){me=session.user;const{data:pid}=await sb.rpc('my_person');if(pid){const{data:p}=await sb.from('people').select('*').eq('id',pid).maybeSingle();if(p){person=p;await start();return}}}
+  if(session&&invite)me=session.user;
+  show('gLogin');
 }
-$('gName').addEventListener('input',()=>store.set('lastName',$('gName').value));
-async function loadCrews(){const{data}=await sb.from('crew_members').select('crews(*)').eq('user_id',me.id);crews=(data||[]).map(r=>r.crews).filter(Boolean)}
-
-
-let channel=null;
-async function enterCrew(){
-  store.set('crew',crew.id);show('app');
-  $('crewName').textContent=crew.name;$('crewCode').textContent=crew.code;$('chatCrew').textContent=crew.name;
-  $('meName').value=profile.name;renderColors();renderCrewSwitch();
-  if(!map)initMap();
-  renderMeet();
-  await Promise.all([loadMembers(),loadMessages(),loadRuns()]);
-  subscribe();startGps();flushQueue();
+async function start(){
+  isAdmin=person.role==='admin';
+  $('tabAdmin').classList.toggle('hidden',!isAdmin);
+  await loadAll();
+  subscribe();
+  route2();
 }
-async function loadMembers(){
-  const{data:cm}=await sb.from('crew_members').select('user_id').eq('crew_id',crew.id);
-  const ids=(cm||[]).map(r=>r.user_id);
-  const[{data:ps},{data:pos}]=await Promise.all([sb.from('profiles').select('*').in('id',ids),sb.from('positions').select('*').in('user_id',ids)]);
-  members={};(ps||[]).forEach(p=>members[p.id]=p);
-  positions={};(pos||[]).forEach(p=>positions[p.user_id]=p);
-  renderMembers();renderMarkers();
+function route2(){
+  if(!isAdmin&&!person.group_id){$('waitHi').textContent='Hallo '+person.first_name+'!';show('gWait');return}
+  show('app');
+  if(!viewGid||!groups[viewGid])viewGid=person.group_id||Object.keys(groups)[0]||null;
+  area=(viewGroup()||myGroup())?.area||area;
+  if(!map)initMap();else setArea(area,false);
+  renderAll();startGps();flushQueue();
 }
+
+/* ---------- data ---------- */
+async function loadAll(){
+  const[g,p,pos,sp,al]=await Promise.all([sb.from('groups').select('*'),sb.from('people').select('*'),sb.from('positions').select('*'),sb.from('speeds').select('*'),sb.from('alerts').select('*').is('resolved_at',null)]);
+  groups={};(g.data||[]).forEach(x=>groups[x.id]=x);
+  people={};(p.data||[]).forEach(x=>people[x.id]=x);
+  if(people[person.id])person=people[person.id];
+  positions={};(pos.data||[]).forEach(x=>positions[x.person_id]=x);
+  speeds={};(sp.data||[]).forEach(x=>speeds[x.person_id]=x);
+  alerts={};(al.data||[]).forEach(x=>alerts[x.id]=x);
+  if(isAdmin){const{data}=await sb.rpc('admin_invites');invites={};(data||[]).forEach(x=>invites[x.group_id]=x.token)}
+  await Promise.all([loadMessages(),loadRuns()]);
+}
+async function loadMessages(){if(!viewGid&&!person.group_id){msgs=[];return}const gid=viewGid||person.group_id;const{data}=await sb.from('messages').select('*').eq('group_id',gid).order('created_at',{ascending:false}).limit(150);msgs=(data||[]).reverse()}
+async function loadRuns(){const since=dayStart().toISOString();const[a,b]=await Promise.all([sb.from('runs').select('*').eq('person_id',person.id).gte('started_at',since).order('started_at'),sb.rpc('group_day_stats',{since})]);runsToday=a.data||[];dayStats=b.data||[]}
 function subscribe(){
   if(channel)sb.removeChannel(channel);
-  channel=sb.channel('crew-'+crew.id)
-    .on('postgres_changes',{event:'*',schema:'public',table:'positions'},pl=>{const p=pl.new;if(!p||!p.user_id)return;if(!members[p.user_id]){if(pl.eventType==='INSERT')loadMembers();return}positions[p.user_id]=p;addTrail(p.user_id,[p.lat,p.lng]);renderMarkers();renderMembers()})
-    .on('postgres_changes',{event:'UPDATE',schema:'public',table:'crews',filter:'id=eq.'+crew.id},pl=>{const old=crew.meet_at;crew={...crew,...pl.new};const i=crews.findIndex(c=>c.id===crew.id);if(i>=0)crews[i]=crew;renderMeet();if(crew.meet_lat&&crew.meet_at!==old&&crew.meet_by!==me.id){const p=members[crew.meet_by];toast((p?.name||'Jemand')+' hat einen Treffpunkt gesetzt: '+(crew.meet_label||'Treffpunkt'),3500);try{navigator.vibrate?.(120)}catch{}}})
-    .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'crew_id=eq.'+crew.id},pl=>{const m=pl.new;if(!members[m.user_id])loadMembers();msgsCache.push(m);renderMessages();onNewMsg(m)})
+  channel=sb.channel('all-'+person.id)
+    .on('postgres_changes',{event:'*',schema:'public',table:'positions'},pl=>{const p=pl.new;if(!p?.person_id)return;positions[p.person_id]=p;addTrail(p.person_id,[p.lat,p.lng]);renderMarkers();renderGroupTab();if(isAdmin)renderAdminSoon()})
+    .on('postgres_changes',{event:'*',schema:'public',table:'speeds'},pl=>{const p=pl.new;if(p?.person_id){speeds[p.person_id]=p;renderGroupTabSoon()}})
+    .on('postgres_changes',{event:'*',schema:'public',table:'people'},pl=>{onPeople(pl)})
+    .on('postgres_changes',{event:'*',schema:'public',table:'groups'},pl=>{onGroups(pl)})
+    .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},pl=>{onMsg(pl.new)})
+    .on('postgres_changes',{event:'*',schema:'public',table:'alerts'},pl=>{onAlert(pl)})
     .subscribe();
 }
-setInterval(()=>{if(crew&&!$('app').classList.contains('hidden')){renderMembers();renderMarkers();if(crew.meet_lat!=null&&myPos&&$('meetDist'))$('meetDist').textContent=fmtDist(dist(myPos,[crew.meet_lat,crew.meet_lng]))+' von dir, Richtung '+bearing(myPos,[crew.meet_lat,crew.meet_lng])}},15000);
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&crew){loadMembers();loadMessages();loadRuns();if(wakeLock===null&&$('wake').checked)reqWake()}});
+async function onPeople(pl){
+  const p=pl.new;
+  if(pl.eventType==='DELETE'){const id=pl.old?.id;if(id===person.id){toast('Dein Profil wurde vom Admin gelöscht.');setTimeout(logout,2500);return}delete people[id];renderAll();return}
+  if(!p?.id)return;
+  const wasGroup=person.group_id,wasRole=person.role;
+  people[p.id]=p;
+  if(p.id===person.id){person=p;
+    if(p.role!==wasRole){isAdmin=p.role==='admin';toast('Deine Rolle ist jetzt: '+ROLE[p.role]);await loadAll();subscribe();route2();return}
+    if(p.group_id!==wasGroup){if(p.group_id){toast('Du bist jetzt in der Gruppe '+(groups[p.group_id]?.name||''));}await loadAll();viewGid=p.group_id||viewGid;route2();return}}
+  else if(!isAdmin&&p.group_id!==person.group_id){delete people[p.id];delete positions[p.id]}
+  renderAll();
+}
+async function onGroups(pl){
+  if(pl.eventType==='DELETE'){delete groups[pl.old?.id];if(viewGid===pl.old?.id)viewGid=person.group_id;renderAll();return}
+  const g=pl.new;if(!g?.id)return;const old=groups[g.id];groups[g.id]=g;
+  if(g.id===(viewGid||person.group_id)){if(g.meet_lat!=null&&g.meet_at!==old?.meet_at&&g.meet_by!==person.id){toast((fullName(people[g.meet_by])||'Jemand')+' hat einen Treffpunkt gesetzt: '+(g.meet_label||'Treffpunkt'),3500);vib(120)}
+    if(old&&old.area!==g.area){setArea(g.area)}}
+  if(isAdmin&&!old){const{data}=await sb.rpc('admin_invites');(data||[]).forEach(x=>invites[x.group_id]=x.token)}
+  renderAll();
+}
+function onMsg(m){
+  const gid=viewGid||person.group_id;
+  if(m.group_id===gid){if(!msgs.some(x=>x.id===m.id)){msgs=msgs.filter(x=>!(x.pending&&x.person_id===m.person_id&&x.body===m.body));msgs.push(m)}renderMessages()}
+  if(m.person_id===person.id)return;
+  const p=people[m.person_id]||{first_name:'Jemand',last_name:''};
+  if(m.kind==='chat'||m.kind==='route'){
+    if(m.group_id===gid&&$('vChat').classList.contains('hidden')){$('chatDot').classList.remove('hidden');toast(fullName(p)+': '+(m.kind==='route'?'hat eine Route vorgeschlagen':m.body))}
+    vib(60)}
+}
+function onAlert(pl){
+  const a=pl.new;if(!a?.id)return;
+  if(a.resolved_at){delete alerts[a.id];if(curAlert?.id===a.id)closeSos();renderAll();return}
+  const fresh=!alerts[a.id];alerts[a.id]=a;renderAll();
+  if(fresh&&a.person_id!==person.id&&pl.eventType==='INSERT')sosAlert(a);
+}
+let rq=0;function renderGroupTabSoon(){clearTimeout(rq);rq=setTimeout(()=>{renderGroupTab();renderMarkers()},300)}
+let ra=0;function renderAdminSoon(){clearTimeout(ra);ra=setTimeout(renderAdmin,800)}
+function renderAll(){renderMarkers();renderGroupTab();renderMessages();renderStats();renderMeet();if(isAdmin)renderAdmin();$('adminDot').classList.toggle('hidden',!Object.keys(alerts).length)}
+setInterval(()=>{if(person&&!$('app').classList.contains('hidden')){renderGroupTab();renderMarkers();renderMeet()}},15000);
+setInterval(async()=>{if(person&&document.visibilityState==='visible'&&navigator.onLine){await loadAll();renderAll()}},60000);
+document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'&&person){await loadAll();renderAll();if(wakeLock===null&&$('wake').checked)reqWake()}});
 
 /* tabs */
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.v));
-function tab(v){document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));document.querySelectorAll('.view').forEach(s=>s.classList.toggle('hidden',s.id!==v));if(v==='vMap')setTimeout(()=>map.invalidateSize(),50);if(v==='vChat'){$('chatDot').classList.add('hidden');scrollChat()}if(v==='vStats')renderStats()}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.v));
+function tab(v){document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));document.querySelectorAll('.view').forEach(s=>s.classList.toggle('hidden',s.id!==v));if(v==='vMap')setTimeout(()=>map.invalidateSize(),50);if(v==='vChat'){$('chatDot').classList.add('hidden');renderMessages();scrollChat()}if(v==='vStats'){loadRuns().then(renderStats)}if(v==='vAdmin')renderAdmin()}
 
 /* ---------- map ---------- */
 function initMap(){
-  map=L.map('map',{zoomControl:false,attributionControl:true}).setView(CENTER,15);
+  map=L.map('map',{zoomControl:false}).setView(AREAS[area].center,15);
   L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
   fetch('pisten.json').then(r=>r.json()).then(gj=>{features=gj.features;
-    pisteLayer=L.geoJSON(gj,{renderer:L.canvas({tolerance:14}),style:f=>f.properties.kind==='lift'?{color:'#222',weight:3,dashArray:'2 6',lineCap:'round'}:{color:(DIFF[f.properties.difficulty]||DIFF.easy)[0],weight:5,opacity:.85},
-      onEachFeature:(f,l)=>{l.on('click',e=>{if(meetMode){L.DomEvent.stopPropagation(e);pickMeet(e.latlng);return}if(routeMode)addRoute(f);else L.popup().setLatLng(l.getCenter?l.getCenter():map.getCenter()).setContent(esc(featLabel(f.properties))).openOn(map)});
-        if(f.properties.kind==='lift'||f.properties.name)l.bindTooltip(esc(f.properties.name||''),{permanent:false,direction:'center',className:'lbl'})}}).addTo(map);
+    const rend=L.canvas({tolerance:14});
+    const casing=L.geoJSON(gj,{renderer:rend,interactive:false,filter:f=>f.properties.kind==='piste',style:{color:'#fff',weight:9,opacity:.9}}).addTo(map);
+    pisteLayer=L.geoJSON(gj,{renderer:rend,style:f=>f.properties.kind==='lift'?{color:'#111',weight:3,dashArray:'3 6',lineCap:'round'}:{color:(DIFF[f.properties.difficulty]||DIFF.easy)[0],weight:5,opacity:.95},
+      onEachFeature:(f,l)=>{l.on('click',e=>{if(meetMode){L.DomEvent.stopPropagation(e);pickMeet(e.latlng);return}if(routeMode){addRoute(f);return}L.popup().setLatLng(e.latlng).setContent(pisteHtml(f.properties)).openOn(map)})}}).addTo(map);
+    for(const k in AREAS){const fs=features.filter(f=>f.properties.area===k);areaLayers[k]=L.latLngBounds(fs.flatMap(f=>f.geometry.coordinates.map(c=>[c[1],c[0]])))}
+    fitArea();renderPisteList();
   });
-  $('bLocate').onclick=()=>{if(myPos)map.setView(myPos,17);else startGps(true)};
+  map.on('click',e=>{if(meetMode)pickMeet(e.latlng)});
+  $('bArea').onclick=()=>fitArea();
+  $('bPistes').onclick=()=>{$('pisteSheet').classList.remove('hidden');renderPisteList()};
+  $('psClose').onclick=()=>$('pisteSheet').classList.add('hidden');
+  $('bLocate').onclick=()=>{if(myPos)map.setView(myPos,17);else{toast('Noch kein GPS. Ich zeige das Skigebiet.');fitArea();startGps()}};
   $('bCrewFit').onclick=fitCrew;
   $('bRoute').onclick=()=>setRouteMode(true);
   $('bMeet').onclick=()=>setMeetMode(true);
   $('meetCancel').onclick=()=>setMeetMode(false);
-  map.on('click',e=>{if(meetMode)pickMeet(e.latlng)});
+  $('hSub').textContent=AREAS[area].name;
 }
-function pinIcon(p,isMe,isSos){return L.divIcon({className:'',iconSize:[34,34],iconAnchor:[17,17],html:'<div class="pin'+(isMe?' me':'')+(isSos?' sos':'')+'" style="background:'+esc(p.color)+'">'+initials(p.name)+'</div>'})}
-let sosUsers={};
+function pisteHtml(p){if(p.kind==='lift')return'<b>'+esc(p.name)+'</b><br>Lift';const d=DIFF[p.difficulty]||DIFF.easy;return'<b>'+esc(p.name)+'</b><br><span style="color:'+d[0]+';font-weight:700">'+d[1]+'e Piste</span> · '+d[2]}
+function fitArea(){const b=areaLayers[area];if(b&&b.isValid())map.fitBounds(b,{padding:[40,40]});else map.setView(AREAS[area].center,15)}
+function setArea(a,fit=true){if(!AREAS[a])return;area=a;$('hSub').textContent=AREAS[a].name;renderPisteList();if(fit&&map)fitArea()}
+function renderPisteList(){
+  $('areaSeg').innerHTML=Object.entries(AREAS).map(([k,a])=>'<button data-a="'+k+'" aria-pressed="'+(k===area)+'">'+a.name+'</button>').join('');
+  $('areaSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>setArea(b.dataset.a));
+  const fs=features.filter(f=>f.properties.area===area),byName={};
+  for(const f of fs){const p=f.properties,k=p.kind+'|'+(p.difficulty||'')+'|'+p.name;(byName[k]=byName[k]||{p,fs:[]}).fs.push(f)}
+  const order={easy:0,intermediate:1,advanced:2};
+  const items=Object.values(byName).sort((a,b)=>(a.p.kind==='lift')-(b.p.kind==='lift')||(order[a.p.difficulty]??9)-(order[b.p.difficulty]??9)||a.p.name.localeCompare(b.p.name));
+  const len=fs=>Math.round(fs.reduce((s,f)=>{const c=f.geometry.coordinates;let d=0;for(let i=1;i<c.length;i++)d+=dist([c[i-1][1],c[i-1][0]],[c[i][1],c[i][0]]);return s+d},0));
+  $('pisteList').innerHTML=items.map((it,i)=>{const p=it.p,lift=p.kind==='lift',d=DIFF[p.difficulty]||DIFF.easy;return'<button class="pst" data-i="'+i+'"><span class="dif '+(lift?'lift':p.difficulty)+'">'+(lift?'':d[1][0])+'</span><span>'+esc(p.name)+'<br><span class="mute">'+(lift?'Lift':d[1]+' · '+d[2])+'</span></span><span class="mute">'+fmtDist(len(it.fs))+'</span></button>'}).join('')||'<p class="mute">Keine Pisten gefunden.</p>';
+  $('pisteList').querySelectorAll('.pst').forEach(b=>b.onclick=()=>{const it=items[b.dataset.i];const bb=L.latLngBounds(it.fs.flatMap(f=>f.geometry.coordinates.map(c=>[c[1],c[0]])));$('pisteSheet').classList.add('hidden');map.fitBounds(bb,{padding:[60,60],maxZoom:17});flash(it.fs)});
+}
+function flash(fs){const g=L.layerGroup(fs.map(f=>L.polyline(f.geometry.coordinates.map(c=>[c[1],c[0]]),{color:'#f08c00',weight:12,opacity:.8,interactive:false}))).addTo(map);setTimeout(()=>map.removeLayer(g),2500)}
+function pinIcon(p,isMe,isSos){return L.divIcon({className:'',iconSize:[34,34],iconAnchor:[17,17],html:'<div class="pin'+(isMe?' me':'')+(isSos?' sos':'')+'" style="background:'+esc(p.color)+'">'+initials(p)+'</div>'})}
+const sosOf=pid=>Object.values(alerts).find(a=>a.person_id===pid);
+function visiblePeople(){return Object.values(people).filter(p=>isAdmin||p.group_id===person.group_id)}
 function renderMarkers(){
   if(!map)return;
-  for(const[id,pos]of Object.entries(positions)){
-    const p=members[id];if(!p||id===me.id)continue;
-    const ll=[pos.lat,pos.lng],old=Date.now()-new Date(pos.updated_at)>10*60e3;
-    const icon=pinIcon(p,false,sosUsers[id]);
-    if(!markers[id])markers[id]=L.marker(ll,{icon}).addTo(map).on('click',()=>tab('vCrew'));
-    else markers[id].setLatLng(ll).setIcon(icon);
-    markers[id].setOpacity(old?.5:1);
-    markers[id].bindTooltip(esc(p.name)+' · '+(pos.speed!=null?Math.round(pos.speed):0)+' km/h · '+ago(pos.updated_at),{direction:'top',offset:[0,-16]});
+  const seen=new Set();
+  for(const p of visiblePeople()){
+    const pos=positions[p.id];if(!pos||p.id===person.id)continue;seen.add(p.id);
+    const ll=[pos.lat,pos.lng],old=Date.now()-new Date(pos.updated_at)>10*60e3,icon=pinIcon(p,false,!!sosOf(p.id));
+    if(!markers[p.id])markers[p.id]=L.marker(ll,{icon}).addTo(map);else markers[p.id].setLatLng(ll).setIcon(icon);
+    markers[p.id].setOpacity(old?.5:1);
+    const sp=canSeeSpeed(p.id)&&speeds[p.id]?' · '+Math.round(speeds[p.id].kmh)+' km/h':'';
+    const gname=isAdmin&&groups[p.group_id]?' · '+groups[p.group_id].name:'';
+    markers[p.id].bindTooltip(esc(fullName(p))+gname+sp+' · '+ago(pos.updated_at),{direction:'top',offset:[0,-16]});
   }
-  for(const id of Object.keys(markers))if(!positions[id]||!members[id]){map.removeLayer(markers[id]);delete markers[id]}
+  for(const id of Object.keys(markers))if(!seen.has(id)){map.removeLayer(markers[id]);delete markers[id]}
+  if(meMarker)meMarker.setIcon(pinIcon(person,true,!!sosOf(person.id)));
 }
-function fitCrew(){const pts=Object.values(positions).filter(p=>members[p.user_id]).map(p=>[p.lat,p.lng]);if(myPos)pts.push(myPos);if(pts.length>1)map.fitBounds(pts,{padding:[60,60],maxZoom:17});else if(pts.length)map.setView(pts[0],16);else toast('Noch keine Positionen von deiner Crew.')}
+function fitCrew(){const gid=viewGid||person.group_id;const pts=Object.values(positions).filter(p=>people[p.person_id]&&(people[p.person_id].group_id===gid)).map(p=>[p.lat,p.lng]);if(myPos)pts.push(myPos);if(pts.length>1)map.fitBounds(pts,{padding:[60,60],maxZoom:17});else if(pts.length)map.setView(pts[0],16);else{toast('Noch keine Positionen in der Gruppe.');fitArea()}}
 
 /* ---------- route planning ---------- */
-function setRouteMode(on){routeMode=on;route=[];$('routeBar').classList.toggle('hidden',!on);$('sosBtn').classList.toggle('hidden',on);$('gpsBar').classList.toggle('hidden',on);drawRoute(route.map(f=>f));renderRouteList();if(on)toast('Tippe jetzt die Pisten und Lifte an.')}
+function setRouteMode(on){routeMode=on;if(on&&meetMode)setMeetMode(false);route=[];$('routeBar').classList.toggle('hidden',!on);$('sosBtn').classList.toggle('hidden',on);$('gpsBar').classList.toggle('hidden',on);drawRoute([]);renderRouteList();if(on)toast('Tippe jetzt die Pisten und Lifte an.')}
 function addRoute(f){route.push(f);renderRouteList();drawRoute(route)}
 function renderRouteList(){$('routeList').innerHTML=route.map(f=>'<li>'+esc(featLabel(f.properties))+'</li>').join('')||'<li class="mute">noch leer</li>'}
 function drawRoute(list){if(routeLayer){map.removeLayer(routeLayer);routeLayer=null}if(!list.length)return;routeLayer=L.layerGroup(list.map((f,i)=>L.polyline(f.geometry.coordinates.map(c=>[c[1],c[0]]),{color:'#f08c00',weight:11,opacity:.75,interactive:false}).bindTooltip(String(i+1),{permanent:true,direction:'center',className:'lbl'}))).addTo(map)}
 $('rUndo').onclick=()=>{route.pop();renderRouteList();drawRoute(route)};
 $('rCancel').onclick=()=>setRouteMode(false);
-$('rSend').onclick=async()=>{if(!route.length){toast('Tippe zuerst Pisten oder Lifte an.');return}
+$('rSend').onclick=async()=>{if(!route.length){toast('Tippe zuerst Pisten oder Lifte an.');return}const gid=viewGid||person.group_id;if(!gid){toast(ERR.NO_GROUP);return}
   const r=route.map(f=>({n:featLabel(f.properties),c:f.geometry.coordinates}));
-  const res=await send('messages',{crew_id:crew.id,kind:'route',body:'Vorschlag für unsere Route',route:r});
-  if(res.error){toast('Senden fehlgeschlagen: '+res.error.message);return}
-  setRouteMode(false);toast(res.queued?'Kein Empfang: Route wird gesendet, sobald Netz da ist.':'Route an die Crew geschickt.')};
-function showRoute(r){tab('vMap');drawRoute(r.map(x=>({properties:{kind:'x'},geometry:{coordinates:x.c}})));const b=L.latLngBounds(r.flatMap(x=>x.c.map(c=>[c[1],c[0]])));map.fitBounds(b,{padding:[50,50]});toast('Route auf der Karte. Tippe „Route planen“ und „Abbrechen“, um sie auszublenden.',3500)}
+  const res=await send({t:'messages',row:{group_id:gid,person_id:person.id,kind:'route',body:'Vorschlag für unsere Route',route:r}});
+  if(res.error){toast(errText(res.error));return}
+  setRouteMode(false);toast(res.queued?'Kein Empfang: Route wird gesendet, sobald Netz da ist.':'Route an die Gruppe geschickt.')};
+function showRoute(r){tab('vMap');drawRoute(r.map(x=>({properties:{kind:'x'},geometry:{coordinates:x.c}})));map.fitBounds(L.latLngBounds(r.flatMap(x=>x.c.map(c=>[c[1],c[0]]))),{padding:[50,50]});setTimeout(()=>drawRoute([]),20000);toast('Route auf der Karte (20 Sekunden).',3000)}
 
 /* ---------- GPS + run detection ---------- */
-function startGps(fromBtn){
+function startGps(){
   if(!('geolocation'in navigator)){toast('Dein Gerät kann keinen Standort liefern.');return}
   if(watchId!==null)return;
   watchId=navigator.geolocation.watchPosition(onPos,err=>{$('hWhere').textContent='GPS aus';$('hSub').textContent=err.code===1?'Standort im Browser erlauben':'Kein Signal';$('bGps').classList.remove('hidden');navigator.geolocation.clearWatch(watchId);watchId=null},{enableHighAccuracy:true,maximumAge:2000,timeout:30000});
   $('bGps').classList.add('hidden');
 }
 function stopGps(){if(watchId!==null)navigator.geolocation.clearWatch(watchId);watchId=null}
-$('bGps').onclick=()=>startGps(true);
-
-let prev=null, track=store.get('track')||null, firstFix=true;
-const run={state:'idle',maxAlt:null,maxT:null,start:null,pts:[],minAlt:null,still:0};
+$('bGps').onclick=()=>startGps();
+let prev=null,firstFix=true;
+const run={state:'idle',maxAlt:null,maxT:null,pts:[],minAlt:null,still:0};
 function onPos(p){
   const c=p.coords,ll=[c.latitude,c.longitude],t=p.timestamp||Date.now();
   let kmh=c.speed!=null&&c.speed>=0?c.speed*3.6:null;
-  if(prev){const dt=(t-prev.t)/1000;if(dt>0){const d=dist(prev.ll,ll);if(kmh===null)kmh=d/dt*3.6}}
-  kmh=Math.max(0,Math.min(kmh||0,160));
-  myPos=ll;
+  if(prev){const dt=(t-prev.t)/1000;if(dt>0&&kmh===null)kmh=dist(prev.ll,ll)/dt*3.6}
+  kmh=Math.max(0,Math.min(kmh||0,160));myKmh=kmh;myPos=ll;
   $('hSpeed').textContent=Math.round(kmh);$('hWhere').textContent=whereText(ll);$('hSub').textContent=(c.altitude!=null?Math.round(c.altitude)+' m · ':'')+'± '+Math.round(c.accuracy)+' m';
-  if(!meMarker){meMarker=L.marker(ll,{icon:pinIcon(profile,true),zIndexOffset:1000}).addTo(map);accCircle=L.circle(ll,{radius:c.accuracy,weight:1,color:'#1f6feb',fillOpacity:.08}).addTo(map)}
+  if(!meMarker){meMarker=L.marker(ll,{icon:pinIcon(person,true),zIndexOffset:1000}).addTo(map);accCircle=L.circle(ll,{radius:c.accuracy,weight:1,color:'#1f6feb',fillOpacity:.08,interactive:false}).addTo(map)}
   else{meMarker.setLatLng(ll);accCircle.setLatLng(ll).setRadius(c.accuracy)}
-  addTrail(me.id,ll);
-  if(firstFix){firstFix=false;if(dist(ll,CENTER)<6000)map.setView(ll,16)}
-  if(Date.now()-lastSent>5000||kmh>3&&Date.now()-lastSent>3000){lastSent=Date.now();sb.from('positions').upsert({user_id:me.id,lat:ll[0],lng:ll[1],alt:c.altitude,speed:kmh,accuracy:c.accuracy,updated_at:new Date().toISOString()}).then(()=>{})}
+  addTrail(person.id,ll);
+  if(firstFix){firstFix=false;for(const[k,a]of Object.entries(AREAS))if(dist(ll,a.center)<5000){if(k!==area)setArea(k,false);map.setView(ll,16)}}
+  if(Date.now()-lastSent>5000||(kmh>3&&Date.now()-lastSent>3000)){lastSent=Date.now();const now=new Date().toISOString();
+    sb.from('positions').upsert({person_id:person.id,lat:ll[0],lng:ll[1],alt:c.altitude,accuracy:c.accuracy,updated_at:now}).then(()=>{});
+    sb.from('speeds').upsert({person_id:person.id,kmh,updated_at:now}).then(()=>{})}
   if(c.accuracy<=50)detect(ll,c.altitude,kmh,t);
   prev={ll,t};
 }
@@ -427,12 +577,12 @@ function detect(ll,alt,kmh,t){
   altS=altS==null?alt:altS*0.7+alt*0.3;const a=altS;
   if(run.state==='idle'){
     if(run.maxAlt==null||a>run.maxAlt||t-run.maxT>10*60e3){run.maxAlt=a;run.maxT=t;run.maxLL=ll}
-    if(run.maxAlt-a>=15&&kmh>6){run.state='down';run.start=run.maxT;run.pts=[[...run.maxLL,run.maxAlt,run.maxT,0]];run.minAlt=a;run.still=0}
+    if(run.maxAlt-a>=15&&kmh>6){run.state='down';run.pts=[[...run.maxLL,run.maxAlt,run.maxT,0]];run.minAlt=a;run.minIdx=0;run.still=0}
   }
   if(run.state==='down'){
-    const last=run.pts[run.pts.length-1];run.pts.push([ll[0],ll[1],a,t,kmh]);
+    const lastP=run.pts[run.pts.length-1];run.pts.push([ll[0],ll[1],a,t,kmh]);
     if(a<run.minAlt){run.minAlt=a;run.minIdx=run.pts.length-1}
-    run.still=kmh<2?run.still+(t-last[3]):0;
+    run.still=kmh<2?run.still+(t-lastP[3]):0;
     if(a-run.minAlt>25||run.still>4*60e3)endRun();
   }
 }
@@ -443,156 +593,212 @@ async function endRun(){
   let d=0,mx=0;for(let i=1;i<pts.length;i++){d+=dist(pts[i-1],pts[i]);mx=Math.max(mx,pts[i][4])}
   const secs=(pts[pts.length-1][3]-pts[0][3])/1000;
   const mid=pts[Math.floor(pts.length/2)],f=nearest([mid[0],mid[1]],'piste')||nearest([mid[0],mid[1]]);
-  const row={started_at:new Date(pts[0][3]).toISOString(),ended_at:new Date(pts[pts.length-1][3]).toISOString(),distance_m:Math.round(d),vertical_m:Math.round(vert),max_kmh:Math.round(mx*10)/10,avg_kmh:secs>0?Math.round(d/secs*36)/10:0,piste:f?featLabel(f.properties):null};
-  const res=await send('runs',row);
-  if(!res.error){runsToday.push(res.data||{...row,user_id:me.id});toast('Abfahrt '+myRuns().length+' gespeichert: '+Math.round(vert)+' Hm, max '+Math.round(mx)+' km/h');renderStats()}
+  const row={person_id:person.id,started_at:new Date(pts[0][3]).toISOString(),ended_at:new Date(pts[pts.length-1][3]).toISOString(),distance_m:Math.round(d),vertical_m:Math.round(vert),max_kmh:Math.round(mx*10)/10,avg_kmh:secs>0?Math.round(d/secs*36)/10:0,piste:f?f.properties.name:null};
+  const res=await send({t:'runs',row});
+  if(!res.error){runsToday.push(row);toast('Abfahrt '+runsToday.length+' gespeichert: '+Math.round(vert)+' Hm, max '+Math.round(mx)+' km/h');loadRuns().then(renderStats)}
 }
-window.SkiCrewTest={onPos,endRun,run};
-
-/* wake lock */
+window.SkiCrewTest={onPos,run};
 async function reqWake(){try{wakeLock=await navigator.wakeLock.request('screen');wakeLock.addEventListener('release',()=>{wakeLock=null})}catch{toast('Dein Browser kann den Bildschirm nicht anlassen.')}}
 $('wake').checked=!!store.get('wake');
 $('wake').onchange=()=>{store.set('wake',$('wake').checked);if($('wake').checked)reqWake();else if(wakeLock){wakeLock.release();wakeLock=null}};
 if($('wake').checked)document.addEventListener('pointerdown',()=>{if(!wakeLock)reqWake()},{once:true});
 
-/* ---------- crew tab ---------- */
-function renderMembers(){
-  const list=Object.values(members).sort((a,b)=>(a.id===me.id?-1:b.id===me.id?1:a.name.localeCompare(b.name)));
-  const today=dayStart();
-  $('members').innerHTML=list.map(p=>{
-    const pos=positions[p.id],isMe=p.id===me.id;
-    const ll=isMe?myPos:pos?[pos.lat,pos.lng]:null;
-    const n=runsToday.filter(r=>r.user_id===p.id&&new Date(r.started_at)>=today).length;
-    const fresh=isMe?!!myPos:pos&&Date.now()-new Date(pos.updated_at)<10*60e3;
-    let line=ll?esc(whereText(ll)):'noch kein Standort';
-    if(!isMe&&pos)line+=' · '+ago(pos.updated_at);
-    let right='';
-    if(!isMe&&ll&&myPos){const d=dist(myPos,ll);right=fmtDist(d)+'<small>Richtung '+bearing(myPos,ll)+'</small>'}
-    else if(pos||isMe)right=Math.round(isMe?+$('hSpeed').textContent:pos.speed||0)+'<small>km/h</small>';
-    return '<div class="member'+(fresh?'':' stale')+'" data-u="'+esc(p.id)+'"><div class="av" style="background:'+esc(p.color)+'">'+initials(p.name)+'</div><div><b>'+esc(p.name)+(isMe?' (du)':'')+'</b>'+(sosUsers[p.id]?' <b style="color:var(--red)">SOS</b>':'')+'<div class="s">'+line+'<br>'+n+' Abfahrt'+(n===1?'':'en')+' heute'+(pos&&!isMe?' · '+Math.round(pos.speed||0)+' km/h':'')+'</div></div><div class="r">'+right+'</div></div>'}).join('');
-  $('members').querySelectorAll('.member').forEach(el=>el.onclick=()=>{const u=el.dataset.u,pos=u===me.id?myPos&&{lat:myPos[0],lng:myPos[1]}:positions[u];if(!pos){toast('Noch kein Standort.');return}tab('vMap');map.setView([pos.lat,pos.lng],17);markers[u]?.openTooltip()});
+/* ---------- group tab ---------- */
+function memberRow(p,showGroup){
+  const pos=positions[p.id],isMe=p.id===person.id,ll=isMe?myPos:pos?[pos.lat,pos.lng]:null;
+  const fresh=isMe?!!myPos:pos&&Date.now()-new Date(pos.updated_at)<10*60e3;
+  const st=dayStats.find(s=>s.person_id===p.id),n=st?.runs||0;
+  let line=ll?esc(whereText(ll)):'noch kein Standort';
+  if(!isMe&&pos)line+=' · '+ago(pos.updated_at);
+  if(showGroup)line=esc(groups[p.group_id]?.name||'ohne Gruppe')+' · '+line;
+  let right='';
+  if(!isMe&&ll&&myPos){right=fmtDist(dist(myPos,ll))+'<small>Richtung '+bearing(myPos,ll)+'</small>'}
+  const sp=canSeeSpeed(p.id)?(isMe?myKmh:speeds[p.id]?.kmh):null;
+  if(!right&&sp!=null)right=Math.round(sp)+'<small>km/h</small>';
+  return '<div class="member'+(fresh?'':' stale')+'" data-u="'+esc(p.id)+'"><div class="av" style="background:'+esc(p.color)+'">'+initials(p)+'</div><div><b>'+esc(fullName(p))+(isMe?' (du)':'')+'</b>'+roleBadge(p)+(sosOf(p.id)?'<span class="badge sos">SOS</span>':'')+'<div class="s">'+line+'<br>'+n+' Abfahrt'+(n===1?'':'en')+' heute'+(!isMe&&sp!=null?' · <b>'+Math.round(sp)+' km/h</b>':'')+'</div></div><div class="r">'+right+'</div></div>'}
+function bindMembers(box){box.querySelectorAll('.member').forEach(el=>el.onclick=()=>{const u=el.dataset.u,pos=u===person.id?myPos&&{lat:myPos[0],lng:myPos[1]}:positions[u];if(!pos){toast('Noch kein Standort.');return}tab('vMap');map.setView([pos.lat,pos.lng],17);markers[u]?.openTooltip()})}
+function renderGroupTab(){
+  const g=viewGroup()||myGroup();
+  $('grpName').textContent=g?g.name:(isAdmin?'Keine Gruppe':'Gruppe');
+  $('grpArea').textContent=g?'Skigebiet '+AREAS[g.area].name+(isAdmin&&g.id!==person.group_id?' · du schaust als Admin zu':''):(isAdmin?'Wähle im Admin-Bereich eine Gruppe aus.':'');
+  $('bInvite').classList.toggle('hidden',!(g&&(isAdmin||(person.role==='leader'&&g.id===person.group_id))));
+  const list=Object.values(people).filter(p=>g&&p.group_id===g.id).sort((a,b)=>(b.id===person.id)-(a.id===person.id)||({admin:0,leader:1,member:2}[a.role]-{admin:0,leader:1,member:2}[b.role])||fullName(a).localeCompare(fullName(b)));
+  $('members').innerHTML=list.map(p=>memberRow(p)).join('')||'<p class="mute" style="margin:0">Noch niemand in dieser Gruppe.</p>';bindMembers($('members'));
+  const gs=Object.values(alerts).filter(a=>g&&a.group_id===g.id);
+  $('grpSos').innerHTML=gs.map(sosCard).join('');bindSos($('grpSos'));
+  $('meLine').innerHTML=esc(fullName(person))+roleBadge(person);
+  $('colors').innerHTML=COLORS.map(c=>'<button aria-label="Farbe '+c+'" data-c="'+c+'" style="width:44px;padding:0;background:'+c+';border:3px solid '+(c===person.color?'var(--ink)':'transparent')+'"></button>').join('');
+  $('colors').querySelectorAll('button').forEach(b=>b.onclick=async()=>{const{error}=await sb.rpc('set_color',{c:b.dataset.c});if(error){toast(errText(error));return}person.color=b.dataset.c;people[person.id]=person;renderAll()});
 }
-function renderColors(){$('colors').innerHTML=COLORS.map(c=>'<button aria-label="Farbe '+c+'" data-c="'+c+'" style="width:44px;padding:0;background:'+c+';border:3px solid '+(c===profile.color?'var(--ink)':'transparent')+'"></button>').join('');$('colors').querySelectorAll('button').forEach(b=>b.onclick=async()=>{profile.color=b.dataset.c;await sb.from('profiles').update({color:profile.color}).eq('id',me.id);members[me.id]=profile;renderColors();if(meMarker)meMarker.setIcon(pinIcon(profile,true));renderMembers()})}
-$('bSaveName').onclick=async()=>{const n=$('meName').value.trim().slice(0,30);if(!n)return;const{error}=await sb.from('profiles').update({name:n}).eq('id',me.id);if(error){toast(error.message);return}profile.name=n;members[me.id]=profile;renderMembers();toast('Name gespeichert.')};
-function renderCrewSwitch(){const others=crews.filter(c=>c.id!==crew.id);$('crewSwitch').classList.toggle('hidden',!others.length);$('crewSwitch').innerHTML='<div class="mute" style="margin-bottom:8px">Deine anderen Crews</div>'+others.map(c=>'<button data-c="'+esc(c.id)+'" style="margin:0 8px 8px 0">'+esc(c.name)+'</button>').join('');$('crewSwitch').querySelectorAll('button').forEach(b=>b.onclick=()=>{crew=crews.find(c=>c.id===b.dataset.c);for(const id in markers){map.removeLayer(markers[id])}markers={};enterCrew();tab('vMap')})}
-async function shareCode(){const text='Komm in meine SkiCrew „'+crew.name+'“ am Rittisberg! Code: '+crew.code+' – App: '+location.href.split('#')[0];
+$('bInvite').onclick=async()=>{const g=viewGroup()||myGroup();let tok=invites[g.id];if(!tok){const{data,error}=await(isAdmin?sb.rpc('admin_new_invite',{gid:g.id}):sb.rpc('my_invite'));if(error){toast(errText(error));return}tok=data;invites[g.id]=tok}shareInvite(g,tok)};
+async function shareInvite(g,tok){const url=location.origin+location.pathname+'?join='+tok;const text='Komm in unsere Ski-Gruppe „'+g.name+'“ ('+AREAS[g.area].name+'): '+url;
   if(navigator.share){try{await navigator.share({text});return}catch(e){if(e.name==='AbortError')return}}
-  try{await navigator.clipboard.writeText(text);toast('Einladung kopiert.')}catch{ask('Code','Euer Code: '+crew.code,[['OK',1,'pri']])}}
-$('bShare').onclick=shareCode;
+  try{await navigator.clipboard.writeText(text);toast('Einladungslink kopiert.')}catch{ask('Einladungslink',url,[['OK',1,'pri']])}}
 
 /* ---------- chat ---------- */
-async function loadMessages(){const{data}=await sb.from('messages').select('*').eq('crew_id',crew.id).order('created_at',{ascending:false}).limit(150);msgsCache=(data||[]).reverse();
-  const since=Date.now()-60*60e3;sosUsers={};msgsCache.forEach(m=>{if(m.kind==='sos'&&new Date(m.created_at)>since)sosUsers[m.user_id]=m;if(m.kind==='ok'&&m.body==='resolved')delete sosUsers[m.user_id]});
-  renderMessages();scrollChat()}
 function renderMessages(){
+  const gid=viewGid||person?.group_id;$('chatGrpName').textContent=isAdmin?'':(groups[gid]?.name||'');
+  $('chatGroup').classList.toggle('hidden',!isAdmin);
+  if(isAdmin){$('chatGroup').innerHTML=Object.values(groups).sort((a,b)=>a.name.localeCompare(b.name)).map(g=>'<option value="'+esc(g.id)+'"'+(g.id===gid?' selected':'')+'>'+esc(g.name)+'</option>').join('')}
   const box=$('msgs'),atEnd=box.scrollHeight-box.scrollTop-box.clientHeight<80;
-  box.innerHTML=msgsCache.map((m,i)=>{const p=members[m.user_id]||{name:'?'},mine=m.user_id===me.id;
-    const head=mine?'':'<div class="n" style="color:'+esc(p.color)+'">'+esc(p.name)+'</div>';
-    if(m.kind==='sos')return '<div class="msg sos"><b>SOS von '+esc(p.name)+'</b><div>'+esc(m.body||'braucht Hilfe!')+'</div>'+(m.lat?'<button data-sos="'+i+'">Auf Karte zeigen</button>':'')+'<div class="t">'+hhmm(m.created_at)+'</div></div>';
-    if(m.kind==='ok')return '<div class="msg okk">'+head+'<div>'+esc(m.body==='resolved'?'Alles okay, SOS aufgehoben.':m.body)+'</div><div class="t">'+hhmm(m.created_at)+'</div></div>';
-    if(m.kind==='route')return '<div class="msg route'+(mine?' me':'')+'">'+head+'<b>Routenvorschlag</b><ol>'+(m.route||[]).map(r=>'<li>'+esc(r.n)+'</li>').join('')+'</ol><button data-route="'+i+'">Auf Karte zeigen</button><div class="t">'+hhmm(m.created_at)+'</div></div>';
-    if(m.kind==='meet')return '<div class="msg okk">'+head+'<div><b>Treffpunkt:</b> '+esc(m.body)+'</div>'+(m.lat?'<button data-sos="'+i+'">Auf Karte zeigen</button>':'')+'<div class="t">'+hhmm(m.created_at)+'</div></div>';
-    return '<div class="msg'+(mine?' me':'')+'">'+head+'<div>'+esc(m.body)+'</div><div class="t">'+(m.pending?'wartet auf Empfang':hhmm(m.created_at))+'</div></div>'}).join('')||'<p class="mute">Noch keine Nachrichten. Schreibt euch hier oder schickt eine Route von der Karte.</p>';
-  box.querySelectorAll('[data-route]').forEach(b=>b.onclick=()=>showRoute(msgsCache[b.dataset.route].route));
-  box.querySelectorAll('[data-sos]').forEach(b=>b.onclick=()=>{const m=msgsCache[b.dataset.sos];tab('vMap');map.setView([m.lat,m.lng],17)});
+  box.innerHTML=msgs.map((m,i)=>{const p=people[m.person_id]||{first_name:'?',last_name:'',color:'#888'},mine=m.person_id===person.id;
+    const head=mine?'':'<div class="n" style="color:'+esc(p.color)+'">'+esc(fullName(p))+roleBadge(p)+'</div>';
+    const time='<div class="t">'+(m.pending?'wartet auf Empfang':hhmm(m.created_at))+'</div>';
+    if(m.kind==='sos')return '<div class="msg sos"><b>SOS von '+esc(fullName(p))+'</b><div>'+esc(m.body||'braucht Hilfe!')+'</div>'+(m.lat?'<button data-at="'+i+'">Auf Karte zeigen</button>':'')+time+'</div>';
+    if(m.kind==='ok')return '<div class="msg okk">'+head+'<div>'+esc(String(m.body).startsWith('resolved:')?'SOS aufgehoben, alles okay.':m.body)+'</div>'+time+'</div>';
+    if(m.kind==='meet')return '<div class="msg okk">'+head+'<div><b>Treffpunkt:</b> '+esc(m.body)+'</div>'+(m.lat?'<button data-at="'+i+'">Auf Karte zeigen</button>':'')+time+'</div>';
+    if(m.kind==='route')return '<div class="msg route'+(mine?' me':'')+'">'+head+'<b>Routenvorschlag</b><ol>'+(m.route||[]).map(r=>'<li>'+esc(r.n)+'</li>').join('')+'</ol><button data-route="'+i+'">Auf Karte zeigen</button>'+time+'</div>';
+    return '<div class="msg'+(mine?' me':'')+'">'+head+'<div>'+esc(m.body)+'</div>'+time+'</div>'}).join('')||'<p class="mute">Noch keine Nachrichten. Schreibt euch hier oder schickt eine Route von der Karte.</p>';
+  box.querySelectorAll('[data-route]').forEach(b=>b.onclick=()=>showRoute(msgs[b.dataset.route].route));
+  box.querySelectorAll('[data-at]').forEach(b=>b.onclick=()=>{const m=msgs[b.dataset.at];tab('vMap');map.setView([m.lat,m.lng],17)});
   if(atEnd)scrollChat();
 }
+$('chatGroup').onchange=async()=>{await selectGroup($('chatGroup').value);tab('vChat')};
 function scrollChat(){const b=$('msgs');b.scrollTop=b.scrollHeight}
-$('chatForm').onsubmit=async e=>{e.preventDefault();const body=$('chatIn').value.trim();if(!body)return;$('chatIn').value='';const r=await send('messages',{crew_id:crew.id,body});if(r.error){toast('Nicht gesendet: '+r.error.message);$('chatIn').value=body}else if(r.queued){msgsCache.push({...r.row,user_id:me.id,pending:true});renderMessages();scrollChat()}};
-function onNewMsg(m){
-  if(m.user_id===me.id)return;
-  const p=members[m.user_id]||{name:'Jemand'};
-  if(m.kind==='sos'){sosUsers[m.user_id]=m;renderMarkers();renderMembers();sosAlert(m,p);return}
-  if(m.kind==='ok'&&m.body==='resolved'){delete sosUsers[m.user_id];renderMarkers();renderMembers()}
-  if($('vChat').classList.contains('hidden')){$('chatDot').classList.remove('hidden');toast(p.name+': '+(m.kind==='route'?'hat eine Route vorgeschlagen':m.body))}
-  try{navigator.vibrate?.(80)}catch{}
-}
+$('chatForm').onsubmit=async e=>{e.preventDefault();const body=$('chatIn').value.trim();const gid=viewGid||person.group_id;if(!body||!gid)return;$('chatIn').value='';
+  const res=await send({t:'messages',row:{group_id:gid,person_id:person.id,body}});
+  if(res.error){toast('Nicht gesendet: '+errText(res.error));$('chatIn').value=body}else if(res.queued){msgs.push({...res.row,pending:true});renderMessages();scrollChat()}};
+async function selectGroup(gid){viewGid=gid;const g=groups[gid];if(g)setArea(g.area);await loadMessages();renderAll()}
 
 /* ---------- SOS ---------- */
-let sosTimer=null,sosStart=0,sosRaf=0;const btn=$('sosBtn');
-function sosDown(e){e.preventDefault();sosStart=Date.now();const step=()=>{const k=Math.min(1,(Date.now()-sosStart)/2000);btn.querySelector('i').style.transform='scaleY('+k+')';if(k<1)sosRaf=requestAnimationFrame(step);else{sosUp();sendSos()}};sosRaf=requestAnimationFrame(step)}
-function sosUp(){cancelAnimationFrame(sosRaf);btn.querySelector('i').style.transform='scaleY(0)';if(Date.now()-sosStart<2000&&sosStart)toast('Für SOS 2 Sekunden gedrückt halten.');sosStart=0}
-btn.addEventListener('pointerdown',sosDown);btn.addEventListener('pointerup',sosUp);btn.addEventListener('pointerleave',()=>{if(sosStart){cancelAnimationFrame(sosRaf);btn.querySelector('i').style.transform='scaleY(0)';sosStart=0}});
-btn.addEventListener('contextmenu',e=>e.preventDefault());
-btn.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();ask('SOS senden?','Deine Crew bekommt sofort einen Alarm mit deinem Standort.',[['SOS senden','y','pri'],['Abbrechen','n']]).then(v=>v==='y'&&sendSos())}});
+const btn=$('sosBtn');let sosT0=0,sosRaf=0,sosPid=null;
+function vib(p){try{navigator.vibrate?.(p)}catch{}}
+btn.addEventListener('pointerdown',e=>{e.preventDefault();sosPid=e.pointerId;try{btn.setPointerCapture(e.pointerId)}catch{}sosT0=performance.now();vib(30);
+  const step=()=>{const k=Math.min(1,(performance.now()-sosT0)/2000);btn.style.setProperty('--p',k);if(k<1&&sosT0)sosRaf=requestAnimationFrame(step);else if(k>=1){sosT0=0;btn.style.setProperty('--p',0);vib([80,60,80]);sendSos()}};sosRaf=requestAnimationFrame(step)});
+function sosCancel(){if(!sosT0)return;const held=performance.now()-sosT0;cancelAnimationFrame(sosRaf);sosT0=0;btn.style.setProperty('--p',0);if(held<2000)toast('Für SOS den Knopf 2 Sekunden gedrückt halten.')}
+btn.addEventListener('pointerup',sosCancel);btn.addEventListener('pointercancel',sosCancel);
+btn.addEventListener('contextmenu',e=>e.preventDefault());btn.addEventListener('selectstart',e=>e.preventDefault());
+btn.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();sendSos()}});
 async function sendSos(){
-  try{navigator.vibrate?.([200,100,200])}catch{}
-  const why=await ask('SOS – was ist los?','Deine Crew bekommt sofort einen Alarm mit deinem Standort.',[['Verletzt','Ich bin verletzt!','pri'],['Komme nicht weiter','Ich komme nicht weiter / habe mich verirrt.'],['Abbrechen',null]]);
+  const why=await ask('SOS – was ist los?','Deine Gruppe und die Admins bekommen sofort einen Alarm mit deinem Standort.',[['Ich bin verletzt','Ich bin verletzt!','pri'],['Ich komme nicht weiter','Ich komme nicht weiter / habe mich verirrt.'],['Abbrechen',null]]);
   if(!why)return;
-  const pos=myPos||(positions[me.id]&&[positions[me.id].lat,positions[me.id].lng]);
-  const res=await send('messages',{crew_id:crew.id,kind:'sos',body:why+(pos?' Bei: '+whereText(pos):''),lat:pos?.[0]??null,lng:pos?.[1]??null});
-  if(res.error){ask('SOS nicht gesendet','Fehler: '+res.error.message+'. Ruf direkt an: Bergrettung 140 oder 112.',[['OK',1,'pri']]);return}
+  const pos=myPos||(positions[person.id]&&[positions[person.id].lat,positions[person.id].lng]);
+  const reason=why+(pos?' Bei: '+whereText(pos):'');
+  const res=await send({rpc:'raise_sos',args:{reason,lat:pos?.[0]??null,lng:pos?.[1]??null}});
+  if(res.error){ask('SOS nicht gesendet','Fehler: '+errText(res.error)+'. Ruf direkt an: Bergrettung 140 oder 112.',[['OK',1,'pri']]);return}
   if(res.queued){ask('Kein Empfang!','Dein SOS wird automatisch gesendet, sobald du wieder Netz hast. Bei Verletzung jetzt Bergrettung 140 oder 112 anrufen: Notrufe gehen oft auch ohne eigenes Netz.',[['Verstanden',1,'pri']]);return}
-  sosUsers[me.id]=true;renderMembers();
-  const v=await ask('SOS gesendet','Deine Crew wurde alarmiert'+(pos?' und sieht deinen Standort.':'. Dein Standort war noch nicht bekannt.')+' Bei Verletzung zusätzlich Bergrettung 140 oder 112 anrufen.',[['Alles okay – SOS aufheben','ok'],['Verstanden','x','pri']]);
-  if(v==='ok')resolveSos();else{const b=document.createElement('button');b.textContent='SOS aufheben';b.className='pri';b.style.cssText='position:absolute;left:100px;bottom:28px;z-index:600';b.id='sosCancel';b.onclick=()=>{b.remove();resolveSos()};$('vMap').append(b)}
+  const v=await ask('SOS gesendet','Deine Gruppe und die Admins wurden alarmiert'+(pos?' und sehen deinen Standort.':'. Dein Standort war noch nicht bekannt.')+' Bei Verletzung zusätzlich Bergrettung 140 oder 112 anrufen.',[['Alles okay – SOS aufheben','ok'],['Verstanden','x','pri']]);
+  if(v==='ok')resolveSos(res.data);
 }
-async function resolveSos(){await send('messages',{crew_id:crew.id,kind:'ok',body:'resolved'});delete sosUsers[me.id];renderMembers();$('sosCancel')?.remove();toast('SOS aufgehoben.')}
-let sosCur=null,beepCtx=null,beepInt=null;
-function sosAlert(m,p){sosCur=m;$('sosText').textContent=p.name+': '+(m.body||'braucht Hilfe!');
-  $('sosDist').textContent=m.lat&&myPos?fmtDist(dist(myPos,[m.lat,m.lng]))+' entfernt, Richtung '+bearing(myPos,[m.lat,m.lng]):m.lat?'Standort ist auf der Karte.':'Kein Standort mitgeschickt.';
-  $('sosAlert').classList.remove('hidden');
-  try{navigator.vibrate?.([500,200,500,200,500])}catch{}
-  try{beepCtx=beepCtx||new AudioContext();const beep=()=>{const o=beepCtx.createOscillator(),g=beepCtx.createGain();o.frequency.value=880;o.connect(g);g.connect(beepCtx.destination);g.gain.value=.25;o.start();o.stop(beepCtx.currentTime+.35)};beep();clearInterval(beepInt);beepInt=setInterval(beep,900)}catch{}}
-function closeSos(){$('sosAlert').classList.add('hidden');clearInterval(beepInt)}
+async function resolveSos(id){if(id==null){const a=sosOf(person.id);id=a?.id}if(id==null)return;const{error}=await sb.rpc('resolve_sos',{alert_id:id});if(error){toast(errText(error));return}delete alerts[id];renderAll();toast('SOS aufgehoben.')}
+function sosCard(a){const p=people[a.person_id]||{first_name:'?',last_name:''},ll=a.lat!=null?[a.lat,a.lng]:null;const can=a.person_id===person.id||isAdmin||(person.role==='leader'&&a.group_id===person.group_id);
+  return '<div class="card sosc"><b style="color:var(--red)">SOS · '+esc(fullName(p))+'</b>'+(isAdmin?' <span class="mute">'+esc(groups[a.group_id]?.name||'ohne Gruppe')+'</span>':'')+'<div>'+esc(a.reason||'')+'</div><div class="mute">'+hhmm(a.created_at)+' · '+ago(a.created_at)+(ll&&myPos?' · '+fmtDist(dist(myPos,ll))+' entfernt':'')+'</div><div class="row" style="margin-top:8px">'+(ll?'<button class="sm pri" data-go="'+a.id+'">Auf Karte</button>':'')+(can?'<button class="sm" data-res="'+a.id+'">Erledigt</button>':'')+'</div></div>'}
+function bindSos(box){box.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const a=alerts[b.dataset.go];tab('vMap');map.setView([a.lat,a.lng],17)});box.querySelectorAll('[data-res]').forEach(b=>b.onclick=async()=>{const v=await ask('SOS erledigt?','Der Alarm wird für alle beendet.',[['Ja, erledigt','y','pri'],['Abbrechen',null]]);if(v)resolveSos(+b.dataset.res)})}
+let curAlert=null,beepCtx=null,beepInt=null,beepStop=null;
+function sosAlert(a){curAlert=a;const p=people[a.person_id]||{first_name:'Jemand',last_name:''};
+  $('sosText').textContent=fullName(p)+(isAdmin&&groups[a.group_id]?' ('+groups[a.group_id].name+')':'')+': '+(a.reason||'braucht Hilfe!');
+  $('sosDist').textContent=a.lat!=null&&myPos?fmtDist(dist(myPos,[a.lat,a.lng]))+' entfernt, Richtung '+bearing(myPos,[a.lat,a.lng]):a.lat!=null?'Standort ist auf der Karte.':'Kein Standort mitgeschickt.';
+  $('sosAlert').classList.remove('hidden');vib([500,200,500,200,500]);
+  try{beepCtx=beepCtx||new AudioContext();const beep=()=>{const o=beepCtx.createOscillator(),g=beepCtx.createGain();o.frequency.value=880;o.connect(g);g.connect(beepCtx.destination);g.gain.value=.25;o.start();o.stop(beepCtx.currentTime+.35)};beep();clearInterval(beepInt);beepInt=setInterval(beep,1200);clearTimeout(beepStop);beepStop=setTimeout(()=>clearInterval(beepInt),60000)}catch{}}
+function closeSos(){$('sosAlert').classList.add('hidden');clearInterval(beepInt);clearTimeout(beepStop)}
 $('sosClose').onclick=closeSos;
-$('sosGo').onclick=()=>{closeSos();tab('vMap');if(sosCur?.lat)map.setView([sosCur.lat,sosCur.lng],17)};
-$('sosComing').onclick=async()=>{closeSos();const p=members[sosCur.user_id];await send('messages',{crew_id:crew.id,kind:'ok',body:'Ich komme zu '+(p?.name||'dir')+'!'});tab('vMap');if(sosCur?.lat)map.setView([sosCur.lat,sosCur.lng],17)};
+$('sosGo').onclick=()=>{closeSos();tab('vMap');if(curAlert?.lat!=null)map.setView([curAlert.lat,curAlert.lng],17)};
+$('sosComing').onclick=async()=>{closeSos();const p=people[curAlert.person_id];if(curAlert.group_id)await send({t:'messages',row:{group_id:curAlert.group_id,person_id:person.id,kind:'ok',body:'Ich komme zu '+(p?.first_name||'dir')+'!'}});tab('vMap');if(curAlert?.lat!=null)map.setView([curAlert.lat,curAlert.lng],17)};
 
 /* ---------- meeting point ---------- */
 const FLAG='<div class="flag"><svg viewBox="0 0 24 24"><path d="M6 22V3" stroke="#111" stroke-width="2.2"/><path d="M6 3h12l-2.5 4.5L18 12H6z" fill="#f08c00" stroke="#fff" stroke-width="1"/></svg></div>';
-function setMeetMode(on){meetMode=on;if(on&&routeMode)setRouteMode(false);$('meetBar').classList.toggle('hidden',!on);$('sosBtn').classList.toggle('hidden',on);$('gpsBar').classList.toggle('hidden',on);if(on)tab('vMap')}
+function setMeetMode(on){if(on&&!person.group_id){toast(isAdmin?'Treffpunkte setzen die Gruppen selbst.':ERR.NO_GROUP);return}meetMode=on;if(on&&routeMode)setRouteMode(false);$('meetBar').classList.toggle('hidden',!on);$('sosBtn').classList.toggle('hidden',on);$('gpsBar').classList.toggle('hidden',on);if(on)tab('vMap')}
 async function pickMeet(ll){if(!meetMode)return;setMeetMode(false);
-  const f=nearest([ll.lat,ll.lng]);const r=await ask('Treffpunkt hier?','Alle in der Crew sehen die Fahne auf der Karte und bekommen eine Nachricht.',[['Setzen','y','pri'],['Abbrechen',null]],f?f.properties.name||'':'');
-  if(!r)return;const label=(r.text||'Treffpunkt').slice(0,60);
-  const{error}=await sb.rpc('set_meet',{c:crew.id,lat:ll.lat,lng:ll.lng,label});
-  if(error){toast(/fetch|network/i.test(error.message)?'Kein Empfang. Versuch es gleich nochmal.':error.message);return}
-  Object.assign(crew,{meet_lat:ll.lat,meet_lng:ll.lng,meet_label:label,meet_by:me.id,meet_at:new Date().toISOString()});renderMeet();
-  send('messages',{crew_id:crew.id,kind:'meet',body:label,lat:ll.lat,lng:ll.lng});toast('Treffpunkt gesetzt.')}
-async function clearMeet(){const{error}=await sb.rpc('set_meet',{c:crew.id,lat:null,lng:null,label:null});if(error){toast(error.message);return}Object.assign(crew,{meet_lat:null,meet_lng:null,meet_label:null});renderMeet()}
+  const f=nearest([ll.lat,ll.lng]);const r=await ask('Treffpunkt hier?','Alle in deiner Gruppe sehen die Fahne und bekommen eine Nachricht.',[['Setzen','y','pri'],['Abbrechen',null]],'<label for="mLabel">Name des Treffpunkts</label><input id="mLabel" maxlength="60" value="'+esc(f?f.properties.name:'')+'">');
+  if(!r)return;const label=(r.vals.mLabel||'Treffpunkt').slice(0,60);
+  const{error}=await sb.rpc('set_meet',{lat:ll.lat,lng:ll.lng,label});if(error){toast(errText(error));return}
+  Object.assign(groups[person.group_id],{meet_lat:ll.lat,meet_lng:ll.lng,meet_label:label,meet_by:person.id,meet_at:new Date().toISOString()});renderMeet();
+  send({t:'messages',row:{group_id:person.group_id,person_id:person.id,kind:'meet',body:label,lat:ll.lat,lng:ll.lng}});toast('Treffpunkt gesetzt.')}
 function renderMeet(){
-  if(meetMarker){map.removeLayer(meetMarker);meetMarker=null}
-  const has=crew&&crew.meet_lat!=null;$('meetCard').classList.toggle('hidden',!has);
-  if(!has)return;
-  const ll=[crew.meet_lat,crew.meet_lng],by=members[crew.meet_by];
-  meetMarker=L.marker(ll,{icon:L.divIcon({className:'',html:FLAG,iconSize:[40,40],iconAnchor:[8,38]}),zIndexOffset:900}).addTo(map).bindTooltip('Treffpunkt: '+esc(crew.meet_label||''),{direction:'top',offset:[10,-34]});
-  $('meetCard').innerHTML='<div class="mute">Treffpunkt'+(by?' von '+esc(by.name):'')+(crew.meet_at?' · '+hhmm(crew.meet_at):'')+'</div><h3 style="font-size:28px;margin:2px 0 4px">'+esc(crew.meet_label||'Treffpunkt')+'</h3><div class="mute" id="meetDist">'+(myPos?fmtDist(dist(myPos,ll))+' von dir, Richtung '+bearing(myPos,ll):'')+'</div><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button class="pri" id="meetShow">Auf Karte zeigen</button><button id="meetClear">Entfernen</button></div>';
-  $('meetShow').onclick=()=>{tab('vMap');map.setView(ll,17);meetMarker.openTooltip()};$('meetClear').onclick=clearMeet}
+  if(!map)return;if(meetMarker){map.removeLayer(meetMarker);meetMarker=null}
+  const g=viewGroup()||myGroup(),has=g&&g.meet_lat!=null;$('meetCard').classList.toggle('hidden',!has);if(!has)return;
+  const ll=[g.meet_lat,g.meet_lng],by=people[g.meet_by];
+  meetMarker=L.marker(ll,{icon:L.divIcon({className:'',html:FLAG,iconSize:[40,40],iconAnchor:[8,38]}),zIndexOffset:900}).addTo(map).bindTooltip('Treffpunkt: '+esc(g.meet_label||''),{direction:'top',offset:[10,-34]});
+  $('meetCard').innerHTML='<div class="mute">Treffpunkt'+(by?' von '+esc(fullName(by)):'')+(g.meet_at?' · '+hhmm(g.meet_at):'')+'</div><h3 style="font-size:28px;margin:2px 0 4px">'+esc(g.meet_label||'Treffpunkt')+'</h3><div class="mute">'+(myPos?fmtDist(dist(myPos,ll))+' von dir, Richtung '+bearing(myPos,ll):'')+'</div><div class="row" style="margin-top:10px"><button class="pri" id="meetShow">Auf Karte zeigen</button>'+(g.id===person.group_id?'<button id="meetClear">Entfernen</button>':'')+'</div>';
+  $('meetShow').onclick=()=>{tab('vMap');map.setView(ll,17);meetMarker.openTooltip()};if($('meetClear'))$('meetClear').onclick=async()=>{const{error}=await sb.rpc('set_meet',{lat:null,lng:null,label:null});if(error){toast(errText(error));return}Object.assign(groups[person.group_id],{meet_lat:null,meet_lng:null,meet_label:null});renderMeet()}}
 
-/* ---------- trails: last 10 minutes of everyone ---------- */
-function addTrail(id,ll){const t=Date.now(),a=trails[id]||(trails[id]=[]);const last=a[a.length-1];if(!last||dist(last,ll)>8)a.push([ll[0],ll[1],t]);while(a.length&&t-a[0][2]>10*60e3)a.shift();drawTrail(id)}
-function drawTrail(id){if(!map)return;const a=trails[id]||[],p=id===me.id?profile:members[id];if(!p)return;const pts=a.map(x=>[x[0],x[1]]);
+/* ---------- trails ---------- */
+function addTrail(id,ll){const t=Date.now(),a=trails[id]||(trails[id]=[]);const lastP=a[a.length-1];if(!lastP||dist(lastP,ll)>8)a.push([ll[0],ll[1],t]);while(a.length&&t-a[0][2]>10*60e3)a.shift();drawTrail(id)}
+function drawTrail(id){if(!map)return;const p=people[id]||(id===person.id?person:null);if(!p)return;const pts=(trails[id]||[]).map(x=>[x[0],x[1]]);
   if(trailLines[id])trailLines[id].setLatLngs(pts).setStyle({color:p.color});else trailLines[id]=L.polyline(pts,{color:p.color,weight:4,opacity:.55,dashArray:'1 7',lineCap:'round',interactive:false}).addTo(map)}
 
 /* ---------- offline queue ---------- */
 const isNet=err=>!navigator.onLine||/fetch|network|Load failed|timeout/i.test(err?.message||'');
-async function send(table,row){
-  if(table==='messages'&&!row.created_at)row={...row,created_at:new Date().toISOString()};
-  if(navigator.onLine){const q=sb.from(table).insert(row);const{data,error}=await (table==='runs'?q.select().single():q);if(!error)return{data};if(!isNet(error))return{error}}
-  queue.push({table,row});store.set('queue',queue);netBar();return{queued:true,row}}
+async function exec(job){if(job.rpc)return sb.rpc(job.rpc,job.args);return sb.from(job.t).insert(job.row)}
+async function send(job){
+  if(job.t==='messages'&&!job.row.created_at)job={...job,row:{...job.row,created_at:new Date().toISOString()}};
+  if(navigator.onLine){const{data,error}=await exec(job);if(!error)return{data,row:job.row};if(!isNet(error))return{error}}
+  queue.push(job);store.set('queue',queue);netBar();return{queued:true,row:job.row}}
 let flushing=false;
-async function flushQueue(){if(flushing||!queue.length||!navigator.onLine||!me)return;flushing=true;
-  try{while(queue.length){const{table,row}=queue[0];const{error}=await sb.from(table).insert(row);if(error&&isNet(error))break;queue.shift();store.set('queue',queue)}}finally{flushing=false;netBar();if(crew){loadMessages();loadRuns()}}}
+async function flushQueue(){if(flushing||!queue.length||!navigator.onLine||!person)return;flushing=true;
+  try{while(queue.length){const{error}=await exec(queue[0]);if(error&&isNet(error))break;queue.shift();store.set('queue',queue)}}finally{flushing=false;netBar();loadMessages().then(renderMessages)}}
 function netBar(){const off=!navigator.onLine,n=queue.length;$('netBar').classList.toggle('hidden',!off&&!n);$('netBar').textContent=off?'Kein Empfang'+(n?' – '+n+' Nachricht'+(n===1?'':'en')+' warten':'')+'. Wird automatisch nachgeschickt.':n+' Nachricht'+(n===1?'':'en')+' werden gesendet …'}
-addEventListener('online',()=>{netBar();flushQueue();if(crew){loadMembers();loadMessages()}});addEventListener('offline',netBar);
+addEventListener('online',()=>{netBar();flushQueue();if(person)loadAll().then(renderAll)});addEventListener('offline',netBar);
 setInterval(flushQueue,15000);
 
 /* ---------- stats ---------- */
-async function loadRuns(){const ids=Object.keys(members).length?Object.keys(members):[me.id];const{data}=await sb.from('runs').select('*').gte('started_at',dayStart().toISOString()).order('started_at');runsToday=data||[];renderStats();renderMembers()}
-const myRuns=()=>runsToday.filter(r=>r.user_id===me.id);
-document.querySelectorAll('#lbSeg button').forEach(b=>b.onclick=()=>{lbKey=b.dataset.k;document.querySelectorAll('#lbSeg button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderStats()});
 function renderStats(){
+  if(!person)return;
   $('statDay').textContent=new Date().toLocaleDateString('de-AT',{weekday:'long',day:'numeric',month:'long'});
-  const r=myRuns(),km=r.reduce((s,x)=>s+x.distance_m,0)/1000,hm=r.reduce((s,x)=>s+x.vertical_m,0),mx=r.reduce((s,x)=>Math.max(s,x.max_kmh),0);
-  $('myStats').innerHTML=[['hot',r.length,'Abfahrten'],['',Math.round(mx),'km/h Top-Speed'],['',km.toFixed(1).replace('.',','),'km auf der Piste'],['',hm.toLocaleString('de-AT'),'Höhenmeter bergab']].map(([c,v,l])=>'<div class="stat '+c+'"><b>'+v+'</b><span>'+l+'</span></div>').join('');
-  $('runList').innerHTML=r.slice().reverse().map((x,i)=>'<div class="runrow"><b class="big" style="font-size:22px">'+(r.length-i)+'</b><div>'+esc(x.piste||'Abfahrt')+'<div class="mute">'+hhmm(x.started_at)+' · '+x.vertical_m+' Hm · '+fmtDist(x.distance_m)+' · Ø '+Math.round(x.avg_kmh)+' km/h</div></div><b>'+Math.round(x.max_kmh)+' km/h</b></div>').join('')||'<p class="mute" style="margin:0">Noch keine Abfahrt heute. Lass die App beim Fahren offen.</p>';
-  const rows=Object.values(members).map(p=>{const rr=runsToday.filter(x=>x.user_id===p.id);return{p,runs:rr.length,max:Math.round(rr.reduce((s,x)=>Math.max(s,x.max_kmh),0)),vert:rr.reduce((s,x)=>s+x.vertical_m,0)}}).sort((a,b)=>b[lbKey]-a[lbKey]);
+  const r=runsToday,km=r.reduce((s,x)=>s+x.distance_m,0)/1000,hm=r.reduce((s,x)=>s+x.vertical_m,0),mx=r.reduce((s,x)=>Math.max(s,x.max_kmh),0);
+  $('myStats').innerHTML=[['hot',r.length,'Abfahrten'],['',Math.round(mx),'km/h Top-Speed'],['',km.toFixed(1).replace('.',','),'km auf der Piste'],['',Math.round(hm).toLocaleString('de-AT'),'Höhenmeter bergab']].map(([c,v,l])=>'<div class="stat '+c+'"><b>'+v+'</b><span>'+l+'</span></div>').join('');
+  $('runList').innerHTML=r.slice().reverse().map((x,i)=>'<div class="runrow"><b class="big" style="font-size:22px">'+(r.length-i)+'</b><div>'+esc(x.piste||'Abfahrt')+'<div class="mute">'+hhmm(x.started_at)+' · '+Math.round(x.vertical_m)+' Hm · '+fmtDist(x.distance_m)+' · Ø '+Math.round(x.avg_kmh)+' km/h</div></div><b>'+Math.round(x.max_kmh)+' km/h</b></div>').join('')||'<p class="mute" style="margin:0">Noch keine Abfahrt heute. Lass die App beim Fahren offen.</p>';
+  const keys=[['runs','Abfahrten'],['vert','Höhenmeter']].concat(isAdmin?[['max','Top-Speed']]:[]);if(!keys.some(k=>k[0]===lbKey))lbKey='runs';
+  $('lbSeg').innerHTML=keys.map(([k,l])=>'<button data-k="'+k+'" aria-pressed="'+(k===lbKey)+'">'+l+'</button>').join('');
+  $('lbSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{lbKey=b.dataset.k;renderStats()});
+  const gid=viewGid||person.group_id;
+  const rows=Object.values(people).filter(p=>p.group_id===gid).map(p=>{const s=dayStats.find(x=>x.person_id===p.id)||{};return{p,runs:s.runs||0,vert:Math.round(s.vertical||0),max:Math.round(s.max_kmh||0)}}).sort((a,b)=>b[lbKey]-a[lbKey]);
   const top=Math.max(1,...rows.map(x=>x[lbKey]));
-  $('board').innerHTML=rows.map(x=>'<div class="bar"><span>'+esc(x.p.name)+'</span><div><i style="width:'+(x[lbKey]/top*100)+'%;background:'+esc(x.p.color)+'"></i></div><b>'+x[lbKey].toLocaleString('de-AT')+'</b></div>').join('');
+  $('board').innerHTML=rows.map(x=>'<div class="bar"><span>'+esc(x.p.first_name)+'</span><div><i style="width:'+(x[lbKey]/top*100)+'%;background:'+esc(x.p.color)+'"></i></div><b>'+x[lbKey].toLocaleString('de-AT')+'</b></div>').join('')||'<p class="mute" style="margin:0">Noch keine Gruppe.</p>';
 }
 
+/* ---------- admin ---------- */
+function groupOptions(sel,withNone){return(withNone?'<option value=""'+(!sel?' selected':'')+'>Ohne Gruppe</option>':'')+Object.values(groups).sort((a,b)=>a.name.localeCompare(b.name)).map(g=>'<option value="'+esc(g.id)+'"'+(g.id===sel?' selected':'')+'>'+esc(g.name)+'</option>').join('')}
+function roleOptions(sel){return Object.entries(ROLE).map(([k,l])=>'<option value="'+k+'"'+(k===sel?' selected':'')+'>'+l+'</option>').join('')}
+function personAdminRow(p){const pos=positions[p.id],sp=speeds[p.id],online=pos&&Date.now()-new Date(pos.updated_at)<10*60e3;
+  return '<div class="prow" data-p="'+esc(p.id)+'"><div class="av" style="background:'+esc(p.color)+'">'+initials(p)+'</div><div><b>'+esc(fullName(p))+'</b>'+roleBadge(p)+(sosOf(p.id)?'<span class="badge sos">SOS</span>':'')+'<div class="mute">'+(online?'online · '+esc(whereText([pos.lat,pos.lng]))+(sp?' · <b>'+Math.round(sp.kmh)+' km/h</b>':''):'zuletzt '+ago(pos?.updated_at||p.last_seen))+'</div></div>'+
+  '<div class="ctl"><select class="sm" data-move aria-label="Gruppe von '+esc(fullName(p))+'">'+groupOptions(p.group_id,true)+'</select><select class="sm" data-role aria-label="Rolle von '+esc(fullName(p))+'">'+roleOptions(p.role)+'</select><button class="sm" data-edit>Bearbeiten</button></div></div>'}
+function renderAdmin(){
+  if(!isAdmin)return;
+  const all=Object.values(people),act=Object.values(alerts);
+  const online=all.filter(p=>positions[p.id]&&Date.now()-new Date(positions[p.id].updated_at)<10*60e3).length;
+  $('adKpis').innerHTML=[[act.length,'SOS offen',act.length?'hot':''],[Object.keys(groups).length,'Gruppen',''],[online+'/'+all.length,'online','']].map(([v,l,c])=>'<div class="stat '+c+'"><b>'+v+'</b><span>'+l+'</span></div>').join('');
+  $('adSos').innerHTML=act.sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).map(sosCard).join('');bindSos($('adSos'));
+  const gl=Object.values(groups).sort((a,b)=>a.name.localeCompare(b.name));
+  const byG=g=>all.filter(p=>p.group_id===g).sort((a,b)=>({admin:0,leader:1,member:2}[a.role]-{admin:0,leader:1,member:2}[b.role])||fullName(a).localeCompare(fullName(b)));
+  const none=byG(null);
+  $('adGroups').innerHTML=gl.map(g=>{const ps=byG(g.id),s=act.filter(a=>a.group_id===g.id).length;
+    return '<div class="card gcard" data-g="'+esc(g.id)+'"><div class="head" style="margin-bottom:6px"><div><h3>'+esc(g.name)+(s?' <span class="badge sos">'+s+' SOS</span>':'')+'</h3><div class="mute">'+AREAS[g.area].name+' · '+ps.length+' Person'+(ps.length===1?'':'en')+'</div></div></div>'+
+    '<div class="row" style="margin-bottom:6px"><button class="sm" data-chat>Chat</button><button class="sm" data-map>Karte</button><button class="sm" data-inv>Einladungslink</button><button class="sm" data-gedit>Bearbeiten</button></div>'+
+    (ps.map(personAdminRow).join('')||'<p class="mute" style="margin:6px 0 0">Noch niemand eingeteilt.</p>')+'</div>'}).join('')+
+    '<div class="card"><h3 style="font-size:24px">Ohne Gruppe <span class="mute" style="font-family:Inter;font-size:14px">'+none.length+'</span></h3>'+(none.map(personAdminRow).join('')||'<p class="mute" style="margin:6px 0 0">Alle sind eingeteilt.</p>')+'</div>';
+  $('apGroup').innerHTML=groupOptions($('apGroup').value||null,true);
+  const box=$('adGroups');
+  box.querySelectorAll('[data-move]').forEach(s=>s.onchange=async()=>{const pid=s.closest('[data-p]').dataset.p;const{error}=await sb.rpc('admin_move',{pid,gid:s.value||null});if(error){toast(errText(error));renderAdmin();return}people[pid].group_id=s.value||null;toast(fullName(people[pid])+' → '+(groups[s.value]?.name||'ohne Gruppe'));renderAdmin()});
+  box.querySelectorAll('[data-role]').forEach(s=>s.onchange=async()=>{const pid=s.closest('[data-p]').dataset.p;const{error}=await sb.rpc('admin_set_role',{pid,newrole:s.value});if(error){toast(errText(error));renderAdmin();return}people[pid].role=s.value;toast(fullName(people[pid])+' ist jetzt '+ROLE[s.value]);renderAdmin()});
+  box.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editPerson(b.closest('[data-p]').dataset.p));
+  box.querySelectorAll('[data-chat]').forEach(b=>b.onclick=async()=>{await selectGroup(b.closest('[data-g]').dataset.g);tab('vChat')});
+  box.querySelectorAll('[data-map]').forEach(b=>b.onclick=async()=>{await selectGroup(b.closest('[data-g]').dataset.g);tab('vMap');fitCrew()});
+  box.querySelectorAll('[data-inv]').forEach(b=>b.onclick=async()=>{const g=groups[b.closest('[data-g]').dataset.g];let tok=invites[g.id];if(!tok){const{data,error}=await sb.rpc('admin_new_invite',{gid:g.id});if(error){toast(errText(error));return}tok=invites[g.id]=data}shareInvite(g,tok)});
+  box.querySelectorAll('[data-gedit]').forEach(b=>b.onclick=()=>editGroup(b.closest('[data-g]').dataset.g));
+}
+const areaOpts=sel=>Object.entries(AREAS).map(([k,a])=>'<option value="'+k+'"'+(k===sel?' selected':'')+'>'+a.name+' ('+a.sub+')</option>').join('');
+$('bNewGroup').onclick=async()=>{const r=await ask('Neue Gruppe','',[['Erstellen','y','pri'],['Abbrechen',null]],'<label for="ngName">Name</label><input id="ngName" maxlength="40" placeholder="z. B. Gruppe Blau"><label for="ngArea">Skigebiet</label><select id="ngArea">'+areaOpts('rittisberg')+'</select>');
+  if(!r)return;if(!r.vals.ngName){toast('Bitte einen Namen eingeben.');return}
+  const{data,error}=await sb.rpc('admin_create_group',{gname:r.vals.ngName,garea:r.vals.ngArea});if(error){toast(errText(error));return}
+  await loadAll();renderAll();toast('Gruppe „'+r.vals.ngName+'“ erstellt.')};
+async function editGroup(gid){const g=groups[gid];const r=await ask('Gruppe bearbeiten','',[['Speichern','save','pri'],['Neuer Link','link'],['Löschen','del'],['Abbrechen',null]],'<label for="egName">Name</label><input id="egName" maxlength="40" value="'+esc(g.name)+'"><label for="egArea">Skigebiet</label><select id="egArea">'+areaOpts(g.area)+'</select>');
+  if(!r)return;
+  if(r.v==='save'){const{error}=await sb.rpc('admin_update_group',{gid,gname:r.vals.egName||g.name,garea:r.vals.egArea});if(error){toast(errText(error));return}Object.assign(groups[gid],{name:r.vals.egName||g.name,area:r.vals.egArea});renderAll();toast('Gespeichert.')}
+  if(r.v==='link'){const{data,error}=await sb.rpc('admin_new_invite',{gid});if(error){toast(errText(error));return}invites[gid]=data;toast('Neuer Einladungslink erstellt. Der alte gilt nicht mehr.')}
+  if(r.v==='del'){const n=Object.values(people).filter(p=>p.group_id===gid).length;const ok=await ask('„'+g.name+'“ wirklich löschen?','Der Chat und der Treffpunkt dieser Gruppe werden gelöscht. Das kann man nicht rückgängig machen. Die '+n+' Personen bleiben erhalten und landen unter „Ohne Gruppe“.',[['Endgültig löschen','y','pri'],['Abbrechen',null]]);
+    if(!ok)return;const{error}=await sb.rpc('admin_delete_group',{gid});if(error){toast(errText(error));return}if(viewGid===gid)viewGid=person.group_id;await loadAll();renderAll();toast('Gruppe gelöscht.')}}
+async function editPerson(pid){const p=people[pid];const r=await ask(fullName(p),'',[['Speichern','save','pri'],['Person löschen','del'],['Abbrechen',null]],'<label for="epFirst">Vorname</label><input id="epFirst" maxlength="30" value="'+esc(p.first_name)+'"><label for="epLast">Nachname</label><input id="epLast" maxlength="30" value="'+esc(p.last_name)+'">');
+  if(!r)return;
+  if(r.v==='save'){if(!r.vals.epFirst||!r.vals.epLast){toast(ERR.NAME_MISSING);return}const{error}=await sb.rpc('admin_rename_person',{pid,first:r.vals.epFirst,last:r.vals.epLast});if(error){toast(errText(error));return}Object.assign(people[pid],{first_name:r.vals.epFirst,last_name:r.vals.epLast});renderAll();toast('Gespeichert. '+r.vals.epFirst+' meldet sich ab jetzt mit dem neuen Namen an.')}
+  if(r.v==='del'){const ok=await ask(fullName(p)+' löschen?','Alle Abfahrten, Nachrichten und der Standort dieser Person werden gelöscht. Das kann man nicht rückgängig machen.',[['Endgültig löschen','y','pri'],['Abbrechen',null]]);if(!ok)return;const{error}=await sb.rpc('admin_delete_person',{pid});if(error){toast(errText(error));return}delete people[pid];renderAll();toast('Gelöscht.')}}
+$('addPerson').onsubmit=async e=>{e.preventDefault();const f=$('apFirst').value.trim(),l=$('apLast').value.trim();if(!f||!l){toast(ERR.NAME_MISSING);return}
+  const{error}=await sb.rpc('admin_add_person',{first:f,last:l,gid:$('apGroup').value||null,newrole:$('apRole').value});if(error){toast(errText(error));return}
+  $('apFirst').value='';$('apLast').value='';await loadAll();renderAll();toast(f+' '+l+' angelegt.')};
+$('setCodes').onsubmit=async e=>{e.preventDefault();const a=$('cAdmin').value.trim(),l=$('cLeader').value.trim();const{error}=await sb.rpc('admin_set_codes',{new_admin:a,new_leader:l});if(error){toast(errText(error));return}$('cAdmin').value='';$('cLeader').value='';ask('Codes geändert','Neuer Admin-Code: '+a.toUpperCase()+' · Neuer Teamleiter-Code: '+l.toUpperCase()+'. Schreib sie dir auf, sie werden nirgends angezeigt.',[['OK',1,'pri']])};
+
 /* ---------- start ---------- */
-sb.auth.getSession().then(({data})=>boot(data.session));
+boot();
 }
 </script>
 </body>
