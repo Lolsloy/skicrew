@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#d7263d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SkiCrew">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>SkiCrew Rittisberg</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f8,#0f1316);--card:light-dark(#ffffff,#1a2026);--ink:light-dark(#101418,#eef2f5);--mute:light-dark(#5b6670,#9aa6b0);--line:light-dark(#dde3e8,#2a333b);--red:#d7263d;--blue:#1f6feb;--ok:#1a9b5a;--safe:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.big{font-family:"Barlow Condensed",Inter,sans-serif;font-weight:700;line-height:1.05;margin:0}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;min-height:44px;padding:0 16px;background:var(--card);border:1px solid var(--line);font-weight:600}
+button.pri{background:var(--red);color:#fff;border-color:var(--red)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+input{width:100%;min-height:48px;font-size:16px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card)}
+label{display:block;font-size:14px;color:var(--mute);margin:12px 0 4px}
+.hidden{display:none!important}
+.mute{color:var(--mute);font-size:14px}
+
+/* start screens */
+.gate{position:fixed;inset:0;display:grid;grid-template-rows:auto 1fr;overflow:auto;background:var(--bg)}
+.hero{background:var(--red);color:#fff;padding:calc(env(safe-area-inset-top,0px) + 40px) 24px 0;position:relative;overflow:hidden;min-height:38vh;display:flex;flex-direction:column;justify-content:flex-end}
+.hero h1{font-size:52px;position:relative;z-index:1}
+.hero p{margin:6px 0 0;font-size:17px;opacity:.92;position:relative;z-index:1}
+.hero svg{position:absolute;inset:auto 0 0 0;width:100%;height:70%}
+.hero .pad{height:28px}
+.form{padding:20px 24px calc(24px + var(--safe));max-width:460px;width:100%;margin:0 auto}
+.form .row{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}
+.form .row button{flex:1}
+.err{color:var(--red);font-size:14px;min-height:20px;margin-top:10px}
+.or{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:14px;margin:24px 0 8px}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+
+/* app */
+#app{position:fixed;inset:0;display:grid;grid-template-rows:1fr auto}
+#views{position:relative;overflow:hidden}
+.view{position:absolute;inset:0;overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 16px) 16px 120px}
+#vMap{padding:0;overflow:hidden}
+#map{position:absolute;inset:0;background:#e8eef2}
+nav{display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:1px solid var(--line);padding-bottom:var(--safe)}
+nav button{border:0;border-radius:0;background:none;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;color:var(--mute);font-weight:500;position:relative}
+nav button svg{width:24px;height:24px}
+nav button[aria-selected=true]{color:var(--red)}
+nav .dot{position:absolute;top:8px;left:calc(50% + 8px);width:9px;height:9px;border-radius:50%;background:var(--red)}
+
+.hud{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);left:12px;right:12px;display:flex;gap:8px;z-index:500;pointer-events:none}
+.hud>*{pointer-events:auto}
+.pill{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 12px;box-shadow:0 2px 10px #0002}
+.speed{display:flex;align-items:baseline;gap:4px}
+.speed b{font-family:"Barlow Condensed";font-size:40px;line-height:1}
+.where{flex:1;display:flex;flex-direction:column;justify-content:center;font-size:14px;line-height:1.3}
+.where b{font-size:15px}
+.fab{position:absolute;right:12px;z-index:500;display:flex;flex-direction:column;gap:10px}
+.fab button{width:52px;height:52px;padding:0;border-radius:50%;box-shadow:0 2px 10px #0003;display:grid;place-items:center}
+.fab svg{width:24px;height:24px}
+#sosBtn{position:absolute;left:12px;bottom:16px;z-index:500;width:76px;height:76px;border-radius:50%;background:var(--red);color:#fff;border:4px solid #fff;font-family:"Barlow Condensed";font-size:24px;box-shadow:0 4px 16px #d7263d88;padding:0;overflow:hidden}
+#sosBtn i{position:absolute;inset:0;background:#0005;transform:scaleY(0);transform-origin:bottom}
+#sosBtn span{position:relative}
+#gpsBar{position:absolute;left:100px;right:76px;bottom:22px;z-index:500;text-align:center}
+#gpsBar button{width:100%}
+#routeBar{position:absolute;left:12px;right:12px;bottom:16px;z-index:600;background:var(--card);border-radius:16px;padding:12px;box-shadow:0 4px 20px #0004}
+#routeBar ol{margin:6px 0 10px;padding-left:22px;max-height:120px;overflow:auto;font-size:14px}
+#routeBar .row{display:flex;gap:8px}
+#routeBar .row button{flex:1}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.head h2{font-size:34px}
+.member{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.member:last-child{border-bottom:0}
+.av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:700;font-size:17px}
+.member .s{font-size:13px;color:var(--mute);line-height:1.35}
+.member .r{text-align:right;font-family:"Barlow Condensed";font-size:22px;line-height:1}
+.member .r small{display:block;font-family:Inter;font-size:12px;color:var(--mute)}
+.code{font-family:"Barlow Condensed";font-size:40px;letter-spacing:4px;color:var(--red)}
+.stale{opacity:.55}
+
+#vChat{display:flex;flex-direction:column;padding-bottom:0}
+#msgs{flex:1;overflow:auto;padding-bottom:12px}
+.msg{max-width:82%;margin:6px 0;padding:8px 12px;border-radius:16px;background:var(--card);border:1px solid var(--line);overflow-wrap:anywhere}
+.msg.me{margin-left:auto;background:var(--red);color:#fff;border-color:var(--red)}
+.msg .n{font-size:12px;font-weight:600;opacity:.8}
+.msg .t{font-size:11px;opacity:.7;text-align:right}
+.msg.sos{background:#fff0f1;border:2px solid var(--red);color:#7a0010;max-width:100%}
+.msg.okk{background:#e9f8ef;border-color:var(--ok);color:#0b4d2c}
+.msg.route ol{margin:4px 0;padding-left:20px;font-size:14px}
+.msg button{min-height:36px;margin-top:6px;font-size:14px;color:var(--ink)}
+#chatForm{display:flex;gap:8px;padding:10px 0 calc(10px + 0px);border-top:1px solid var(--line);background:var(--bg)}
+#chatForm button{flex:none}
+
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px}
+.stat b{display:block;font-family:"Barlow Condensed";font-size:40px;line-height:1}
+.stat span{font-size:13px;color:var(--mute)}
+.stat.hot{background:var(--red);color:#fff;border-color:var(--red)}
+.stat.hot span{color:#fff;opacity:.85}
+.bar{display:grid;grid-template-columns:7em 1fr 3.5em;gap:8px;align-items:center;margin:8px 0;font-size:14px}
+.bar div{height:14px;background:var(--line);border-radius:7px;overflow:hidden}
+.bar div i{display:block;height:100%;border-radius:7px}
+.bar b{text-align:right;font-family:"Barlow Condensed";font-size:20px}
+.runrow{display:grid;grid-template-columns:auto 1fr auto;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px;align-items:center}
+.runrow:last-child{border-bottom:0}
+.seg{display:flex;gap:6px;margin-bottom:12px}
+.seg button{flex:1}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+#sosAlert{position:fixed;inset:0;z-index:2000;background:var(--red);color:#fff;display:flex;flex-direction:column;justify-content:center;padding:32px 24px calc(32px + var(--safe));gap:14px;animation:flash 1s infinite alternate}
+#sosAlert h2{font-size:56px}
+#sosAlert p{margin:0;font-size:18px}
+#sosAlert button{min-height:56px;font-size:18px}
+#sosAlert .w{background:#fff;color:var(--red);border-color:#fff}
+#sosAlert .g{background:transparent;color:#fff;border-color:#fff}
+@keyframes flash{to{background:#a3001b}}
+.modal{position:fixed;inset:0;z-index:1500;background:#0008;display:grid;place-items:end center;padding:16px}
+.modal .card{width:100%;max-width:460px;margin:0 0 var(--safe);padding:20px}
+.modal h3{font-size:30px;margin-bottom:6px}
+.modal .row{display:flex;gap:10px;margin-top:16px}
+.modal .row button{flex:1}
+.toast{position:fixed;top:calc(env(safe-area-inset-top,0px) + 76px);left:50%;transform:translateX(-50%);z-index:1800;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;max-width:90vw}
+.leaflet-container{font:inherit}
+.lbl{background:none;border:0;box-shadow:none;font-weight:700;font-size:12px;color:#111;text-shadow:0 0 3px #fff,0 0 3px #fff}
+.lbl::before{display:none}
+.pin{width:34px;height:34px;border-radius:50%;border:3px solid #fff;display:grid;place-items:center;color:#fff;font-weight:700;font-size:14px;box-shadow:0 2px 8px #0006}
+.pin.me{outline:4px solid #1f6feb66}
+.pin.sos{animation:pulse .8s infinite alternate}
+@keyframes pulse{to{transform:scale(1.25);box-shadow:0 0 0 10px #d7263d55}}
+@media (prefers-reduced-motion:reduce){#sosAlert,.pin.sos{animation:none}}
+</style>
+</head>
+<body>
+
+<!-- Login -->
+<section id="gAuth" class="gate hidden">
+  <div class="hero">
+    <svg viewBox="0 0 400 200" preserveAspectRatio="none" aria-hidden="true"><path d="M0 200 L0 120 L70 60 L110 95 L180 20 L250 110 L300 70 L400 140 L400 200Z" fill="#fff" opacity=".18"/><path d="M0 200 L0 160 L90 105 L150 140 L230 70 L320 150 L400 120 L400 200Z" fill="#fff" opacity=".35"/><path d="M180 20 L205 52 L190 48 L178 60 L165 45 L152 50Z" fill="#fff" opacity=".9"/></svg>
+    <h1>SkiCrew</h1>
+    <p>Rittisberg · Ramsau am Dachstein</p>
+    <div class="pad"></div>
+  </div>
+  <form class="form" id="authForm">
+    <h2 id="authTitle" style="font-size:30px">Anmelden</h2>
+    <div id="nameWrap" class="hidden"><label for="aName">Dein Name</label><input id="aName" autocomplete="nickname" maxlength="30"></div>
+    <label for="aEmail">E-Mail</label><input id="aEmail" type="email" autocomplete="email" required>
+    <label for="aPass">Passwort</label><input id="aPass" type="password" autocomplete="current-password" minlength="6" required>
+    <div class="err" id="authErr" role="alert"></div>
+    <div class="row"><button class="pri" type="submit" id="authGo">Anmelden</button></div>
+    <p class="mute" style="text-align:center;margin-top:18px"><a href="#" id="authSwitch" style="color:var(--red)">Neu hier? Konto erstellen</a></p>
+  </form>
+</section>
+
+<!-- Crew wählen -->
+<section id="gCrew" class="gate hidden">
+  <div class="hero" style="min-height:26vh">
+    <h1 style="font-size:42px">Deine Crew</h1>
+    <p>Nur Leute mit eurem Code sehen dich.</p>
+    <div class="pad"></div>
+  </div>
+  <div class="form">
+    <form id="joinForm">
+      <label for="jCode">Crew-Code von deinen Freunden</label>
+      <input id="jCode" maxlength="6" autocapitalize="characters" autocomplete="off" style="text-transform:uppercase;letter-spacing:3px;font-weight:600">
+      <div class="row"><button class="pri" type="submit">Beitreten</button></div>
+    </form>
+    <div class="or">oder</div>
+    <form id="newForm">
+      <label for="nName">Neue Crew gründen</label>
+      <input id="nName" maxlength="40" placeholder="z. B. Skiurlaub 2027">
+      <div class="row"><button type="submit">Crew erstellen</button></div>
+    </form>
+    <div class="err" id="crewErr" role="alert"></div>
+    <p class="mute" style="text-align:center"><a href="#" id="logout1" style="color:var(--mute)">Abmelden</a></p>
+  </div>
+</section>
+
+<!-- App -->
+<div id="app" class="hidden">
+  <div id="views">
+    <section class="view" id="vMap">
+      <div id="map"></div>
+      <div class="hud">
+        <div class="pill speed"><b id="hSpeed">0</b><span class="mute">km/h</span></div>
+        <div class="pill where"><b id="hWhere">Warte auf GPS …</b><span class="mute" id="hSub">Rittisberg</span></div>
+      </div>
+      <div class="fab" style="top:calc(env(safe-area-inset-top,0px) + 86px)">
+        <button id="bLocate" aria-label="Auf mich zentrieren"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
+        <button id="bCrewFit" aria-label="Ganze Crew zeigen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="10" r="2.5"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5M15 20c0-2 1.5-4 4-4"/></svg></button>
+        <button id="bRoute" aria-label="Route planen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7"/></svg></button>
+      </div>
+      <button id="sosBtn" aria-label="SOS: 2 Sekunden gedrückt halten"><i></i><span>SOS</span></button>
+      <div id="gpsBar"><button class="pri hidden" id="bGps">GPS starten</button></div>
+      <div id="routeBar" class="hidden">
+        <b>Route planen</b> <span class="mute">– tippe Pisten und Lifte in der Reihenfolge an</span>
+        <ol id="routeList"></ol>
+        <div class="row"><button id="rUndo">Zurück</button><button id="rCancel">Abbrechen</button><button class="pri" id="rSend">An Crew senden</button></div>
+      </div>
+    </section>
+
+    <section class="view hidden" id="vCrew">
+      <div class="head"><h2 id="crewName">Crew</h2><button id="bShare">Code teilen</button></div>
+      <div class="card"><div id="members"></div></div>
+      <div class="card">
+        <div class="mute">Crew-Code zum Einladen</div>
+        <div class="code" id="crewCode">––––––</div>
+        <p class="mute" style="margin:4px 0 0">Freunde öffnen die App, melden sich an und geben diesen Code ein.</p>
+      </div>
+      <div class="card">
+        <label for="meName" style="margin-top:0">Dein Name</label>
+        <div style="display:flex;gap:8px"><input id="meName" maxlength="30"><button id="bSaveName">Speichern</button></div>
+        <label>Deine Farbe</label>
+        <div id="colors" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+        <label style="display:flex;align-items:center;gap:10px;color:var(--ink);margin-top:16px"><input type="checkbox" id="wake" style="width:22px;min-height:22px"> Bildschirm anlassen (GPS läuft weiter)</label>
+      </div>
+      <div class="card" id="crewSwitch"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button id="bOtherCrew">Andere Crew / beitreten</button><button id="bLogout">Abmelden</button></div>
+      <p class="mute" style="margin-top:18px">Notruf Österreich: Bergrettung <b>140</b> · Euro-Notruf <b>112</b></p>
+    </section>
+
+    <section class="view hidden" id="vChat">
+      <div class="head" style="margin-bottom:6px"><h2>Chat</h2><span class="mute" id="chatCrew"></span></div>
+      <div id="msgs"></div>
+      <form id="chatForm"><input id="chatIn" placeholder="Nachricht an die Crew" maxlength="500" autocomplete="off"><button class="pri" type="submit">Senden</button></form>
+    </section>
+
+    <section class="view hidden" id="vStats">
+      <div class="head"><h2>Statistik</h2><span class="mute" id="statDay"></span></div>
+      <div class="stats" id="myStats"></div>
+      <div class="card"><h3 style="font-size:24px;margin-bottom:6px">Crew heute</h3>
+        <div class="seg" id="lbSeg"><button data-k="runs" aria-pressed="true">Abfahrten</button><button data-k="max">Top-Speed</button><button data-k="vert">Höhenmeter</button></div>
+        <div id="board"></div></div>
+      <div class="card"><h3 style="font-size:24px;margin-bottom:6px">Meine Abfahrten heute</h3><div id="runList"></div></div>
+      <p class="mute">Abfahrten werden automatisch erkannt, sobald es mindestens 40 Höhenmeter bergab geht. Das Handy muss dafür offen sein.</p>
+    </section>
+  </div>
+  <nav role="tablist">
+    <button role="tab" data-v="vMap" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 20 9 8l4 7 3-4 5 9z"/></svg>Karte</button>
+    <button role="tab" data-v="vCrew"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="10" r="2.5"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5M15 20c0-2 1.5-4 4-4"/></svg>Crew</button>
+    <button role="tab" data-v="vChat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/></svg>Chat<span class="dot hidden" id="chatDot"></span></button>
+    <button role="tab" data-v="vStats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Statistik</button>
+  </nav>
+</div>
+
+<div id="sosAlert" class="hidden" role="alertdialog" aria-labelledby="sosTitle">
+  <h2 id="sosTitle">SOS</h2>
+  <p id="sosText"></p>
+  <p id="sosDist" style="font-size:22px;font-weight:600"></p>
+  <button class="w" id="sosGo">Auf Karte zeigen</button>
+  <button class="g" id="sosComing">Ich komme!</button>
+  <button class="g" id="sosClose">Schließen</button>
+  <p style="font-size:15px;opacity:.9">Bei Verletzung: Bergrettung 140 · Euro-Notruf 112</p>
+</div>
+
+<div id="modal" class="modal hidden"><div class="card"><h3 id="mTitle"></h3><p id="mText" style="margin:0"></p><div class="row" id="mBtns"></div></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<script>
+{
+const SB_URL='https://fdamqfspoytsgeqrkeew.supabase.co';
+const SB_KEY='sb_publishable_HQne5sSEqAxInjRdsvPDbw_jVfDf_t1';
+const sb=supabase.createClient(SB_URL,SB_KEY);
+const CENTER=[47.4205,13.6195];
+const COLORS=['#d7263d','#1f6feb','#1a9b5a','#f08c00','#8e44ad','#00a3a3','#e84393','#2d3436'];
+const DIFF={easy:['#1f6feb','leicht (blau)'],intermediate:['#d7263d','mittel (rot)'],advanced:['#111111','schwer (schwarz)']};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+
+let me=null, profile=null, crew=null, crews=[], members={}, positions={}, runsToday=[], msgsCache=[];
+let myPos=null, watchId=null, lastSent=0, map, meMarker, accCircle, markers={}, pisteLayer, features=[];
+let routeMode=false, route=[], routeLayer=null, shownRoute=null, wakeLock=null, lbKey='runs';
+
+/* ---------- helpers ---------- */
+function show(id){for(const g of ['gAuth','gCrew','app'])$(g).classList.toggle('hidden',g!==id)}
+function toast(t,ms=2600){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),ms)}
+function ask(title,text,btns){return new Promise(res=>{$('mTitle').textContent=title;$('mText').textContent=text;$('mBtns').innerHTML='';btns.forEach(([l,v,cls])=>{const b=document.createElement('button');b.textContent=l;if(cls)b.className=cls;b.onclick=()=>{$('modal').classList.add('hidden');res(v)};$('mBtns').append(b)});$('modal').classList.remove('hidden')})}
+function dist(a,b){const R=6371000,r=Math.PI/180,dLat=(b[0]-a[0])*r,dLng=(b[1]-a[1])*r;const x=Math.sin(dLat/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dLng/2)**2;return 2*R*Math.asin(Math.sqrt(x))}
+function fmtDist(m){return m<1000?Math.round(m/10)*10+' m':(m/1000).toFixed(1).replace('.',',')+' km'}
+function ago(t){const s=Math.round((Date.now()-new Date(t))/1000);if(s<60)return'gerade eben';if(s<3600)return'vor '+Math.round(s/60)+' min';return'vor '+Math.round(s/3600)+' h'}
+function hhmm(t){return new Date(t).toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit'})}
+function dayStart(){const d=new Date();d.setHours(0,0,0,0);return d}
+function bearing(a,b){const r=Math.PI/180,y=Math.sin((b[1]-a[1])*r)*Math.cos(b[0]*r),x=Math.cos(a[0]*r)*Math.sin(b[0]*r)-Math.sin(a[0]*r)*Math.cos(b[0]*r)*Math.cos((b[1]-a[1])*r);const deg=(Math.atan2(y,x)/r+360)%360;return['N','NO','O','SO','S','SW','W','NW'][Math.round(deg/45)%8]}
+function initials(n){return esc((n||'?').trim().slice(0,1).toUpperCase())}
+function featLabel(p){if(p.kind==='lift')return p.name;const d=DIFF[p.difficulty]||DIFF.easy;return(p.name||(p.ref?'Piste '+p.ref:'Piste'))+' · '+d[1]}
+function nearest(ll,kind){let best=null,bd=1e9;const k=Math.cos(ll[0]*Math.PI/180);for(const f of features){if(kind&&f.properties.kind!==kind)continue;const c=f.geometry.coordinates;for(let i=0;i<c.length-1;i++){const ax=(c[i][0]-ll[1])*k,ay=c[i][1]-ll[0],bx=(c[i+1][0]-ll[1])*k,by=c[i+1][1]-ll[0];const dx=bx-ax,dy=by-ay,L=dx*dx+dy*dy;let t=L?-(ax*dx+ay*dy)/L:0;t=Math.max(0,Math.min(1,t));const px=ax+t*dx,py=ay+t*dy,d=Math.sqrt(px*px+py*py)*111320;if(d<bd){bd=d;best=f}}}return bd<80?best:null}
+function whereText(ll){if(!ll)return'unbekannt';const f=nearest(ll);if(f)return featLabel(f.properties);return dist(ll,CENTER)<4000?'im Skigebiet':'außerhalb vom Skigebiet'}
+
+/* ---------- auth ---------- */
+let signup=false;
+$('authSwitch').onclick=e=>{e.preventDefault();signup=!signup;$('nameWrap').classList.toggle('hidden',!signup);$('authTitle').textContent=signup?'Konto erstellen':'Anmelden';$('authGo').textContent=signup?'Konto erstellen':'Anmelden';$('authSwitch').textContent=signup?'Schon ein Konto? Anmelden':'Neu hier? Konto erstellen';$('aPass').autocomplete=signup?'new-password':'current-password';$('authErr').textContent=''};
+$('authForm').onsubmit=async e=>{e.preventDefault();$('authErr').textContent='';const email=$('aEmail').value.trim(),password=$('aPass').value;$('authGo').disabled=true;
+  try{
+    if(signup){const name=$('aName').value.trim();if(!name){$('authErr').textContent='Bitte gib deinen Namen ein.';return}
+      store.set('pendingName',name);
+      const{data,error}=await sb.auth.signUp({email,password,options:{data:{name}}});if(error)throw error;
+      if(!data.session){$('authErr').textContent='Fast geschafft: Bestätige den Link in deiner E-Mail und melde dich dann an.';signup=true;$('authSwitch').click();return}
+    }else{const{error}=await sb.auth.signInWithPassword({email,password});if(error)throw error}
+  }catch(err){$('authErr').textContent=/Invalid login/i.test(err.message)?'E-Mail oder Passwort falsch.':/registered/i.test(err.message)?'Diese E-Mail hat schon ein Konto. Melde dich an.':/confirm/i.test(err.message)?'Bitte bestätige zuerst den Link in deiner E-Mail.':err.message}
+  finally{$('authGo').disabled=false}};
+async function logout(){stopGps();await sb.auth.signOut();location.reload()}
+$('logout1').onclick=e=>{e.preventDefault();logout()};$('bLogout').onclick=logout;
+
+async function boot(session){
+  if(!session){show('gAuth');return}
+  me=session.user;
+  let{data:p}=await sb.from('profiles').select('*').eq('id',me.id).maybeSingle();
+  if(!p){const name=me.user_metadata?.name||store.get('pendingName')||me.email.split('@')[0];const r=await sb.from('profiles').insert({id:me.id,name:name.slice(0,30),color:COLORS[Math.floor(Math.random()*COLORS.length)]}).select().single();p=r.data}
+  profile=p;
+  await loadCrews();
+  const want=store.get('crew');crew=crews.find(c=>c.id===want)||crews[0]||null;
+  if(!crew){show('gCrew');return}
+  enterCrew();
+}
+async function loadCrews(){const{data}=await sb.from('crew_members').select('crews(*)').eq('user_id',me.id);crews=(data||[]).map(r=>r.crews).filter(Boolean)}
+
+/* ---------- crew gate ---------- */
+$('joinForm').onsubmit=async e=>{e.preventDefault();$('crewErr').textContent='';const{data,error}=await sb.rpc('join_crew',{join_code:$('jCode').value});if(error){$('crewErr').textContent=/nicht gefunden/.test(error.message)?'Diesen Code gibt es nicht.':error.message;return}crew=data;await loadCrews();enterCrew()};
+$('newForm').onsubmit=async e=>{e.preventDefault();$('crewErr').textContent='';const n=$('nName').value.trim();if(!n){$('crewErr').textContent='Gib der Crew einen Namen.';return}const{data,error}=await sb.rpc('create_crew',{crew_name:n});if(error){$('crewErr').textContent=error.message;return}crew=data;await loadCrews();enterCrew();setTimeout(()=>ask('Crew erstellt!','Euer Code ist '+data.code+'. Schick ihn deinen Freunden, damit sie beitreten können.',[['Code teilen','share','pri'],['Später','x']]).then(v=>v==='share'&&shareCode()),400)};
+$('bOtherCrew').onclick=()=>{show('gCrew')};
+
+/* ---------- main app ---------- */
+let channel=null;
+async function enterCrew(){
+  store.set('crew',crew.id);show('app');
+  $('crewName').textContent=crew.name;$('crewCode').textContent=crew.code;$('chatCrew').textContent=crew.name;
+  $('meName').value=profile.name;renderColors();renderCrewSwitch();
+  if(!map)initMap();
+  await Promise.all([loadMembers(),loadMessages(),loadRuns()]);
+  subscribe();startGps();
+}
+async function loadMembers(){
+  const{data:cm}=await sb.from('crew_members').select('user_id').eq('crew_id',crew.id);
+  const ids=(cm||[]).map(r=>r.user_id);
+  const[{data:ps},{data:pos}]=await Promise.all([sb.from('profiles').select('*').in('id',ids),sb.from('positions').select('*').in('user_id',ids)]);
+  members={};(ps||[]).forEach(p=>members[p.id]=p);
+  positions={};(pos||[]).forEach(p=>positions[p.user_id]=p);
+  renderMembers();renderMarkers();
+}
+function subscribe(){
+  if(channel)sb.removeChannel(channel);
+  channel=sb.channel('crew-'+crew.id)
+    .on('postgres_changes',{event:'*',schema:'public',table:'positions'},pl=>{const p=pl.new;if(!p||!p.user_id)return;if(!members[p.user_id]){if(pl.eventType==='INSERT')loadMembers();return}positions[p.user_id]=p;renderMarkers();renderMembers()})
+    .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'crew_id=eq.'+crew.id},pl=>{const m=pl.new;if(!members[m.user_id])loadMembers();msgsCache.push(m);renderMessages();onNewMsg(m)})
+    .subscribe();
+}
+setInterval(()=>{if(crew&&!$('app').classList.contains('hidden')){renderMembers();renderMarkers()}},15000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&crew){loadMembers();loadMessages();loadRuns();if(wakeLock===null&&$('wake').checked)reqWake()}});
+
+/* tabs */
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.v));
+function tab(v){document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));document.querySelectorAll('.view').forEach(s=>s.classList.toggle('hidden',s.id!==v));if(v==='vMap')setTimeout(()=>map.invalidateSize(),50);if(v==='vChat'){$('chatDot').classList.add('hidden');scrollChat()}if(v==='vStats')renderStats()}
+
+/* ---------- map ---------- */
+function initMap(){
+  map=L.map('map',{zoomControl:false,attributionControl:true}).setView(CENTER,15);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+  fetch('pisten.json').then(r=>r.json()).then(gj=>{features=gj.features;
+    pisteLayer=L.geoJSON(gj,{renderer:L.canvas({tolerance:14}),style:f=>f.properties.kind==='lift'?{color:'#222',weight:3,dashArray:'2 6',lineCap:'round'}:{color:(DIFF[f.properties.difficulty]||DIFF.easy)[0],weight:5,opacity:.85},
+      onEachFeature:(f,l)=>{l.on('click',()=>{if(routeMode)addRoute(f);else L.popup().setLatLng(l.getCenter?l.getCenter():map.getCenter()).setContent(esc(featLabel(f.properties))).openOn(map)});
+        if(f.properties.kind==='lift'||f.properties.name)l.bindTooltip(esc(f.properties.name||''),{permanent:false,direction:'center',className:'lbl'})}}).addTo(map);
+  });
+  $('bLocate').onclick=()=>{if(myPos)map.setView(myPos,17);else startGps(true)};
+  $('bCrewFit').onclick=fitCrew;
+  $('bRoute').onclick=()=>setRouteMode(true);
+}
+function pinIcon(p,isMe,isSos){return L.divIcon({className:'',iconSize:[34,34],iconAnchor:[17,17],html:'<div class="pin'+(isMe?' me':'')+(isSos?' sos':'')+'" style="background:'+esc(p.color)+'">'+initials(p.name)+'</div>'})}
+let sosUsers={};
+function renderMarkers(){
+  if(!map)return;
+  for(const[id,pos]of Object.entries(positions)){
+    const p=members[id];if(!p||id===me.id)continue;
+    const ll=[pos.lat,pos.lng],old=Date.now()-new Date(pos.updated_at)>10*60e3;
+    const icon=pinIcon(p,false,sosUsers[id]);
+    if(!markers[id])markers[id]=L.marker(ll,{icon}).addTo(map).on('click',()=>tab('vCrew'));
+    else markers[id].setLatLng(ll).setIcon(icon);
+    markers[id].setOpacity(old?.5:1);
+    markers[id].bindTooltip(esc(p.name)+' · '+(pos.speed!=null?Math.round(pos.speed):0)+' km/h · '+ago(pos.updated_at),{direction:'top',offset:[0,-16]});
+  }
+  for(const id of Object.keys(markers))if(!positions[id]||!members[id]){map.removeLayer(markers[id]);delete markers[id]}
+}
+function fitCrew(){const pts=Object.values(positions).filter(p=>members[p.user_id]).map(p=>[p.lat,p.lng]);if(myPos)pts.push(myPos);if(pts.length>1)map.fitBounds(pts,{padding:[60,60],maxZoom:17});else if(pts.length)map.setView(pts[0],16);else toast('Noch keine Positionen von deiner Crew.')}
+
+/* ---------- route planning ---------- */
+function setRouteMode(on){routeMode=on;route=[];$('routeBar').classList.toggle('hidden',!on);$('sosBtn').classList.toggle('hidden',on);$('gpsBar').classList.toggle('hidden',on);drawRoute(route.map(f=>f));renderRouteList();if(on)toast('Tippe jetzt die Pisten und Lifte an.')}
+function addRoute(f){route.push(f);renderRouteList();drawRoute(route)}
+function renderRouteList(){$('routeList').innerHTML=route.map(f=>'<li>'+esc(featLabel(f.properties))+'</li>').join('')||'<li class="mute">noch leer</li>'}
+function drawRoute(list){if(routeLayer){map.removeLayer(routeLayer);routeLayer=null}if(!list.length)return;routeLayer=L.layerGroup(list.map((f,i)=>L.polyline(f.geometry.coordinates.map(c=>[c[1],c[0]]),{color:'#f08c00',weight:11,opacity:.75,interactive:false}).bindTooltip(String(i+1),{permanent:true,direction:'center',className:'lbl'}))).addTo(map)}
+$('rUndo').onclick=()=>{route.pop();renderRouteList();drawRoute(route)};
+$('rCancel').onclick=()=>setRouteMode(false);
+$('rSend').onclick=async()=>{if(!route.length){toast('Tippe zuerst Pisten oder Lifte an.');return}
+  const r=route.map(f=>({n:featLabel(f.properties),c:f.geometry.coordinates}));
+  const{error}=await sb.from('messages').insert({crew_id:crew.id,kind:'route',body:'Vorschlag für unsere Route',route:r});
+  if(error){toast('Senden fehlgeschlagen: '+error.message);return}
+  setRouteMode(false);toast('Route an die Crew geschickt.')};
+function showRoute(r){tab('vMap');drawRoute(r.map(x=>({properties:{kind:'x'},geometry:{coordinates:x.c}})));const b=L.latLngBounds(r.flatMap(x=>x.c.map(c=>[c[1],c[0]])));map.fitBounds(b,{padding:[50,50]});toast('Route auf der Karte. Tippe „Route planen“ und „Abbrechen“, um sie auszublenden.',3500)}
+
+/* ---------- GPS + run detection ---------- */
+function startGps(fromBtn){
+  if(!('geolocation'in navigator)){toast('Dein Gerät kann keinen Standort liefern.');return}
+  if(watchId!==null)return;
+  watchId=navigator.geolocation.watchPosition(onPos,err=>{$('hWhere').textContent='GPS aus';$('hSub').textContent=err.code===1?'Standort im Browser erlauben':'Kein Signal';$('bGps').classList.remove('hidden');navigator.geolocation.clearWatch(watchId);watchId=null},{enableHighAccuracy:true,maximumAge:2000,timeout:30000});
+  $('bGps').classList.add('hidden');
+}
+function stopGps(){if(watchId!==null)navigator.geolocation.clearWatch(watchId);watchId=null}
+$('bGps').onclick=()=>startGps(true);
+
+let prev=null, track=store.get('track')||null, firstFix=true;
+const run={state:'idle',maxAlt:null,maxT:null,start:null,pts:[],minAlt:null,still:0};
+function onPos(p){
+  const c=p.coords,ll=[c.latitude,c.longitude],t=p.timestamp||Date.now();
+  let kmh=c.speed!=null&&c.speed>=0?c.speed*3.6:null;
+  if(prev){const dt=(t-prev.t)/1000;if(dt>0){const d=dist(prev.ll,ll);if(kmh===null)kmh=d/dt*3.6}}
+  kmh=Math.max(0,Math.min(kmh||0,160));
+  myPos=ll;
+  $('hSpeed').textContent=Math.round(kmh);$('hWhere').textContent=whereText(ll);$('hSub').textContent=(c.altitude!=null?Math.round(c.altitude)+' m · ':'')+'± '+Math.round(c.accuracy)+' m';
+  if(!meMarker){meMarker=L.marker(ll,{icon:pinIcon(profile,true),zIndexOffset:1000}).addTo(map);accCircle=L.circle(ll,{radius:c.accuracy,weight:1,color:'#1f6feb',fillOpacity:.08}).addTo(map)}
+  else{meMarker.setLatLng(ll);accCircle.setLatLng(ll).setRadius(c.accuracy)}
+  if(firstFix){firstFix=false;if(dist(ll,CENTER)<6000)map.setView(ll,16)}
+  if(Date.now()-lastSent>5000||kmh>3&&Date.now()-lastSent>3000){lastSent=Date.now();sb.from('positions').upsert({user_id:me.id,lat:ll[0],lng:ll[1],alt:c.altitude,speed:kmh,accuracy:c.accuracy,updated_at:new Date().toISOString()}).then(()=>{})}
+  if(c.accuracy<=50)detect(ll,c.altitude,kmh,t);
+  prev={ll,t};
+}
+let altS=null;
+function detect(ll,alt,kmh,t){
+  if(alt==null)return;
+  altS=altS==null?alt:altS*0.7+alt*0.3;const a=altS;
+  if(run.state==='idle'){
+    if(run.maxAlt==null||a>run.maxAlt||t-run.maxT>10*60e3){run.maxAlt=a;run.maxT=t;run.maxLL=ll}
+    if(run.maxAlt-a>=15&&kmh>6){run.state='down';run.start=run.maxT;run.pts=[[...run.maxLL,run.maxAlt,run.maxT,0]];run.minAlt=a;run.still=0}
+  }
+  if(run.state==='down'){
+    const last=run.pts[run.pts.length-1];run.pts.push([ll[0],ll[1],a,t,kmh]);
+    if(a<run.minAlt){run.minAlt=a;run.minIdx=run.pts.length-1}
+    run.still=kmh<2?run.still+(t-last[3]):0;
+    if(a-run.minAlt>25||run.still>4*60e3)endRun();
+  }
+}
+async function endRun(){
+  const pts=run.pts.slice(0,(run.minIdx??run.pts.length-1)+1);run.state='idle';run.maxAlt=null;altS=null;
+  if(pts.length<3)return;
+  const vert=pts[0][2]-pts[pts.length-1][2];if(vert<40)return;
+  let d=0,mx=0;for(let i=1;i<pts.length;i++){d+=dist(pts[i-1],pts[i]);mx=Math.max(mx,pts[i][4])}
+  const secs=(pts[pts.length-1][3]-pts[0][3])/1000;
+  const mid=pts[Math.floor(pts.length/2)],f=nearest([mid[0],mid[1]],'piste')||nearest([mid[0],mid[1]]);
+  const row={started_at:new Date(pts[0][3]).toISOString(),ended_at:new Date(pts[pts.length-1][3]).toISOString(),distance_m:Math.round(d),vertical_m:Math.round(vert),max_kmh:Math.round(mx*10)/10,avg_kmh:secs>0?Math.round(d/secs*36)/10:0,piste:f?featLabel(f.properties):null};
+  const{data,error}=await sb.from('runs').insert(row).select().single();
+  if(!error){runsToday.push(data);toast('Abfahrt '+myRuns().length+' gespeichert: '+Math.round(vert)+' Hm, max '+Math.round(mx)+' km/h');renderStats()}
+}
+window.SkiCrewTest={onPos,endRun,run};
+
+/* wake lock */
+async function reqWake(){try{wakeLock=await navigator.wakeLock.request('screen');wakeLock.addEventListener('release',()=>{wakeLock=null})}catch{toast('Dein Browser kann den Bildschirm nicht anlassen.')}}
+$('wake').checked=!!store.get('wake');
+$('wake').onchange=()=>{store.set('wake',$('wake').checked);if($('wake').checked)reqWake();else if(wakeLock){wakeLock.release();wakeLock=null}};
+if($('wake').checked)document.addEventListener('pointerdown',()=>{if(!wakeLock)reqWake()},{once:true});
+
+/* ---------- crew tab ---------- */
+function renderMembers(){
+  const list=Object.values(members).sort((a,b)=>(a.id===me.id?-1:b.id===me.id?1:a.name.localeCompare(b.name)));
+  const today=dayStart();
+  $('members').innerHTML=list.map(p=>{
+    const pos=positions[p.id],isMe=p.id===me.id;
+    const ll=isMe?myPos:pos?[pos.lat,pos.lng]:null;
+    const n=runsToday.filter(r=>r.user_id===p.id&&new Date(r.started_at)>=today).length;
+    const fresh=isMe?!!myPos:pos&&Date.now()-new Date(pos.updated_at)<10*60e3;
+    let line=ll?esc(whereText(ll)):'noch kein Standort';
+    if(!isMe&&pos)line+=' · '+ago(pos.updated_at);
+    let right='';
+    if(!isMe&&ll&&myPos){const d=dist(myPos,ll);right=fmtDist(d)+'<small>Richtung '+bearing(myPos,ll)+'</small>'}
+    else if(pos||isMe)right=Math.round(isMe?+$('hSpeed').textContent:pos.speed||0)+'<small>km/h</small>';
+    return '<div class="member'+(fresh?'':' stale')+'" data-u="'+esc(p.id)+'"><div class="av" style="background:'+esc(p.color)+'">'+initials(p.name)+'</div><div><b>'+esc(p.name)+(isMe?' (du)':'')+'</b>'+(sosUsers[p.id]?' <b style="color:var(--red)">SOS</b>':'')+'<div class="s">'+line+'<br>'+n+' Abfahrt'+(n===1?'':'en')+' heute'+(pos&&!isMe?' · '+Math.round(pos.speed||0)+' km/h':'')+'</div></div><div class="r">'+right+'</div></div>'}).join('');
+  $('members').querySelectorAll('.member').forEach(el=>el.onclick=()=>{const u=el.dataset.u,pos=u===me.id?myPos&&{lat:myPos[0],lng:myPos[1]}:positions[u];if(!pos){toast('Noch kein Standort.');return}tab('vMap');map.setView([pos.lat,pos.lng],17);markers[u]?.openTooltip()});
+}
+function renderColors(){$('colors').innerHTML=COLORS.map(c=>'<button aria-label="Farbe '+c+'" data-c="'+c+'" style="width:44px;padding:0;background:'+c+';border:3px solid '+(c===profile.color?'var(--ink)':'transparent')+'"></button>').join('');$('colors').querySelectorAll('button').forEach(b=>b.onclick=async()=>{profile.color=b.dataset.c;await sb.from('profiles').update({color:profile.color}).eq('id',me.id);members[me.id]=profile;renderColors();if(meMarker)meMarker.setIcon(pinIcon(profile,true));renderMembers()})}
+$('bSaveName').onclick=async()=>{const n=$('meName').value.trim().slice(0,30);if(!n)return;const{error}=await sb.from('profiles').update({name:n}).eq('id',me.id);if(error){toast(error.message);return}profile.name=n;members[me.id]=profile;renderMembers();toast('Name gespeichert.')};
+function renderCrewSwitch(){const others=crews.filter(c=>c.id!==crew.id);$('crewSwitch').classList.toggle('hidden',!others.length);$('crewSwitch').innerHTML='<div class="mute" style="margin-bottom:8px">Deine anderen Crews</div>'+others.map(c=>'<button data-c="'+esc(c.id)+'" style="margin:0 8px 8px 0">'+esc(c.name)+'</button>').join('');$('crewSwitch').querySelectorAll('button').forEach(b=>b.onclick=()=>{crew=crews.find(c=>c.id===b.dataset.c);for(const id in markers){map.removeLayer(markers[id])}markers={};enterCrew();tab('vMap')})}
+async function shareCode(){const text='Komm in meine SkiCrew „'+crew.name+'“ am Rittisberg! Code: '+crew.code+' – App: '+location.href.split('#')[0];
+  if(navigator.share){try{await navigator.share({text});return}catch(e){if(e.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(text);toast('Einladung kopiert.')}catch{ask('Code','Euer Code: '+crew.code,[['OK',1,'pri']])}}
+$('bShare').onclick=shareCode;
+
+/* ---------- chat ---------- */
+async function loadMessages(){const{data}=await sb.from('messages').select('*').eq('crew_id',crew.id).order('created_at',{ascending:false}).limit(150);msgsCache=(data||[]).reverse();
+  const since=Date.now()-60*60e3;sosUsers={};msgsCache.forEach(m=>{if(m.kind==='sos'&&new Date(m.created_at)>since)sosUsers[m.user_id]=m;if(m.kind==='ok'&&m.body==='resolved')delete sosUsers[m.user_id]});
+  renderMessages();scrollChat()}
+function renderMessages(){
+  const box=$('msgs'),atEnd=box.scrollHeight-box.scrollTop-box.clientHeight<80;
+  box.innerHTML=msgsCache.map((m,i)=>{const p=members[m.user_id]||{name:'?'},mine=m.user_id===me.id;
+    const head=mine?'':'<div class="n" style="color:'+esc(p.color)+'">'+esc(p.name)+'</div>';
+    if(m.kind==='sos')return '<div class="msg sos"><b>SOS von '+esc(p.name)+'</b><div>'+esc(m.body||'braucht Hilfe!')+'</div>'+(m.lat?'<button data-sos="'+i+'">Auf Karte zeigen</button>':'')+'<div class="t">'+hhmm(m.created_at)+'</div></div>';
+    if(m.kind==='ok')return '<div class="msg okk">'+head+'<div>'+esc(m.body==='resolved'?'Alles okay, SOS aufgehoben.':m.body)+'</div><div class="t">'+hhmm(m.created_at)+'</div></div>';
+    if(m.kind==='route')return '<div class="msg route'+(mine?' me':'')+'">'+head+'<b>Routenvorschlag</b><ol>'+(m.route||[]).map(r=>'<li>'+esc(r.n)+'</li>').join('')+'</ol><button data-route="'+i+'">Auf Karte zeigen</button><div class="t">'+hhmm(m.created_at)+'</div></div>';
+    return '<div class="msg'+(mine?' me':'')+'">'+head+'<div>'+esc(m.body)+'</div><div class="t">'+hhmm(m.created_at)+'</div></div>'}).join('')||'<p class="mute">Noch keine Nachrichten. Schreibt euch hier oder schickt eine Route von der Karte.</p>';
+  box.querySelectorAll('[data-route]').forEach(b=>b.onclick=()=>showRoute(msgsCache[b.dataset.route].route));
+  box.querySelectorAll('[data-sos]').forEach(b=>b.onclick=()=>{const m=msgsCache[b.dataset.sos];tab('vMap');map.setView([m.lat,m.lng],17)});
+  if(atEnd)scrollChat();
+}
+function scrollChat(){const b=$('msgs');b.scrollTop=b.scrollHeight}
+$('chatForm').onsubmit=async e=>{e.preventDefault();const body=$('chatIn').value.trim();if(!body)return;$('chatIn').value='';const{error}=await sb.from('messages').insert({crew_id:crew.id,body});if(error){toast('Nicht gesendet: '+error.message);$('chatIn').value=body}};
+function onNewMsg(m){
+  if(m.user_id===me.id)return;
+  const p=members[m.user_id]||{name:'Jemand'};
+  if(m.kind==='sos'){sosUsers[m.user_id]=m;renderMarkers();renderMembers();sosAlert(m,p);return}
+  if(m.kind==='ok'&&m.body==='resolved'){delete sosUsers[m.user_id];renderMarkers();renderMembers()}
+  if($('vChat').classList.contains('hidden')){$('chatDot').classList.remove('hidden');toast(p.name+': '+(m.kind==='route'?'hat eine Route vorgeschlagen':m.body))}
+  try{navigator.vibrate?.(80)}catch{}
+}
+
+/* ---------- SOS ---------- */
+let sosTimer=null,sosStart=0,sosRaf=0;const btn=$('sosBtn');
+function sosDown(e){e.preventDefault();sosStart=Date.now();const step=()=>{const k=Math.min(1,(Date.now()-sosStart)/2000);btn.querySelector('i').style.transform='scaleY('+k+')';if(k<1)sosRaf=requestAnimationFrame(step);else{sosUp();sendSos()}};sosRaf=requestAnimationFrame(step)}
+function sosUp(){cancelAnimationFrame(sosRaf);btn.querySelector('i').style.transform='scaleY(0)';if(Date.now()-sosStart<2000&&sosStart)toast('Für SOS 2 Sekunden gedrückt halten.');sosStart=0}
+btn.addEventListener('pointerdown',sosDown);btn.addEventListener('pointerup',sosUp);btn.addEventListener('pointerleave',()=>{if(sosStart){cancelAnimationFrame(sosRaf);btn.querySelector('i').style.transform='scaleY(0)';sosStart=0}});
+btn.addEventListener('contextmenu',e=>e.preventDefault());
+btn.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();ask('SOS senden?','Deine Crew bekommt sofort einen Alarm mit deinem Standort.',[['SOS senden','y','pri'],['Abbrechen','n']]).then(v=>v==='y'&&sendSos())}});
+async function sendSos(){
+  try{navigator.vibrate?.([200,100,200])}catch{}
+  const why=await ask('SOS – was ist los?','Deine Crew bekommt sofort einen Alarm mit deinem Standort.',[['Verletzt','Ich bin verletzt!','pri'],['Komme nicht weiter','Ich komme nicht weiter / habe mich verirrt.'],['Abbrechen',null]]);
+  if(!why)return;
+  const pos=myPos||(positions[me.id]&&[positions[me.id].lat,positions[me.id].lng]);
+  const{error}=await sb.from('messages').insert({crew_id:crew.id,kind:'sos',body:why+(pos?' Bei: '+whereText(pos):''),lat:pos?.[0]??null,lng:pos?.[1]??null});
+  if(error){ask('SOS nicht gesendet','Keine Verbindung. Ruf direkt an: Bergrettung 140 oder 112. ('+error.message+')',[['OK',1,'pri']]);return}
+  sosUsers[me.id]=true;renderMembers();
+  const v=await ask('SOS gesendet','Deine Crew wurde alarmiert'+(pos?' und sieht deinen Standort.':'. Dein Standort war noch nicht bekannt.')+' Bei Verletzung zusätzlich Bergrettung 140 oder 112 anrufen.',[['Alles okay – SOS aufheben','ok'],['Verstanden','x','pri']]);
+  if(v==='ok')resolveSos();else{const b=document.createElement('button');b.textContent='SOS aufheben';b.className='pri';b.style.cssText='position:absolute;left:100px;bottom:28px;z-index:600';b.id='sosCancel';b.onclick=()=>{b.remove();resolveSos()};$('vMap').append(b)}
+}
+async function resolveSos(){await sb.from('messages').insert({crew_id:crew.id,kind:'ok',body:'resolved'});delete sosUsers[me.id];renderMembers();$('sosCancel')?.remove();toast('SOS aufgehoben.')}
+let sosCur=null,beepCtx=null,beepInt=null;
+function sosAlert(m,p){sosCur=m;$('sosText').textContent=p.name+': '+(m.body||'braucht Hilfe!');
+  $('sosDist').textContent=m.lat&&myPos?fmtDist(dist(myPos,[m.lat,m.lng]))+' entfernt, Richtung '+bearing(myPos,[m.lat,m.lng]):m.lat?'Standort ist auf der Karte.':'Kein Standort mitgeschickt.';
+  $('sosAlert').classList.remove('hidden');
+  try{navigator.vibrate?.([500,200,500,200,500])}catch{}
+  try{beepCtx=beepCtx||new AudioContext();const beep=()=>{const o=beepCtx.createOscillator(),g=beepCtx.createGain();o.frequency.value=880;o.connect(g);g.connect(beepCtx.destination);g.gain.value=.25;o.start();o.stop(beepCtx.currentTime+.35)};beep();clearInterval(beepInt);beepInt=setInterval(beep,900)}catch{}}
+function closeSos(){$('sosAlert').classList.add('hidden');clearInterval(beepInt)}
+$('sosClose').onclick=closeSos;
+$('sosGo').onclick=()=>{closeSos();tab('vMap');if(sosCur?.lat)map.setView([sosCur.lat,sosCur.lng],17)};
+$('sosComing').onclick=async()=>{closeSos();const p=members[sosCur.user_id];await sb.from('messages').insert({crew_id:crew.id,kind:'ok',body:'Ich komme zu '+(p?.name||'dir')+'!'});tab('vMap');if(sosCur?.lat)map.setView([sosCur.lat,sosCur.lng],17)};
+
+/* ---------- stats ---------- */
+async function loadRuns(){const ids=Object.keys(members).length?Object.keys(members):[me.id];const{data}=await sb.from('runs').select('*').gte('started_at',dayStart().toISOString()).order('started_at');runsToday=data||[];renderStats();renderMembers()}
+const myRuns=()=>runsToday.filter(r=>r.user_id===me.id);
+document.querySelectorAll('#lbSeg button').forEach(b=>b.onclick=()=>{lbKey=b.dataset.k;document.querySelectorAll('#lbSeg button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderStats()});
+function renderStats(){
+  $('statDay').textContent=new Date().toLocaleDateString('de-AT',{weekday:'long',day:'numeric',month:'long'});
+  const r=myRuns(),km=r.reduce((s,x)=>s+x.distance_m,0)/1000,hm=r.reduce((s,x)=>s+x.vertical_m,0),mx=r.reduce((s,x)=>Math.max(s,x.max_kmh),0);
+  $('myStats').innerHTML=[['hot',r.length,'Abfahrten'],['',Math.round(mx),'km/h Top-Speed'],['',km.toFixed(1).replace('.',','),'km auf der Piste'],['',hm.toLocaleString('de-AT'),'Höhenmeter bergab']].map(([c,v,l])=>'<div class="stat '+c+'"><b>'+v+'</b><span>'+l+'</span></div>').join('');
+  $('runList').innerHTML=r.slice().reverse().map((x,i)=>'<div class="runrow"><b class="big" style="font-size:22px">'+(r.length-i)+'</b><div>'+esc(x.piste||'Abfahrt')+'<div class="mute">'+hhmm(x.started_at)+' · '+x.vertical_m+' Hm · '+fmtDist(x.distance_m)+' · Ø '+Math.round(x.avg_kmh)+' km/h</div></div><b>'+Math.round(x.max_kmh)+' km/h</b></div>').join('')||'<p class="mute" style="margin:0">Noch keine Abfahrt heute. Lass die App beim Fahren offen.</p>';
+  const rows=Object.values(members).map(p=>{const rr=runsToday.filter(x=>x.user_id===p.id);return{p,runs:rr.length,max:Math.round(rr.reduce((s,x)=>Math.max(s,x.max_kmh),0)),vert:rr.reduce((s,x)=>s+x.vertical_m,0)}}).sort((a,b)=>b[lbKey]-a[lbKey]);
+  const top=Math.max(1,...rows.map(x=>x[lbKey]));
+  $('board').innerHTML=rows.map(x=>'<div class="bar"><span>'+esc(x.p.name)+'</span><div><i style="width:'+(x[lbKey]/top*100)+'%;background:'+esc(x.p.color)+'"></i></div><b>'+x[lbKey].toLocaleString('de-AT')+'</b></div>').join('');
+}
+
+/* ---------- start ---------- */
+sb.auth.getSession().then(({data})=>boot(data.session));
+sb.auth.onAuthStateChange((ev,s)=>{if(ev==='SIGNED_IN'&&!me)boot(s);if(ev==='SIGNED_OUT'){me=null}});
+}
+</script>
+</body>
+</html>
