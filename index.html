@@ -13,7 +13,7 @@
 <title>SkiCrew</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.css" integrity="sha384-uTttxo/aOKbdE5RlD/SPzSDoDmNvGlUYPjONi2MN/b7c9HPSvW07OIuyP7uL6jxK" crossorigin="anonymous">
 <style>
 :root{color-scheme:light dark;
   --brand:#1b77a1;--brand-d:#04547c;--brand-dd:#03344e;--peach:#ffd7b7;
@@ -146,8 +146,12 @@ nav .dot{position:absolute;top:9px;left:calc(50% + 9px);width:10px;height:10px;b
 #bCompass span{position:absolute;top:-3px;font:700 9px Jost;color:#d92d20;opacity:0}
 #bCompass.follow{background:var(--brand);color:#fff;box-shadow:0 0 0 4px color-mix(in srgb,var(--brand) 30%,transparent),var(--sh-lg)}
 #bCompass.follow svg path:last-of-type{fill:#fff}
-.headcone{width:130px;height:130px;margin:-48px 0 0 -48px;background:conic-gradient(from -30deg,#1b77a1 0deg 60deg,transparent 60deg);-webkit-mask:radial-gradient(circle,#000 0 30%,#000b 46%,transparent 71%);mask:radial-gradient(circle,#000 0 30%,#000b 46%,transparent 71%);pointer-events:none;transition:transform .2s linear}
-.leaflet-control-attribution{font-size:10px!important;line-height:1.5;max-width:calc(100vw - 20px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:8px 0 0 0}
+.headcone{width:130px;height:130px;background:conic-gradient(from -30deg,#1b77a1 0deg 60deg,transparent 60deg);-webkit-mask:radial-gradient(circle,#000 0 30%,#000b 46%,transparent 71%);mask:radial-gradient(circle,#000 0 30%,#000b 46%,transparent 71%);pointer-events:none;transition:transform .2s linear}
+.maplibregl-ctrl-attrib{font-size:10px!important}
+.maplibregl-ctrl-bottom-right{bottom:calc(var(--safe) + 0px)}
+.mk{cursor:pointer}.mk .mki{transition:opacity .3s}
+#b3d{position:absolute;left:12px;top:calc(var(--top) + 192px);z-index:500;width:46px;height:46px;min-height:0;padding:0;border-radius:50%;font:700 14px Jost;color:var(--ink);background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:var(--sh-lg);animation:popIn .45s var(--ease) .05s both}
+#b3d.on{background:var(--brand);color:#fff}
 .lgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .lgrid button{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;min-height:0;border-radius:18px;overflow:hidden;background:var(--card);border:2px solid var(--line);color:var(--ink);text-align:left;animation:popIn .4s var(--ease) both;transition:border-color .2s,transform .2s}
 .lgrid button:nth-child(2){animation-delay:.05s}.lgrid button:nth-child(3){animation-delay:.1s}.lgrid button:nth-child(4){animation-delay:.15s}
@@ -267,11 +271,11 @@ nav .dot{position:absolute;top:9px;left:calc(50% + 9px);width:10px;height:10px;b
 .ico{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 4px;border:1px solid var(--line);border-radius:7px;vertical-align:middle;background:var(--card)}
 
 /* map pieces */
-.leaflet-container{font:inherit}
-.leaflet-popup-content-wrapper{border-radius:16px;box-shadow:var(--sh-lg)}
-.leaflet-popup-content{color:#101828}
-.leaflet-popup-content .mute{color:#667085}
-.leaflet-popup-content button{background:#fff;color:#101828;border-color:#d0d5dd}
+.maplibregl-map{font:inherit}
+.maplibregl-popup-content{border-radius:16px;box-shadow:var(--sh-lg);color:#101828;padding:12px 16px;font-size:14px;line-height:1.4}
+.maplibregl-popup-content .mute{color:#667085}
+.maplibregl-popup-content button{background:#fff;color:#101828;border-color:#d0d5dd}
+.maplibregl-popup-close-button{font-size:20px;width:30px;height:30px;min-height:0;padding:0;border:0;background:none;color:#667085}
 .lbl{background:none;border:0;box-shadow:none;font-weight:700;font-size:12px;color:#111;text-shadow:0 0 3px #fff,0 0 3px #fff}
 .lbl::before{display:none}
 .pin{width:36px;height:36px;border-radius:50%;border:3px solid #fff;display:grid;place-items:center;color:#fff;font-weight:700;font-size:13px;box-shadow:0 3px 10px #0006;animation:popIn .4s var(--ease)}
@@ -373,6 +377,7 @@ nav .dot{position:absolute;top:9px;left:calc(50% + 9px);width:10px;height:10px;b
       </div>
       <button id="areaChip" class="chip pill" aria-label="Skigebiet wählen"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 20 9 7l4 6 2-3 7 10z"/></svg><b id="areaName">Rittisberg</b> ▾</button>
       <button id="bCompass" aria-label="Karte nach Norden ausrichten" title="Norden / Blickrichtung"><svg viewBox="0 0 40 40" id="needle"><path d="M20 4 26 20H14z" fill="#d92d20"/><path d="M20 36 14 20h12z" fill="currentColor" opacity=".55"/><circle cx="20" cy="20" r="2.4" fill="var(--card)"/></svg><span id="compassN">N</span></button>
+      <button id="b3d" aria-label="3D-Berge an oder aus" title="2D / 3D">3D</button>
       <div class="fab">
         <button id="bArea" aria-label="Ganzes Skigebiet zeigen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 20 9 7l4 6 2-3 7 10z"/><path d="M7.5 10.5 9 12l1.5-1.5"/></svg></button>
         <button id="bLayers" aria-label="Kartenstil wählen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3 2 8.5 12 14l10-5.5z"/><path d="m2 13 10 5.5L22 13"/><path d="m2 17.5 10 5.5 10-5.5" opacity=".5"/></svg></button>
@@ -495,8 +500,7 @@ nav .dot{position:absolute;top:9px;left:calc(50% + 9px);width:10px;height:10px;b
 
 <div id="modal" class="modal hidden"><div class="card"><h3 id="mTitle"></h3><p id="mText" style="margin:0"></p><div id="mBody"></div><div class="row" id="mBtns"></div></div></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/leaflet-rotate@0.2.8/dist/leaflet-rotate.js" integrity="sha384-MtIdllebpZyms2pw9K3YJl8BEqrKNQCdSFAySjeglab6z2PkeFdF4Lb9cDsnxQuG" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.js" integrity="sha384-X6kbdejl82fAIaiA17OIV7LfhWyT6rQvwuUjE6h1+vcrMM+DMjVkzy6lgHDrNksF" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script>
 {
@@ -700,24 +704,91 @@ document.addEventListener('visibilitychange',async()=>{if(document.visibilitySta
 
 /* tabs */
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.v));
-function tab(v){document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));{const sec=$(v);sec.classList.add('enter');clearTimeout(sec._t);sec._t=setTimeout(()=>sec.classList.remove('enter'),800)}document.querySelectorAll('.view').forEach(s=>s.classList.toggle('hidden',s.id!==v));if(v==='vMap')setTimeout(()=>map.invalidateSize(),50);if(v==='vChat'){$('chatDot').classList.add('hidden');unread[chan]=0;renderMessages();scrollChat()}if(v==='vStats'){loadRuns().then(renderStats)}if(v==='vAdmin')renderAdmin()}
+function tab(v){document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));{const sec=$(v);sec.classList.add('enter');clearTimeout(sec._t);sec._t=setTimeout(()=>sec.classList.remove('enter'),800)}document.querySelectorAll('.view').forEach(s=>s.classList.toggle('hidden',s.id!==v));if(v==='vMap'&&map)setTimeout(()=>map.resize(),50);if(v==='vChat'){$('chatDot').classList.add('hidden');unread[chan]=0;renderMessages();scrollChat()}if(v==='vStats'){loadRuns().then(renderStats)}if(v==='vAdmin')renderAdmin()}
 
-/* ---------- map ---------- */
-/* Drehen + Kompass: 2 Finger drehen die Karte. Knopf: gedreht -> Norden; Norden -> Blickrichtung folgen. */
+/* ---------- map (MapLibre: Vektorkarte, drehen, kippen, 3D-Berge) ---------- */
+const LL=p=>Array.isArray(p)?[p[1],p[0]]:[p.lng,p.lat];
+const EMPTY={type:'FeatureCollection',features:[]};
+const FC=features=>({type:'FeatureCollection',features});
+const ESRI='https://server.arcgisonline.com/ArcGIS/rest/services/';
+const GLYPHS='https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf';
+const rasterStyle=(srcs,bg)=>({version:8,glyphs:GLYPHS,
+  sources:Object.fromEntries(srcs.map((x,i)=>['bg'+i,{type:'raster',tiles:x.t,tileSize:256,maxzoom:x.max||19,attribution:x.a||''}])),
+  layers:[{id:'bgc',type:'background',paint:{'background-color':bg||'#eef2f4'}}].concat(srcs.map((x,i)=>({id:'bg'+i,type:'raster',source:'bg'+i,paint:{'raster-opacity':x.o??1}})))});
+const BASES={
+  std:{name:'Standard',sub:'Wie Google Maps, mit 3D-Bergen',thumb:['https://tile.openstreetmap.org/13/4405/2862.png'],style:'https://tiles.openfreemap.org/styles/liberty',hill:.35},
+  topo:{name:'Topo',sub:'Höhenlinien – wie steil ist es?',thumb:['https://a.tile.opentopomap.org/13/4405/2862.png'],hill:.15,
+    style:rasterStyle([{t:['https://a.tile.opentopomap.org/{z}/{x}/{y}.png','https://b.tile.opentopomap.org/{z}/{x}/{y}.png','https://c.tile.opentopomap.org/{z}/{x}/{y}.png'],max:17,a:'© OpenStreetMap, SRTM | © OpenTopoMap (CC-BY-SA)'}])},
+  sat:{name:'Satellit',sub:'Luftbild mit Namen, in 3D',thumb:[ESRI+'Reference/World_Boundaries_and_Places/MapServer/tile/13/2862/4405',ESRI+'World_Imagery/MapServer/tile/13/2862/4405'],hill:0,
+    style:rasterStyle([{t:[ESRI+'World_Imagery/MapServer/tile/{z}/{y}/{x}'],a:'Luftbild © Esri, Maxar, Earthstar Geographics'},{t:[ESRI+'Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}']}],'#1d2b1f')},
+  ski:{name:'Ski-Ebene',sub:'Skirouten, Langlauf, Relief',thumb:['https://tiles.opensnowmap.org/pistes/14/8811/5725.png',ESRI+'Elevation/World_Hillshade/MapServer/tile/14/5725/8811'],hill:.6,
+    style:rasterStyle([{t:[ESRI+'Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}'],max:16,o:.7,a:'© Esri'},{t:['https://tiles.opensnowmap.org/pistes/{z}/{x}/{y}.png'],max:18,a:'Pisten © OpenSnowMap'}],'#f7f8f9')},
+};
+let baseKey='std',dem3d=store.get('map3d')!==false;
+const ov={pisten:EMPTY,trails:EMPTY,acc:EMPTY,flash:EMPTY,route:EMPTY};
+function setSrc(k,data){ov[k]=data;const src=map&&map.getSource&&map.getSource(k);if(src)src.setData(data)}
+function go(ll,z){if(!map)return;map.easeTo({center:LL(ll),zoom:z??map.getZoom(),duration:800})}
+function fitTo(pts,pad=50,maxZoom=17){if(!map||!pts.length)return;const b=new maplibregl.LngLatBounds();pts.forEach(p=>b.extend(LL(p)));map.fitBounds(b,{padding:pad,maxZoom,bearing:map.getBearing(),pitch:map.getPitch(),duration:900})}
+let pop=null;
+function closePop(){if(pop){pop.remove();pop=null}}
+function openPop(ll,html,off){closePop();pop=new maplibregl.Popup({offset:off||20,maxWidth:'260px',focusAfterOpen:false}).setLngLat(LL(ll)).setHTML(html).addTo(map);
+  pop.getElement().querySelectorAll('[data-rmrep]').forEach(b=>b.onclick=async()=>{const id=+b.dataset.rmrep;const{error}=await sb.from('reports').delete().eq('id',id);if(error){toast(errText(error));return}delete reports[id];closePop();renderReports();toast('Meldung entfernt.')});
+  return pop}
+/* Marker = HTML-Element auf der Karte (bleibt aufrecht, steht auf dem 3D-Gelände) */
+function Mk(ll,html,o={}){const el=document.createElement('div');el.className='mk';const inner=document.createElement('div');inner.className='mki';inner.innerHTML=html;el.appendChild(inner);if(o.z)el.style.zIndex=o.z;
+  const m=new maplibregl.Marker({element:el,anchor:o.anchor||'center',offset:o.offset||[0,0],rotationAlignment:o.align||'viewport',pitchAlignment:o.align||'viewport'}).setLngLat(LL(ll)).addTo(map);
+  const w={m,el,ll,tipText:null,
+    setLatLng(p){w.ll=p;m.setLngLat(LL(p));return w},
+    setHtml(h){if(w._h!==h){inner.innerHTML=h;w._h=h}return w},
+    setOpacity(x){inner.style.opacity=x;return w},
+    tip(t){w.tipText=t;return w},
+    open(){if(w.tipText)openPop(w.ll,w.tipText,o.popOff);return w},
+    remove(){m.remove()}};
+  w._h=html;
+  if(o.passive)el.style.pointerEvents='none';
+  else el.addEventListener('click',ev=>{ev.stopPropagation();if(o.onClick)o.onClick();else w.open()});
+  return w}
+function circleFC(ll,r){const pts=[],n=40,dLat=r/111320,dLng=r/(111320*Math.cos(ll[0]*Math.PI/180));for(let i=0;i<=n;i++){const a=i/n*2*Math.PI;pts.push([ll[1]+dLng*Math.cos(a),ll[0]+dLat*Math.sin(a)])}return FC([{type:'Feature',properties:{},geometry:{type:'Polygon',coordinates:[pts]}}])}
+
+function decorate(){
+  if(!map.getSource('dem'))map.addSource('dem',{type:'raster-dem',tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],encoding:'terrarium',tileSize:256,maxzoom:15,attribution:'Höhen © Mapzen/AWS'});
+  const sym=map.getStyle().layers.find(l=>l.type==='symbol')?.id;
+  const hx=BASES[baseKey].hill;
+  if(hx&&!map.getLayer('hill'))map.addLayer({id:'hill',type:'hillshade',source:'dem',paint:{'hillshade-exaggeration':hx,'hillshade-shadow-color':'#3d4f63'}},sym);
+  map.setTerrain(dem3d?{source:'dem',exaggeration:1.3}:null);
+  for(const l of map.getStyle().layers)if(l.type==='symbol'&&l.layout&&l.layout['text-field']&&!(l.id||'').startsWith('p-')&&!(l.id||'').startsWith('route'))try{map.setLayoutProperty(l.id,'text-field',['coalesce',['get','name:de'],['get','name'],['get','name_int']])}catch{}
+  for(const k in ov)if(!map.getSource(k))map.addSource(k,{type:'geojson',data:ov[k]});
+  const add=l=>{if(!map.getLayer(l.id))map.addLayer(l)};
+  const W=(a,b)=>['interpolate',['linear'],['zoom'],12,a,17,b];
+  add({id:'acc',type:'fill',source:'acc',paint:{'fill-color':'#1f6feb','fill-opacity':.1,'fill-outline-color':'#1f6feb'}});
+  add({id:'trails',type:'line',source:'trails',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':['get','color'],'line-width':4,'line-opacity':.65,'line-dasharray':[.2,1.8]}});
+  add({id:'p-case',type:'line',source:'pisten',filter:['==',['get','kind'],'piste'],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#fff','line-width':W(3.5,11),'line-opacity':.9}});
+  add({id:'p-line',type:'line',source:'pisten',filter:['==',['get','kind'],'piste'],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':['match',['get','difficulty'],'intermediate',DIFF.intermediate[0],'advanced',DIFF.advanced[0],DIFF.easy[0]],'line-width':W(2,6.5)}});
+  add({id:'lift',type:'line',source:'pisten',filter:['==',['get','kind'],'lift'],layout:{'line-cap':'round'},paint:{'line-color':baseKey==='sat'?'#fff':'#111','line-width':W(1.5,3.2),'line-dasharray':[1,1.8]}});
+  add({id:'p-name',type:'symbol',source:'pisten',minzoom:14,layout:{'symbol-placement':'line','text-field':['get','name'],'text-font':['Noto Sans Bold'],'text-size':12,'text-letter-spacing':.03,'symbol-spacing':260},paint:{'text-color':'#03344e','text-halo-color':'#fff','text-halo-width':1.8}});
+  add({id:'flash',type:'line',source:'flash',layout:{'line-cap':'round'},paint:{'line-color':'#f08c00','line-width':12,'line-opacity':.8}});
+  add({id:'route',type:'line',source:'route',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#f08c00','line-width':11,'line-opacity':.75}});
+  add({id:'route-n',type:'symbol',source:'route',layout:{'symbol-placement':'line-center','text-field':['get','n'],'text-font':['Noto Sans Bold'],'text-size':15,'text-allow-overlap':true},paint:{'text-color':'#111','text-halo-color':'#fff','text-halo-width':2.2}});
+}
+function setBase(k){if(!BASES[k])k='std';const same=k===baseKey&&map.isStyleLoaded();baseKey=k;store.set('mapStyle',k);document.getElementById('map').dataset.base=k;if(!same)map.setStyle(BASES[k].style,{diff:false})}
+function renderLayerGrid(){$('layerGrid').innerHTML=Object.entries(BASES).map(([k,b])=>'<button data-base="'+k+'" aria-pressed="'+(k===baseKey)+'"><div class="th" style="background-image:'+b.thumb.map(u=>'url(\''+u+'\')').join(',')+'"></div><b>'+b.name+'</b><small>'+b.sub+'</small></button>').join('');
+  $('layerGrid').querySelectorAll('[data-base]').forEach(b=>b.onclick=()=>{setBase(b.dataset.base);$('layerGrid').querySelectorAll('[data-base]').forEach(x=>x.setAttribute('aria-pressed',x===b));toast('Kartenstil: '+BASES[b.dataset.base].name);setTimeout(()=>$('layerSheet').classList.add('hidden'),350)})}
+function toggle3d(){dem3d=!dem3d;store.set('map3d',dem3d);$('b3d').classList.toggle('on',dem3d);if(map.getSource('dem'))map.setTerrain(dem3d?{source:'dem',exaggeration:1.3}:null);map.easeTo({pitch:dem3d?55:0,duration:900});toast(dem3d?'3D an: mit 2 Fingern nach oben/unten wischen zum Kippen.':'Flache Karte (2D).')}
+
+/* Kompass: 2 Finger drehen die Karte. Knopf: gedreht -> Norden; Norden -> Blickrichtung folgen. */
 let heading=null,headSrc=null,follow=false,headMarker=null,orientOn=false,lastHeadT=0;
-const canRotate=()=>map&&typeof map.setBearing==='function';
-function bearingDeg(){return canRotate()?(map.getBearing()||0):0}
-function updateCompass(){const b=bearingDeg();$('needle').style.transform='rotate('+b+'deg)';$('bCompass').style.opacity=(!follow&&Math.abs(((b+180)%360)-180)<1)?.85:1;drawHead()}
-function drawHead(){if(heading==null||!myPos||!map){if(headMarker){map.removeLayer(headMarker);headMarker=null}return}
-  const ang=heading+bearingDeg();
-  if(!headMarker){headMarker=L.marker(myPos,{icon:L.divIcon({className:'',iconSize:[34,34],iconAnchor:[17,17],html:'<div class="headcone"></div>'}),interactive:false,zIndexOffset:900}).addTo(map)}
-  else headMarker.setLatLng(myPos);
-  const el=headMarker.getElement()?.querySelector('.headcone');if(el)el.style.transform='rotate('+ang+'deg)'}
+const canRotate=()=>!!map;
+function bearingDeg(){return map?map.getBearing():0}
+const isNorth=()=>Math.abs(((bearingDeg()%360)+540)%360-180)<1;
+function updateCompass(){$('needle').style.transform='rotate('+(-bearingDeg())+'deg)';$('bCompass').style.opacity=(!follow&&isNorth())?.85:1}
+function drawHead(){if(heading==null||!myPos||!map){if(headMarker){headMarker.remove();headMarker=null}return}
+  if(!headMarker)headMarker=Mk(myPos,'<div class="headcone"></div>',{z:5,passive:true,align:'map'});else headMarker.setLatLng(myPos);
+  headMarker.m.setRotation(heading)}
 function setHeading(h,src){if(h==null||isNaN(h))return;
   /* beim Fahren gewinnt die GPS-Richtung, das Handy steckt dann meist in der Jacke */
   if(src==='compass'&&headSrc==='gps'&&Date.now()-lastHeadT<4000)return;
   heading=(h%360+360)%360;headSrc=src;lastHeadT=Date.now();
-  if(follow&&canRotate()){map.setBearing(360-heading);if(myPos)map.panTo(myPos,{animate:false})}
+  if(follow&&map)map.easeTo({bearing:heading,center:myPos?LL(myPos):undefined,duration:250});
   drawHead()}
 function onOrient(e){let h=null;
   if(typeof e.webkitCompassHeading==='number')h=e.webkitCompassHeading;
@@ -725,61 +796,56 @@ function onOrient(e){let h=null;
   else return;
   h+=(screen.orientation&&screen.orientation.angle)||0;
   setHeading(h,'compass')}
-const onOrientT=(()=>{let t=0;return e=>{const n=Date.now();if(n-t<120)return;t=n;onOrient(e)}})();
+const onOrientT=(()=>{let t=0;return e=>{const n=Date.now();if(n-t<150)return;t=n;onOrient(e)}})();
 async function startOrient(){if(orientOn)return true;
   try{if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){const r=await DeviceOrientationEvent.requestPermission();if(r!=='granted')return false}}catch{return false}
   const ev='ondeviceorientationabsolute' in window?'deviceorientationabsolute':'deviceorientation';
   addEventListener(ev,onOrientT,true);orientOn=true;return true}
 async function compassClick(){
-  if(!canRotate()){toast('Drehen geht in diesem Browser nicht.');return}
-  if(follow){follow=false;$('bCompass').classList.remove('follow');map.setBearing(0);toast('Karte zeigt nach Norden.');return}
-  const b=bearingDeg();
-  if(Math.abs(((b+180)%360)-180)>=1){map.setBearing(0);return}
+  if(follow){follow=false;$('bCompass').classList.remove('follow');map.easeTo({bearing:0,duration:600});toast('Karte zeigt nach Norden.');return}
+  if(!isNorth()){map.easeTo({bearing:0,duration:600});return}
   const ok=await startOrient();
-  if(!myPos){toast('Für die Blickrichtung zuerst GPS starten.');if(typeof startGps==='function')startGps();}
+  if(!myPos){toast('Für die Blickrichtung zuerst GPS starten.');startGps()}
   follow=true;$('bCompass').classList.add('follow');
   toast(ok?'Karte dreht sich mit deiner Blickrichtung. Nochmal tippen zum Beenden.':'Kompass nicht erlaubt – ich drehe nach deiner Fahrtrichtung (GPS).',4500);
-  if(heading!=null)setHeading(heading,headSrc);else if(myPos)map.panTo(myPos)}
+  if(heading!=null)setHeading(heading,headSrc);else if(myPos)map.easeTo({center:LL(myPos),duration:500})}
 
-const ESRI='https://server.arcgisonline.com/ArcGIS/rest/services/';
-const OSMA='© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
-const BASES={
-  std:{name:'Standard',sub:'Orte, Straßen, Hütten',thumb:['https://tile.openstreetmap.org/13/4405/2862.png'],
-    layers:[['https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:OSMA}]]},
-  topo:{name:'Topo',sub:'Höhenlinien – wie steil ist es?',thumb:['https://a.tile.opentopomap.org/13/4405/2862.png'],
-    layers:[['https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{maxZoom:19,maxNativeZoom:17,attribution:OSMA+', SRTM | © OpenTopoMap (CC-BY-SA)'}]]},
-  sat:{name:'Satellit',sub:'Luftbild mit Namen',thumb:[ESRI+'Reference/World_Boundaries_and_Places/MapServer/tile/13/2862/4405',ESRI+'World_Imagery/MapServer/tile/13/2862/4405'],
-    layers:[[ESRI+'World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Luftbild © Esri, Maxar, Earthstar Geographics'}],[ESRI+'Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}',{maxZoom:19}]]},
-  ski:{name:'Ski-Ebene',sub:'Skirouten, Langlauf, Relief',thumb:['https://tiles.opensnowmap.org/pistes/14/8811/5725.png',ESRI+'Elevation/World_Hillshade/MapServer/tile/14/5725/8811'],
-    layers:[[ESRI+'Elevation/World_Hillshade/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Relief © Esri'}],[ESRI+'Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,maxNativeZoom:16,opacity:.65}],['https://tiles.opensnowmap.org/pistes/{z}/{x}/{y}.png',{maxZoom:19,maxNativeZoom:18,attribution:'Pisten © OpenSnowMap'}]]},
-};
-let baseGroup=null,baseKey='std';
-function setBase(k){if(!BASES[k])k='std';baseKey=k;store.set('mapStyle',k);
-  const g=L.layerGroup(BASES[k].layers.map(([u,o],i)=>L.tileLayer(u,Object.assign({zIndex:i+1},o))));
-  if(baseGroup)map.removeLayer(baseGroup);baseGroup=g.addTo(map);
-  document.getElementById('map').dataset.base=k}
-function renderLayerGrid(){$('layerGrid').innerHTML=Object.entries(BASES).map(([k,b])=>'<button data-base="'+k+'" aria-pressed="'+(k===baseKey)+'"><div class="th" style="background-image:'+b.thumb.map(u=>'url(\''+u+'\')').join(',')+'"></div><b>'+b.name+'</b><small>'+b.sub+'</small></button>').join('');
-  $('layerGrid').querySelectorAll('[data-base]').forEach(b=>b.onclick=()=>{setBase(b.dataset.base);$('layerGrid').querySelectorAll('[data-base]').forEach(x=>x.setAttribute('aria-pressed',x===b));toast('Kartenstil: '+BASES[b.dataset.base].name);setTimeout(()=>$('layerSheet').classList.add('hidden'),350)})}
+/* Kamera auf das 3D-Gelände setzen, sonst steckt sie nach dem ersten Laden im Berg */
+function groundCam(){if(!map||!dem3d||!map.getTerrain())return;let e=null;try{e=map.queryTerrainElevation(map.getCenter())}catch{}if(e==null)return;const want=e;if(Math.abs(map.getCenterElevation()-want)>25)map.jumpTo({center:map.getCenter(),elevation:want})}
+function onMapClick(e){
+  if(e.originalEvent?.target?.closest?.('.maplibregl-marker,.maplibregl-popup'))return;
+  const ll={lat:e.lngLat.lat,lng:e.lngLat.lng};
+  if(meetMode){pickMeet(ll);return}
+  const pt=e.point,hit=map.getLayer('p-line')?map.queryRenderedFeatures([[pt.x-14,pt.y-14],[pt.x+14,pt.y+14]],{layers:['p-line','lift']}):[];
+  if(!hit.length){closePop();return}
+  const f=features[hit[0].properties._i];if(!f)return;
+  if(routeMode){addRoute(f);return}
+  openPop(ll,pisteHtml(f.properties),8)}
 function initMap(){
-  map=L.map('map',{zoomControl:false,rotate:true,touchRotate:true,shiftKeyRotate:true,rotateControl:false,bearing:0}).setView(AREAS[area].center,15);
+  const saved=store.get('mapStyle');baseKey=BASES[saved]?saved:'std';
+  try{map=new maplibregl.Map({container:'map',style:BASES[baseKey].style,center:LL(AREAS[area].center),zoom:14,pitch:dem3d?50:0,maxPitch:75,attributionControl:{compact:true},fadeDuration:150})}
+  catch(err){toast('Diese Karte braucht WebGL – bitte Browser aktualisieren.',6000);console.error(err);return}
+  document.getElementById('map').dataset.base=baseKey;$('b3d').classList.toggle('on',dem3d);
+  map.on('style.load',decorate);
   map.on('rotate',updateCompass);updateCompass();
   map.on('dragstart',()=>{if(follow){follow=false;$('bCompass').classList.remove('follow');toast('Mitdrehen pausiert – Kompass antippen für Norden.')}});
-  $('bCompass').onclick=compassClick;
-  setBase(store.get('mapStyle')||'std');
-  fetch('pisten.json').then(r=>r.json()).then(gj=>{features=gj.features;
-    for(const k in AREAS){const fs=features.filter(f=>f.properties.area===k);areaLayers[k]=L.latLngBounds(fs.flatMap(f=>f.geometry.coordinates.map(c=>[c[1],c[0]])))}
+  map.on('click',onMapClick);
+  map.on('moveend',groundCam);
+  map.on('sourcedata',e=>{if(e.sourceId==='dem'&&e.isSourceLoaded){clearTimeout(groundCam._t);groundCam._t=setTimeout(groundCam,300)}});
+  map.once('load',()=>document.querySelectorAll('.maplibregl-ctrl-attrib').forEach(x=>x.classList.remove('maplibregl-compact-show')));
+  $('bCompass').onclick=compassClick;$('b3d').onclick=toggle3d;
+  fetch('pisten.json').then(r=>r.json()).then(gj=>{features=gj.features;features.forEach((f,i)=>f.properties._i=i);
+    for(const k in AREAS){let a=[180,90,-180,-90];for(const f of features)if(f.properties.area===k)for(const c of f.geometry.coordinates){a=[Math.min(a[0],c[0]),Math.min(a[1],c[1]),Math.max(a[2],c[0]),Math.max(a[3],c[1])]}areaLayers[k]=a[0]<=a[2]?a:null}
     drawPistes();fitArea();renderPisteList();
   });
-  map.on('click',e=>{if(meetMode)pickMeet(e.latlng)});
   $('bArea').onclick=()=>fitArea();
   $('areaChip').onclick=async()=>{const v=await ask('Skigebiet wählen','Die Karte zeigt nur die Pisten und Lifte vom gewählten Skigebiet.',Object.entries(AREAS).map(([k,a])=>[a.name+' · '+a.sub,k,k===area?'pri':'']).concat([['Abbrechen',null]]));if(v)setArea(v)};
   $('bReport').onclick=startReport;
-  map.on('popupopen',e=>{e.popup.getElement()?.querySelectorAll('[data-rmrep]').forEach(b=>b.onclick=async()=>{const id=+b.dataset.rmrep;const{error}=await sb.from('reports').delete().eq('id',id);if(error){toast(errText(error));return}delete reports[id];map.closePopup();renderReports();toast('Meldung entfernt.')})});
-  $('bPistes').onclick=()=>{$('pisteSheet').classList.remove('hidden');renderPisteList()};
+  $('bPistes').onclick=()=>{$('layerSheet').classList.add('hidden');$('pisteSheet').classList.remove('hidden');renderPisteList()};
   $('psClose').onclick=()=>$('pisteSheet').classList.add('hidden');
   $('bLayers').onclick=()=>{$('pisteSheet').classList.add('hidden');renderLayerGrid();$('layerSheet').classList.remove('hidden')};
   $('lsClose').onclick=()=>$('layerSheet').classList.add('hidden');
-  $('bLocate').onclick=()=>{if(myPos)map.setView(myPos,17);else{toast('Noch kein GPS. Ich zeige das Skigebiet.');fitArea();startGps()}};
+  $('bLocate').onclick=()=>{if(myPos)go(myPos,17);else{toast('Noch kein GPS. Ich zeige das Skigebiet.');fitArea();startGps()}};
   $('bCrewFit').onclick=fitCrew;
   $('bRoute').onclick=()=>setRouteMode(true);
   $('bMeet').onclick=()=>setMeetMode(true,'meet');
@@ -787,16 +853,11 @@ function initMap(){
   $('hSub').textContent=AREAS[area].name;
 }
 function pisteHtml(p){if(p.kind==='lift')return'<b>'+esc(p.name)+'</b><br>Lift';const d=DIFF[p.difficulty]||DIFF.easy;return'<b>'+esc(p.name)+'</b><br><span style="color:'+d[0]+';font-weight:700">'+d[1]+'e Piste</span> · '+d[2]}
-function fitArea(){const b=areaLayers[area];if(b&&b.isValid())map.fitBounds(b,{padding:[40,40]});else map.setView(AREAS[area].center,15)}
+function fitArea(){if(!map)return;const b=areaLayers[area];if(b)map.fitBounds([[b[0],b[1]],[b[2],b[3]]],{padding:40,bearing:map.getBearing(),pitch:dem3d?50:0,duration:1000});else go(AREAS[area].center,14)}
 function setArea(a,fit=true){if(!AREAS[a])return;area=a;store.set('area',a);$('areaName').textContent=AREAS[a].name;$('hSub').textContent=AREAS[a].name;drawPistes();renderPisteList();if(fit&&map)fitArea()}
 function drawPistes(){
   if(!map||!features.length)return;$('areaName').textContent=AREAS[area].name;
-  pisteRend=pisteRend||L.canvas({tolerance:14});
-  if(casingLayer)map.removeLayer(casingLayer);if(pisteLayer)map.removeLayer(pisteLayer);
-  const fc={type:'FeatureCollection',features:features.filter(f=>f.properties.area===area)};
-  casingLayer=L.geoJSON(fc,{renderer:pisteRend,interactive:false,filter:f=>f.properties.kind==='piste',style:{color:'#fff',weight:9,opacity:.9}}).addTo(map);
-  pisteLayer=L.geoJSON(fc,{renderer:pisteRend,style:f=>f.properties.kind==='lift'?{color:'#111',weight:3,dashArray:'3 6',lineCap:'round'}:{color:(DIFF[f.properties.difficulty]||DIFF.easy)[0],weight:5,opacity:.95},
-    onEachFeature:(f,l)=>{l.on('click',e=>{if(meetMode){L.DomEvent.stopPropagation(e);pickMeet(e.latlng);return}if(routeMode){addRoute(f);return}L.popup().setLatLng(e.latlng).setContent(pisteHtml(f.properties)).openOn(map)})}}).addTo(map);
+  setSrc('pisten',FC(features.filter(f=>f.properties.area===area)));
   renderReports()}
 
 /* ---------- piste reports ---------- */
@@ -811,13 +872,12 @@ function repHtml(r){const k=REP[r.kind]||REP.sonstiges,p=people[r.person_id];
 function renderReports(){
   if(!map||!person)return;const list=liveReports(),seen=new Set();
   for(const r of list){if(r.area!==area)continue;seen.add(String(r.id));
-    const icon=L.divIcon({className:'',iconSize:[32,32],iconAnchor:[16,16],html:'<div class="rep '+esc(r.kind)+'">'+(REP[r.kind]||REP.sonstiges)[0]+'</div>'});
-    if(!repMarkers[r.id])repMarkers[r.id]=L.marker([r.lat,r.lng],{icon,zIndexOffset:800}).addTo(map);
-    if(!repMarkers[r.id].isPopupOpen())repMarkers[r.id].bindPopup(repHtml(r))}
-  for(const id of Object.keys(repMarkers))if(!seen.has(id)){map.removeLayer(repMarkers[id]);delete repMarkers[id]}
+    const html='<div class="rep '+esc(r.kind)+'">'+(REP[r.kind]||REP.sonstiges)[0]+'</div>';const rid=r.id;
+    if(!repMarkers[r.id])repMarkers[r.id]=Mk([r.lat,r.lng],html,{z:8,onClick:()=>{const x=reports[rid];if(x)openPop([x.lat,x.lng],repHtml(x))}})}
+  for(const id of Object.keys(repMarkers))if(!seen.has(id)){repMarkers[id].remove();delete repMarkers[id]}
   const ar=list.filter(r=>r.area===area).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
   $('repList').innerHTML=ar.length?'<b>Aktuelle Meldungen</b>'+ar.map(r=>{const k=REP[r.kind]||REP.sonstiges;return'<button class="pst" data-rep="'+r.id+'"><span class="dif" style="background:#fff;border:2px solid #f08c00">'+k[0]+'</span><span>'+k[1]+(r.piste?' · '+esc(r.piste):'')+'<br><span class="mute">'+(r.note?esc(r.note)+' · ':'')+ago(r.created_at)+'</span></span><span></span></button>'}).join('')+'<div style="height:16px"></div>':'';
-  $('repList').querySelectorAll('[data-rep]').forEach(b=>b.onclick=()=>{const r=reports[b.dataset.rep];$('pisteSheet').classList.add('hidden');map.setView([r.lat,r.lng],17);repMarkers[r.id]?.openPopup()});
+  $('repList').querySelectorAll('[data-rep]').forEach(b=>b.onclick=()=>{const r=reports[b.dataset.rep];$('pisteSheet').classList.add('hidden');go([r.lat,r.lng],17);openPop([r.lat,r.lng],repHtml(r))});
 }
 async function startReport(){
   if(routeMode)setRouteMode(false);if(meetMode)setMeetMode(false);
@@ -842,10 +902,10 @@ function renderPisteList(){
   const items=Object.values(byName).sort((a,b)=>(a.p.kind==='lift')-(b.p.kind==='lift')||(order[a.p.difficulty]??9)-(order[b.p.difficulty]??9)||a.p.name.localeCompare(b.p.name));
   const len=fs=>Math.round(fs.reduce((s,f)=>{const c=f.geometry.coordinates;let d=0;for(let i=1;i<c.length;i++)d+=dist([c[i-1][1],c[i-1][0]],[c[i][1],c[i][0]]);return s+d},0));
   $('pisteList').innerHTML=items.map((it,i)=>{const p=it.p,lift=p.kind==='lift',d=DIFF[p.difficulty]||DIFF.easy;return'<button class="pst" data-i="'+i+'"><span class="dif '+(lift?'lift':p.difficulty)+'">'+(lift?'':d[1][0])+'</span><span>'+esc(p.name)+'<br><span class="mute">'+(lift?'Lift':d[1]+' · '+d[2])+'</span></span><span class="mute">'+fmtDist(len(it.fs))+'</span></button>'}).join('')||'<p class="mute">Keine Pisten gefunden.</p>';
-  $('pisteList').querySelectorAll('.pst').forEach(b=>b.onclick=()=>{const it=items[b.dataset.i];const bb=L.latLngBounds(it.fs.flatMap(f=>f.geometry.coordinates.map(c=>[c[1],c[0]])));$('pisteSheet').classList.add('hidden');map.fitBounds(bb,{padding:[60,60],maxZoom:17});flash(it.fs)});
+  $('pisteList').querySelectorAll('.pst').forEach(b=>b.onclick=()=>{const it=items[b.dataset.i];$('pisteSheet').classList.add('hidden');fitTo(it.fs.flatMap(f=>f.geometry.coordinates.map(c=>[c[1],c[0]])),60,17);flash(it.fs)});
 }
-function flash(fs){const g=L.layerGroup(fs.map(f=>L.polyline(f.geometry.coordinates.map(c=>[c[1],c[0]]),{color:'#f08c00',weight:12,opacity:.8,interactive:false}))).addTo(map);setTimeout(()=>map.removeLayer(g),2500)}
-function pinIcon(p,isMe,isSos){return L.divIcon({className:'',iconSize:[34,34],iconAnchor:[17,17],html:'<div class="pin'+(isMe?' me':'')+(isSos?' sos':'')+'" style="background:'+esc(p.color)+'">'+initials(p)+'</div>'})}
+function flash(fs){setSrc('flash',FC(fs.map(f=>({type:'Feature',properties:{},geometry:{type:'LineString',coordinates:f.geometry.coordinates}}))));clearTimeout(flash._t);flash._t=setTimeout(()=>setSrc('flash',EMPTY),2500)}
+function pinIcon(p,isMe,isSos){return '<div class="pin'+(isMe?' me':'')+(isSos?' sos':'')+'" style="background:'+esc(p.color)+'">'+initials(p)+'</div>'}
 const sosOf=pid=>Object.values(alerts).find(a=>a.person_id===pid);
 function visiblePeople(){return Object.values(people).filter(p=>isAdmin||p.group_id===person.group_id)}
 function renderMarkers(){
@@ -854,22 +914,22 @@ function renderMarkers(){
   for(const p of visiblePeople()){
     const pos=positions[p.id];if(!pos||p.id===person.id)continue;seen.add(p.id);
     const ll=[pos.lat,pos.lng],old=Date.now()-new Date(pos.updated_at)>10*60e3,icon=pinIcon(p,false,!!sosOf(p.id));
-    if(!markers[p.id])markers[p.id]=L.marker(ll,{icon}).addTo(map);else markers[p.id].setLatLng(ll).setIcon(icon);
+    if(!markers[p.id])markers[p.id]=Mk(ll,icon,{z:10});else markers[p.id].setLatLng(ll).setHtml(icon);
     markers[p.id].setOpacity(old?.5:1);
     const sp=canSeeSpeed(p.id)&&speeds[p.id]?' · '+Math.round(speeds[p.id].kmh)+' km/h':'';
     const gname=isAdmin&&groups[p.group_id]?' · '+groups[p.group_id].name:'';
-    markers[p.id].bindTooltip(esc(fullName(p))+gname+sp+' · '+ago(pos.updated_at),{direction:'top',offset:[0,-16]});
+    markers[p.id].tip('<b>'+esc(fullName(p))+'</b>'+gname+sp+'<br><span class="mute">'+ago(pos.updated_at)+'</span>');
   }
-  for(const id of Object.keys(markers))if(!seen.has(id)){map.removeLayer(markers[id]);delete markers[id]}
-  if(meMarker)meMarker.setIcon(pinIcon(person,true,!!sosOf(person.id)));
+  for(const id of Object.keys(markers))if(!seen.has(id)){markers[id].remove();delete markers[id]}
+  if(meMarker)meMarker.setHtml(pinIcon(person,true,!!sosOf(person.id)));
 }
-function fitCrew(){const gid=viewGid||person.group_id;const pts=Object.values(positions).filter(p=>people[p.person_id]&&(people[p.person_id].group_id===gid)).map(p=>[p.lat,p.lng]);if(myPos)pts.push(myPos);if(pts.length>1)map.fitBounds(pts,{padding:[60,60],maxZoom:17});else if(pts.length)map.setView(pts[0],16);else{toast('Noch keine Positionen in der Gruppe.');fitArea()}}
+function fitCrew(){const gid=viewGid||person.group_id;const pts=Object.values(positions).filter(p=>people[p.person_id]&&(people[p.person_id].group_id===gid)).map(p=>[p.lat,p.lng]);if(myPos)pts.push(myPos);if(pts.length>1)fitTo(pts,60,17);else if(pts.length)go(pts[0],16);else{toast('Noch keine Positionen in der Gruppe.');fitArea()}}
 
 /* ---------- route planning ---------- */
 function setRouteMode(on){routeMode=on;if(on&&meetMode)setMeetMode(false);route=[];$('routeBar').classList.toggle('hidden',!on);$('sosBtn').classList.toggle('hidden',on);$('gpsBar').classList.toggle('hidden',on);drawRoute([]);renderRouteList();if(on)toast('Tippe jetzt die Pisten und Lifte an.')}
 function addRoute(f){route.push(f);renderRouteList();drawRoute(route)}
 function renderRouteList(){$('routeList').innerHTML=route.map(f=>'<li>'+esc(featLabel(f.properties))+'</li>').join('')||'<li class="mute">noch leer</li>'}
-function drawRoute(list){if(routeLayer){map.removeLayer(routeLayer);routeLayer=null}if(!list.length)return;routeLayer=L.layerGroup(list.map((f,i)=>L.polyline(f.geometry.coordinates.map(c=>[c[1],c[0]]),{color:'#f08c00',weight:11,opacity:.75,interactive:false}).bindTooltip(String(i+1),{permanent:true,direction:'center',className:'lbl'}))).addTo(map)}
+function drawRoute(list){setSrc('route',FC(list.map((f,i)=>({type:'Feature',properties:{n:String(i+1)},geometry:{type:'LineString',coordinates:f.geometry.coordinates}}))))}
 $('rUndo').onclick=()=>{route.pop();renderRouteList();drawRoute(route)};
 $('rCancel').onclick=()=>setRouteMode(false);
 $('rSend').onclick=async()=>{if(!route.length){toast('Tippe zuerst Pisten oder Lifte an.');return}const gid=viewGid||person.group_id;if(!gid){toast(ERR.NO_GROUP);return}
@@ -877,7 +937,7 @@ $('rSend').onclick=async()=>{if(!route.length){toast('Tippe zuerst Pisten oder L
   const res=await send({t:'messages',row:{group_id:gid,person_id:person.id,kind:'route',body:'Vorschlag für unsere Route',route:r}});
   if(res.error){toast(errText(res.error));return}
   setRouteMode(false);toast(res.queued?'Kein Empfang: Route wird gesendet, sobald Netz da ist.':'Route an die Gruppe geschickt.')};
-function showRoute(r){tab('vMap');drawRoute(r.map(x=>({properties:{kind:'x'},geometry:{coordinates:x.c}})));map.fitBounds(L.latLngBounds(r.flatMap(x=>x.c.map(c=>[c[1],c[0]]))),{padding:[50,50]});setTimeout(()=>drawRoute([]),20000);toast('Route auf der Karte (20 Sekunden).',3000)}
+function showRoute(r){tab('vMap');drawRoute(r.map(x=>({properties:{kind:'x'},geometry:{coordinates:x.c}})));fitTo(r.flatMap(x=>x.c.map(c=>[c[1],c[0]])),50);setTimeout(()=>drawRoute([]),20000);toast('Route auf der Karte (20 Sekunden).',3000)}
 
 /* ---------- GPS + run detection ---------- */
 function startGps(){
@@ -897,11 +957,10 @@ function onPos(p){
   if(prev){const dt=(t-prev.t)/1000;if(dt>0&&kmh===null)kmh=dist(prev.ll,ll)/dt*3.6}
   kmh=Math.max(0,Math.min(kmh||0,160));myKmh=kmh;myPos=ll;myPosAt=Date.now();
   $('hSpeed').textContent=Math.round(kmh);$('hWhere').textContent=whereText(ll);$('hSub').textContent=(c.altitude!=null?Math.round(c.altitude)+' m · ':'')+'± '+Math.round(c.accuracy)+' m';
-  if(!meMarker){meMarker=L.marker(ll,{icon:pinIcon(person,true),zIndexOffset:1000}).addTo(map);accCircle=L.circle(ll,{radius:c.accuracy,weight:1,color:'#1f6feb',fillOpacity:.08,interactive:false}).addTo(map)}
-  else{meMarker.setLatLng(ll);accCircle.setLatLng(ll).setRadius(c.accuracy)}
+  if(map){if(!meMarker)meMarker=Mk(ll,pinIcon(person,true),{z:20}).tip('<b>Du</b>');else meMarker.setLatLng(ll);setSrc('acc',circleFC(ll,Math.min(c.accuracy||0,300)))}
   addTrail(person.id,ll);
   if(c.heading!=null&&!isNaN(c.heading)&&kmh>5)setHeading(c.heading,'gps');else drawHead();
-  if(firstFix){firstFix=false;for(const[k,a]of Object.entries(AREAS))if(dist(ll,a.center)<5000){if(k!==area)setArea(k,false);map.setView(ll,16)}}
+  if(firstFix){firstFix=false;for(const[k,a]of Object.entries(AREAS))if(dist(ll,a.center)<5000){if(k!==area)setArea(k,false);go(ll,16)}}
   if(Date.now()-lastSent>5000||(kmh>3&&Date.now()-lastSent>3000)){lastSent=Date.now();const now=new Date().toISOString();
     sb.from('positions').upsert({person_id:person.id,lat:ll[0],lng:ll[1],alt:c.altitude,accuracy:c.accuracy,updated_at:now}).then(()=>{});
     sb.from('speeds').upsert({person_id:person.id,kmh,updated_at:now}).then(()=>{})}
@@ -953,7 +1012,7 @@ function memberRow(p,showGroup){
   const sp=canSeeSpeed(p.id)?(isMe?myKmh:speeds[p.id]?.kmh):null;
   if(!right&&sp!=null)right=Math.round(sp)+'<small>km/h</small>';
   return '<div class="member'+(fresh?'':' stale')+'" data-u="'+esc(p.id)+'"><div class="av" style="background:'+esc(p.color)+'">'+initials(p)+'</div><div><b>'+esc(fullName(p))+(isMe?' (du)':'')+'</b>'+roleBadge(p)+(sosOf(p.id)?'<span class="badge sos">SOS</span>':'')+'<div class="s">'+line+'<br>'+n+' Abfahrt'+(n===1?'':'en')+' heute'+(!isMe&&sp!=null?' · <b>'+Math.round(sp)+' km/h</b>':'')+'</div></div><div class="r">'+right+'</div></div>'}
-function bindMembers(box){box.querySelectorAll('.member').forEach(el=>el.onclick=()=>{const u=el.dataset.u,pos=u===person.id?myPos&&{lat:myPos[0],lng:myPos[1]}:positions[u];if(!pos){toast('Noch kein Standort.');return}tab('vMap');map.setView([pos.lat,pos.lng],17);markers[u]?.openTooltip()})}
+function bindMembers(box){box.querySelectorAll('.member').forEach(el=>el.onclick=()=>{const u=el.dataset.u,pos=u===person.id?myPos&&{lat:myPos[0],lng:myPos[1]}:positions[u];if(!pos){toast('Noch kein Standort.');return}tab('vMap');go([pos.lat,pos.lng],17);(u===person.id?meMarker:markers[u])?.open()})}
 function renderGroupTab(){
   const g=viewGroup()||myGroup();
   $('grpName').textContent=g?g.name:(isAdmin?'Keine Gruppe':'Gruppe');
@@ -994,7 +1053,7 @@ function renderMessages(){
     if(m.kind==='route')return '<div class="msg route'+(mine?' me':'')+'">'+head+'<b>Routenvorschlag</b><ol>'+(m.route||[]).map(r=>'<li>'+esc(r.n)+'</li>').join('')+'</ol><button data-route="'+i+'">Auf Karte zeigen</button>'+time+'</div>';
     return '<div class="msg'+(mine?' me':'')+'">'+head+'<div>'+esc(m.body)+'</div>'+time+'</div>'}).join('')||'<p class="mute">'+(chan==='group'?'Noch keine Nachrichten. Schreibt euch hier oder schickt eine Route von der Karte.':chan==='leaders'?'Hier schreiben nur Teamleiter und Admins miteinander.':'Hier schreiben nur Admins miteinander.')+'</p>';
   box.querySelectorAll('[data-route]').forEach(b=>b.onclick=()=>showRoute(msgs[b.dataset.route].route));
-  box.querySelectorAll('[data-at]').forEach(b=>b.onclick=()=>{const m=msgs[b.dataset.at];tab('vMap');map.setView([m.lat,m.lng],17)});
+  box.querySelectorAll('[data-at]').forEach(b=>b.onclick=()=>{const m=msgs[b.dataset.at];tab('vMap');go([m.lat,m.lng],17)});
   if(atEnd)scrollChat();
 }
 $('chatGroup').onchange=async()=>{chan='group';await selectGroup($('chatGroup').value);tab('vChat')};
@@ -1027,7 +1086,7 @@ async function sendSos(){
 async function resolveSos(id){if(id==null){const a=sosOf(person.id);id=a?.id}if(id==null)return;const{error}=await sb.rpc('resolve_sos',{alert_id:id});if(error){toast(errText(error));return}delete alerts[id];renderAll();toast('SOS aufgehoben.')}
 function sosCard(a){const p=people[a.person_id]||{first_name:'?',last_name:''},ll=a.lat!=null?[a.lat,a.lng]:null;const can=a.person_id===person.id||isAdmin||(person.role==='leader'&&a.group_id===person.group_id);
   return '<div class="card sosc"><b style="color:var(--red)">SOS · '+esc(fullName(p))+'</b>'+(isAdmin?' <span class="mute">'+esc(groups[a.group_id]?.name||'ohne Gruppe')+'</span>':'')+'<div>'+esc(a.reason||'')+'</div><div class="mute">'+hhmm(a.created_at)+' · '+ago(a.created_at)+(ll&&myPos?' · '+fmtDist(dist(myPos,ll))+' entfernt':'')+'</div><div class="row" style="margin-top:8px">'+(ll?'<button class="sm pri" data-go="'+a.id+'">Auf Karte</button>':'')+(can?'<button class="sm" data-res="'+a.id+'">Erledigt</button>':'')+'</div></div>'}
-function bindSos(box){box.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const a=alerts[b.dataset.go];tab('vMap');map.setView([a.lat,a.lng],17)});box.querySelectorAll('[data-res]').forEach(b=>b.onclick=async()=>{const v=await ask('SOS erledigt?','Der Alarm wird für alle beendet.',[['Ja, erledigt','y','pri'],['Abbrechen',null]]);if(v)resolveSos(+b.dataset.res)})}
+function bindSos(box){box.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const a=alerts[b.dataset.go];tab('vMap');go([a.lat,a.lng],17)});box.querySelectorAll('[data-res]').forEach(b=>b.onclick=async()=>{const v=await ask('SOS erledigt?','Der Alarm wird für alle beendet.',[['Ja, erledigt','y','pri'],['Abbrechen',null]]);if(v)resolveSos(+b.dataset.res)})}
 let curAlert=null,beepCtx=null,beepInt=null,beepStop=null;
 function sosAlert(a){curAlert=a;const p=people[a.person_id]||{first_name:'Jemand',last_name:''};
   $('sosText').textContent=fullName(p)+(isAdmin&&groups[a.group_id]?' ('+groups[a.group_id].name+')':'')+': '+(a.reason||'braucht Hilfe!');
@@ -1036,8 +1095,8 @@ function sosAlert(a){curAlert=a;const p=people[a.person_id]||{first_name:'Jemand
   try{beepCtx=beepCtx||new AudioContext();const beep=()=>{const o=beepCtx.createOscillator(),g=beepCtx.createGain();o.frequency.value=880;o.connect(g);g.connect(beepCtx.destination);g.gain.value=.25;o.start();o.stop(beepCtx.currentTime+.35)};beep();clearInterval(beepInt);beepInt=setInterval(beep,1200);clearTimeout(beepStop);beepStop=setTimeout(()=>clearInterval(beepInt),60000)}catch{}}
 function closeSos(){$('sosAlert').classList.add('hidden');clearInterval(beepInt);clearTimeout(beepStop)}
 $('sosClose').onclick=closeSos;
-$('sosGo').onclick=()=>{closeSos();tab('vMap');if(curAlert?.lat!=null)map.setView([curAlert.lat,curAlert.lng],17)};
-$('sosComing').onclick=async()=>{closeSos();const p=people[curAlert.person_id];if(curAlert.group_id)await send({t:'messages',row:{group_id:curAlert.group_id,person_id:person.id,kind:'ok',body:'Ich komme zu '+(p?.first_name||'dir')+'!'}});tab('vMap');if(curAlert?.lat!=null)map.setView([curAlert.lat,curAlert.lng],17)};
+$('sosGo').onclick=()=>{closeSos();tab('vMap');if(curAlert?.lat!=null)go([curAlert.lat,curAlert.lng],17)};
+$('sosComing').onclick=async()=>{closeSos();const p=people[curAlert.person_id];if(curAlert.group_id)await send({t:'messages',row:{group_id:curAlert.group_id,person_id:person.id,kind:'ok',body:'Ich komme zu '+(p?.first_name||'dir')+'!'}});tab('vMap');if(curAlert?.lat!=null)go([curAlert.lat,curAlert.lng],17)};
 
 /* ---------- meeting point ---------- */
 const FLAG='<div class="flag"><svg viewBox="0 0 24 24"><path d="M6 22V3" stroke="#111" stroke-width="2.2"/><path d="M6 3h12l-2.5 4.5L18 12H6z" fill="#f08c00" stroke="#fff" stroke-width="1"/></svg></div>';
@@ -1049,17 +1108,16 @@ async function pickMeet(ll){if(!meetMode)return;const pm=pickMode;setMeetMode(fa
   Object.assign(groups[person.group_id],{meet_lat:ll.lat,meet_lng:ll.lng,meet_label:label,meet_by:person.id,meet_at:new Date().toISOString()});renderMeet();
   send({t:'messages',row:{group_id:person.group_id,person_id:person.id,kind:'meet',body:label,lat:ll.lat,lng:ll.lng}});toast('Treffpunkt gesetzt.')}
 function renderMeet(){
-  if(!map)return;if(meetMarker){map.removeLayer(meetMarker);meetMarker=null}
+  if(!map)return;if(meetMarker){meetMarker.remove();meetMarker=null}
   const g=viewGroup()||myGroup(),has=g&&g.meet_lat!=null;$('meetCard').classList.toggle('hidden',!has);if(!has)return;
   const ll=[g.meet_lat,g.meet_lng],by=people[g.meet_by];
-  meetMarker=L.marker(ll,{icon:L.divIcon({className:'',html:FLAG,iconSize:[40,40],iconAnchor:[8,38]}),zIndexOffset:900}).addTo(map).bindTooltip('Treffpunkt: '+esc(g.meet_label||''),{direction:'top',offset:[10,-34]});
+  meetMarker=Mk(ll,FLAG,{z:12,anchor:'bottom-left',offset:[-8,2],popOff:[0,-36]}).tip('<b>Treffpunkt</b><br>'+esc(g.meet_label||''));
   $('meetCard').innerHTML='<div class="mute">Treffpunkt'+(by?' von '+esc(fullName(by)):'')+(g.meet_at?' · '+hhmm(g.meet_at):'')+'</div><h3 style="font-size:28px;margin:2px 0 4px">'+esc(g.meet_label||'Treffpunkt')+'</h3><div class="mute">'+(myPos?fmtDist(dist(myPos,ll))+' von dir, Richtung '+bearing(myPos,ll):'')+'</div><div class="row" style="margin-top:10px"><button class="pri" id="meetShow">Auf Karte zeigen</button>'+(g.id===person.group_id?'<button id="meetClear">Entfernen</button>':'')+'</div>';
-  $('meetShow').onclick=()=>{tab('vMap');map.setView(ll,17);meetMarker.openTooltip()};if($('meetClear'))$('meetClear').onclick=async()=>{const{error}=await sb.rpc('set_meet',{lat:null,lng:null,label:null});if(error){toast(errText(error));return}Object.assign(groups[person.group_id],{meet_lat:null,meet_lng:null,meet_label:null});renderMeet()}}
+  $('meetShow').onclick=()=>{tab('vMap');go(ll,17);meetMarker.open()};if($('meetClear'))$('meetClear').onclick=async()=>{const{error}=await sb.rpc('set_meet',{lat:null,lng:null,label:null});if(error){toast(errText(error));return}Object.assign(groups[person.group_id],{meet_lat:null,meet_lng:null,meet_label:null});renderMeet()}}
 
 /* ---------- trails ---------- */
 function addTrail(id,ll){const t=Date.now(),a=trails[id]||(trails[id]=[]);const lastP=a[a.length-1];if(!lastP||dist(lastP,ll)>8)a.push([ll[0],ll[1],t]);while(a.length&&t-a[0][2]>10*60e3)a.shift();drawTrail(id)}
-function drawTrail(id){if(!map)return;const p=people[id]||(id===person.id?person:null);if(!p)return;const pts=(trails[id]||[]).map(x=>[x[0],x[1]]);
-  if(trailLines[id])trailLines[id].setLatLngs(pts).setStyle({color:p.color});else trailLines[id]=L.polyline(pts,{color:p.color,weight:4,opacity:.55,dashArray:'1 7',lineCap:'round',interactive:false}).addTo(map)}
+function drawTrail(){if(!map)return;setSrc('trails',FC(Object.entries(trails).map(([id,a])=>{const p=people[id]||(id===person.id?person:null);return p&&a.length>1?{type:'Feature',properties:{color:p.color||'#1b77a1'},geometry:{type:'LineString',coordinates:a.map(x=>[x[1],x[0]])}}:null}).filter(Boolean)))}
 
 /* ---------- offline queue ---------- */
 const isNet=err=>!navigator.onLine||/fetch|network|Load failed|timeout/i.test(err?.message||'');
