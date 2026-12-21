@@ -272,6 +272,10 @@ nav .dot{position:absolute;top:9px;left:calc(50% + 9px);width:10px;height:10px;b
 
 /* map pieces */
 .maplibregl-map{font:inherit}
+/* Karte flüssig halten: kein Live-Blur über der WebGL-Karte */
+nav,#vMap .pill,#vMap .glass,#vMap .fab button,#vMap .chip,#bCompass,#b3d{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+nav{background:color-mix(in srgb,var(--card) 97%,transparent)}
+#vMap .pill,#vMap .glass,#vMap .fab button,#vMap .chip,#bCompass,#b3d:not(.on){background:color-mix(in srgb,var(--card) 95%,transparent)}
 .maplibregl-popup-content{border-radius:16px;box-shadow:var(--sh-lg);color:#101828;padding:12px 16px;font-size:14px;line-height:1.4}
 .maplibregl-popup-content .mute{color:#667085}
 .maplibregl-popup-content button{background:#fff;color:#101828;border-color:#d0d5dd}
@@ -279,7 +283,9 @@ nav .dot{position:absolute;top:9px;left:calc(50% + 9px);width:10px;height:10px;b
 .lbl{background:none;border:0;box-shadow:none;font-weight:700;font-size:12px;color:#111;text-shadow:0 0 3px #fff,0 0 3px #fff}
 .lbl::before{display:none}
 .pin{width:36px;height:36px;border-radius:50%;border:3px solid #fff;display:grid;place-items:center;color:#fff;font-weight:700;font-size:13px;box-shadow:0 3px 10px #0006;animation:popIn .4s var(--ease)}
-.pin.me{box-shadow:0 0 0 5px #1b77a155,0 3px 10px #0006;animation:mePulse 2.2s ease-in-out infinite}
+.pin.me{position:relative;box-shadow:0 0 0 4px #1b77a155,0 3px 10px #0006}
+.pin.me::after{content:"";position:absolute;inset:-9px;border-radius:50%;background:#1b77a12e;z-index:-1;animation:meRing 2.2s ease-in-out infinite;will-change:transform,opacity}
+@keyframes meRing{0%,100%{transform:scale(.75);opacity:1}50%{transform:scale(1.2);opacity:.25}}
 .pin.sos{animation:pulse .8s infinite alternate}
 .flag{width:40px;height:40px;display:grid;place-items:center;animation:drop .6s var(--ease)}
 .flag svg{width:40px;height:40px;filter:drop-shadow(0 2px 3px #0006)}
@@ -751,7 +757,8 @@ function Mk(ll,html,o={}){const el=document.createElement('div');el.className='m
 function circleFC(ll,r){const pts=[],n=40,dLat=r/111320,dLng=r/(111320*Math.cos(ll[0]*Math.PI/180));for(let i=0;i<=n;i++){const a=i/n*2*Math.PI;pts.push([ll[1]+dLng*Math.cos(a),ll[0]+dLat*Math.sin(a)])}return FC([{type:'Feature',properties:{},geometry:{type:'Polygon',coordinates:[pts]}}])}
 
 function decorate(){
-  if(!map.getSource('dem'))map.addSource('dem',{type:'raster-dem',tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],encoding:'terrarium',tileSize:256,maxzoom:15,attribution:'Höhen © Mapzen/AWS'});
+  if(!map.getSource('dem'))map.addSource('dem',{type:'raster-dem',tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],encoding:'terrarium',tileSize:256,maxzoom:14,attribution:'Höhen © Mapzen/AWS'});
+  if(map.getLayer('building-3d'))map.removeLayer('building-3d');
   const sym=map.getStyle().layers.find(l=>l.type==='symbol')?.id;
   const hx=BASES[baseKey].hill;
   if(hx&&!map.getLayer('hill'))map.addLayer({id:'hill',type:'hillshade',source:'dem',paint:{'hillshade-exaggeration':hx,'hillshade-shadow-color':'#3d4f63'}},sym);
@@ -823,7 +830,7 @@ function onMapClick(e){
   openPop(ll,pisteHtml(f.properties),8)}
 function initMap(){
   const saved=store.get('mapStyle');baseKey=BASES[saved]?saved:'std';
-  try{map=new maplibregl.Map({container:'map',style:BASES[baseKey].style,center:LL(AREAS[area].center),zoom:14,pitch:dem3d?50:0,maxPitch:75,attributionControl:{compact:true},fadeDuration:150})}
+  try{map=new maplibregl.Map({container:'map',style:BASES[baseKey].style,center:LL(AREAS[area].center),zoom:14,pitch:dem3d?50:0,maxPitch:75,attributionControl:{compact:true},fadeDuration:120,pixelRatio:Math.min(devicePixelRatio||1,2),refreshExpiredTiles:false,maxTileCacheSize:120})}
   catch(err){toast('Diese Karte braucht WebGL – bitte Browser aktualisieren.',6000);console.error(err);return}
   document.getElementById('map').dataset.base=baseKey;$('b3d').classList.toggle('on',dem3d);
   map.on('style.load',decorate);
