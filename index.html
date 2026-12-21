@@ -361,26 +361,32 @@ const ERR={NAME_MISSING:'Bitte Vor- und Nachnamen eingeben.',CODE_WRONG:'Dieser 
 const errText=e=>{const m=e?.message||String(e);for(const k in ERR)if(m.includes(k))return ERR[k];if(/duplicate|unique/i.test(m))return'Diesen Namen gibt es schon.';if(/fetch|network/i.test(m))return'Keine Verbindung. Versuch es gleich nochmal.';return m};
 
 /* ---------- login ---------- */
-if(invite){sb.auth.getSession().then(async({data})=>{if(!data.session)await sb.auth.signInAnonymously();const{data:g}=await sb.rpc('invite_info',{invite});$('inviteBox').classList.remove('hidden');$('inviteBox').innerHTML=g?'Du wurdest in <b>'+esc(g.name)+'</b> eingeladen ('+esc(AREAS[g.area]?.name||'')+').':'Dieser Einladungslink gilt nicht mehr.'})}
+if(invite){freshSession().then(async()=>{const{data:g}=await sb.rpc('invite_info',{invite});$('inviteBox').classList.remove('hidden');$('inviteBox').innerHTML=g?'Du wurdest in <b>'+esc(g.name)+'</b> eingeladen ('+esc(AREAS[g.area]?.name||'')+').':'Dieser Einladungslink gilt nicht mehr.'})}
 const last=store.get('lastName');if(last){$('lFirst').value=last.f||'';$('lLast').value=last.l||''}
 $('loginForm').onsubmit=async e=>{e.preventDefault();$('loginErr').textContent='';const f=$('lFirst').value.trim(),l=$('lLast').value.trim();if(!f||!l){$('loginErr').textContent=ERR.NAME_MISSING;return}
   $('bLogin').disabled=true;
   try{
-    let{data:{session}}=await sb.auth.getSession();
-    if(!session){const r=await sb.auth.signInAnonymously();if(r.error)throw r.error;session=r.data.session}
-    me=session.user;
-    const{data,error}=await sb.rpc('login',{first:f,last:l,code:$('lCode').value.trim()||null,invite:invite||null});
+    await freshSession();
+    const args={first:f,last:l,code:$('lCode').value.trim()||null,invite:invite||null};
+    let{data,error}=await sb.rpc('login',args);
+    if(error&&/devices_auth_uid_fkey|JWT|not found|sub claim/i.test(error.message||'')){await sb.auth.signOut({scope:'local'}).catch(()=>{});await freshSession();({data,error}=await sb.rpc('login',args))}
     if(error)throw error;
     store.set('lastName',{f,l});$('lCode').value='';
     if(invite)history.replaceState(null,'',location.pathname);
     person=data;await start();
   }catch(err){$('loginErr').textContent=errText(err)}finally{$('bLogin').disabled=false}};
+async function freshSession(){
+  let{data:{session}}=await sb.auth.getSession();
+  if(session){const{error}=await sb.auth.getUser();if(error){await sb.auth.signOut({scope:'local'}).catch(()=>{});session=null}}
+  if(!session){const r=await sb.auth.signInAnonymously();if(r.error)throw r.error;session=r.data.session}
+  me=session.user;return session}
 async function logout(){stopGps();try{await sb.rpc('logout')}catch{}await sb.auth.signOut();store.del('queue');location.href=location.pathname}
 $('bLogout').onclick=async()=>{const v=await ask('Abmelden?','Deine Daten bleiben gespeichert. Mit deinem Vor- und Nachnamen kommst du jederzeit wieder rein.',[['Abmelden','y','pri'],['Abbrechen',null]]);if(v)logout()};
 $('bWaitLogout').onclick=logout;
 
 async function boot(){
-  const{data:{session}}=await sb.auth.getSession();
+  let{data:{session}}=await sb.auth.getSession();
+  if(session){const{error}=await sb.auth.getUser();if(error){await sb.auth.signOut({scope:'local'}).catch(()=>{});session=null}}
   if(session&&!invite){me=session.user;const{data:pid}=await sb.rpc('my_person');if(pid){const{data:p}=await sb.from('people').select('*').eq('id',pid).maybeSingle();if(p){person=p;await start();return}}}
   if(session&&invite)me=session.user;
   show('gLogin');
