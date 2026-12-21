@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SkiCrew – neue 3D-Karte (Vorschau)</title>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.css">
+<style>
+:root{--brand:#1b77a1;--dd:#03344e;--ink:#101828;--mute:#667085;--card:#fff}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font:15px/1.4 "Open Sans",system-ui,sans-serif;color:var(--ink);overflow:hidden}
+#map{position:absolute;inset:0}
+.top{position:absolute;left:12px;right:12px;top:calc(env(safe-area-inset-top,0px) + 12px);z-index:5;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.pill{pointer-events:auto;background:#ffffffee;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:18px;box-shadow:0 6px 20px -6px #03344e55;padding:10px 14px}
+.pill h1{font:600 20px Jost;margin:0}
+.pill p{margin:2px 0 0;color:var(--mute);font-size:13px}
+.seg{pointer-events:auto;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.seg button{flex:none;font:600 13px "Open Sans";border:0;border-radius:999px;padding:8px 13px;background:#ffffffee;color:var(--ink);box-shadow:0 4px 14px -6px #03344e66;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--brand);color:#fff}
+.side{position:absolute;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 60px);z-index:5;display:flex;flex-direction:column;gap:10px}
+.side button{width:50px;height:50px;border-radius:50%;border:0;background:#ffffffee;box-shadow:0 6px 20px -6px #03344e66;font:700 15px Jost;color:var(--dd);cursor:pointer}
+.side button.on{background:var(--brand);color:#fff}
+.maplibregl-ctrl-top-right{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 190px)}
+.maplibregl-ctrl-group{border-radius:14px!important;box-shadow:0 6px 20px -6px #03344e66!important}
+.me{width:30px;height:30px;border-radius:50%;background:#d92d20;border:3px solid #fff;color:#fff;font:700 11px "Open Sans";display:grid;place-items:center;box-shadow:0 2px 8px #0006}
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div class="top">
+  <div class="pill"><h1>Neue Karte · Vorschau</h1><p>2 Finger drehen &amp; kippen · Pisten in 3D · Namen bleiben lesbar</p></div>
+  <div class="seg" id="styles"></div>
+  <div class="seg" id="areas"><button data-a="r" aria-pressed="true">Rittisberg</button><button data-a="k" aria-pressed="false">Karkogel</button></div>
+</div>
+<div class="side"><button id="b3d" class="on" title="2D / 3D">3D</button><button id="bNorth" title="Norden">N</button></div>
+<script src="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.js"></script>
+<script>
+const ESRI='https://server.arcgisonline.com/ArcGIS/rest/services/';
+const AREA={r:{c:[13.6175,47.4165],z:13.9,b:-160},k:{c:[13.3556,47.5545],z:13.8,b:-20}};
+const DIFF={easy:'#1f6feb',intermediate:'#d7263d',advanced:'#111111'};
+const raster=(tiles,attr,max)=>({version:8,glyphs:'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',sources:{bg:{type:'raster',tiles,tileSize:256,maxzoom:max||19,attribution:attr}},layers:[{id:'bg',type:'raster',source:'bg'}]});
+const STYLES=[
+  ['Google-Stil','https://tiles.openfreemap.org/styles/liberty'],
+  ['Hell','https://tiles.openfreemap.org/styles/positron'],
+  ['Satellit 3D',raster([ESRI+'World_Imagery/MapServer/tile/{z}/{y}/{x}'],'Luftbild © Esri, Maxar')],
+  ['Topo 3D',raster(['https://a.tile.opentopomap.org/{z}/{x}/{y}.png','https://b.tile.opentopomap.org/{z}/{x}/{y}.png'],'© OpenStreetMap, © OpenTopoMap (CC-BY-SA)',17)],
+];
+let cur=0,is3d=true,gj=null;
+const map=new maplibregl.Map({container:'map',style:STYLES[0][1],center:AREA.r.c,zoom:AREA.r.z,pitch:58,bearing:AREA.r.b,maxPitch:75,attributionControl:{compact:true}});
+map.addControl(new maplibregl.NavigationControl({visualizePitch:true,showZoom:false}),'top-right');
+map.addControl(new maplibregl.GeolocateControl({positionOptions:{enableHighAccuracy:true},trackUserLocation:true,showUserHeading:true}),'top-right');
+new maplibregl.Marker({element:Object.assign(document.createElement('div'),{className:'me',textContent:'LH'})}).setLngLat([13.6181,47.4214]).addTo(map);
+
+function decorate(){
+  if(!map.getSource('dem'))map.addSource('dem',{type:'raster-dem',tiles:['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],encoding:'terrarium',tileSize:256,maxzoom:15,attribution:'Höhen © Mapzen/AWS'});
+  if(!map.getLayer('hill'))map.addLayer({id:'hill',type:'hillshade',source:'dem',paint:{'hillshade-exaggeration':cur>=2?0.15:0.45,'hillshade-shadow-color':'#3d4f63'}},firstSymbol());
+  map.setTerrain(is3d?{source:'dem',exaggeration:1.35}:null);
+  // deutsche Namen
+  for(const l of map.getStyle().layers)if(l.type==='symbol'&&l.layout&&l.layout['text-field'])try{map.setLayoutProperty(l.id,'text-field',['coalesce',['get','name:de'],['get','name'],['get','name_int']])}catch{}
+  if(gj&&!map.getSource('pisten')){
+    map.addSource('pisten',{type:'geojson',data:gj});
+    map.addLayer({id:'p-case',type:'line',source:'pisten',filter:['==',['get','kind'],'piste'],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#fff','line-width':['interpolate',['linear'],['zoom'],12,3,16,10],'line-opacity':.9}});
+    map.addLayer({id:'p-line',type:'line',source:'pisten',filter:['==',['get','kind'],'piste'],layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':['match',['get','difficulty'],'intermediate',DIFF.intermediate,'advanced',DIFF.advanced,DIFF.easy],'line-width':['interpolate',['linear'],['zoom'],12,1.6,16,6]}});
+    map.addLayer({id:'lift',type:'line',source:'pisten',filter:['==',['get','kind'],'lift'],paint:{'line-color':'#111','line-width':['interpolate',['linear'],['zoom'],12,1.5,16,3],'line-dasharray':[1,1.6]}});
+    map.addLayer({id:'p-name',type:'symbol',source:'pisten',minzoom:14,layout:{'symbol-placement':'line','text-field':['get','name'],'text-font':['Noto Sans Bold'],'text-size':12,'text-letter-spacing':.03},paint:{'text-color':'#03344e','text-halo-color':'#fff','text-halo-width':1.6}});
+  }
+}
+function firstSymbol(){const l=map.getStyle().layers.find(l=>l.type==='symbol');return l&&l.id}
+map.on('style.load',decorate);
+fetch('pisten.json').then(r=>r.json()).then(d=>{gj=d;if(map.isStyleLoaded())decorate()});
+
+const st=document.getElementById('styles');
+STYLES.forEach(([n],i)=>{const b=document.createElement('button');b.textContent=n;b.setAttribute('aria-pressed',i===0);b.onclick=()=>{cur=i;st.querySelectorAll('button').forEach((x,j)=>x.setAttribute('aria-pressed',j===i));map.setStyle(STYLES[i][1])};st.appendChild(b)});
+document.querySelectorAll('#areas button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#areas button').forEach(x=>x.setAttribute('aria-pressed',x===b));const a=AREA[b.dataset.a];map.flyTo({center:a.c,zoom:a.z,pitch:is3d?58:0,bearing:a.b,duration:2200})});
+document.getElementById('b3d').onclick=e=>{is3d=!is3d;e.target.classList.toggle('on',is3d);map.setTerrain(is3d?{source:'dem',exaggeration:1.35}:null);map.easeTo({pitch:is3d?55:0,duration:900})};
+document.getElementById('bNorth').onclick=()=>map.easeTo({bearing:0,duration:700});
+</script>
+</body>
+</html>
