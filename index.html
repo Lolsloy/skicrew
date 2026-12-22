@@ -11,6 +11,7 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>SkiCrew</title>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@500;600;700&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.css" integrity="sha384-uTttxo/aOKbdE5RlD/SPzSDoDmNvGlUYPjONi2MN/b7c9HPSvW07OIuyP7uL6jxK" crossorigin="anonymous">
@@ -272,6 +273,53 @@ nav .dot{position:absolute;top:9px;left:calc(50% + 9px);width:10px;height:10px;b
 
 /* map pieces */
 .maplibregl-map{font:inherit}
+/* Lernen */
+#vLearn{padding:0;overflow:auto;display:flex;flex-direction:column;background:var(--bg)}
+#vLearn.hidden{display:none}
+#lStage{position:relative;flex:1 0 46vh;min-height:300px;overflow:hidden;background:#3e53a4}
+#lCv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#lLoad{position:absolute;left:24px;right:24px;top:45%;text-align:center;color:#fff;font-weight:600;pointer-events:none}
+#lTop{position:absolute;left:12px;right:12px;top:calc(var(--top) + 10px);display:flex;gap:8px;justify-content:space-between;align-items:center;pointer-events:none}
+#lTop>*{pointer-events:auto}
+#lTop .seg,#lCams.seg{margin:0;background:#0b1437b3;border-color:#ffffff30}
+#lTop .seg button,#lCams.seg button{color:#dfe6ff;padding:6px 14px;min-height:40px;white-space:nowrap;flex:none;width:auto}
+#lTop .seg button[aria-pressed=true],#lCams.seg button[aria-pressed=true]{background:#fff;color:#1c2a6b}
+#lTop .tools{display:flex;gap:8px}
+#lTop .tools button{width:48px;height:48px;min-height:0;padding:0;border-radius:50%;background:#fff;color:#1c2a6b;border:0;font:600 16px Jost}
+#lCams{position:absolute;left:12px;bottom:12px;z-index:2}
+#lPins{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.lp{position:absolute;left:0;top:0;width:0;height:0}
+.lp i{position:absolute;left:-7px;top:-7px;width:14px;height:14px;border-radius:50%;background:#2fb865;border:2px solid #fff;box-shadow:0 0 0 5px #2fb86555;animation:meRing 1.8s infinite}
+.lp.f i{background:#e5352b;box-shadow:0 0 0 5px #e5352b55}
+.lp span{position:absolute;left:18px;top:-13px;white-space:nowrap;background:#0b1437d9;color:#fff;font:600 13px 'Open Sans',sans-serif;padding:4px 9px;border-radius:8px}
+.lp.l span{left:auto;right:18px}
+.lp.big{color:#fff;font:600 16px Jost;white-space:nowrap}
+.lp.big{width:auto;height:auto;padding:4px 12px;border-radius:10px;background:#1f8f4c;margin:-16px 0 0 -34px}
+.lp.big.f{background:#cf2a20}
+#lPanel{padding:14px 16px 24px;background:var(--bg)}
+#lLes{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:10px;scrollbar-width:none}
+#lLes button{flex:none;min-height:42px;padding:8px 16px;border-radius:21px}
+#lLes button[aria-pressed=true]{background:var(--accent);color:var(--card);border-color:var(--accent)}
+#lText h3{font-size:24px;margin:4px 0 2px}#lText h3.f{color:var(--red)}
+#lText ul,.coach .cl{margin:4px 0 12px;padding-left:20px}#lText li{margin:3px 0}#lText p{margin:4px 0}
+/* Fahr-Coach */
+.coach{font-size:14px;line-height:1.4}.coach .cl{margin:6px 0;padding-left:18px}
+.tipbox{margin-top:12px;padding:12px;border-radius:14px;background:var(--card2);border:1px solid var(--line)}
+.ptbar{height:10px;border-radius:5px;background:var(--card2);overflow:hidden}.ptbar i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#1fa6bd,#c283d6)}
+.ptl{font-size:13px;font-weight:700;color:var(--accent)}
+.runrow button{flex:none}
+.ckl{display:flex;align-items:center;gap:10px;color:var(--ink);margin-top:14px}.ckl input{width:22px;min-height:22px;flex:none}
+#coachBar{max-height:58%;overflow:auto;z-index:610}
+#rideBar .rr,#coachBar .rr{display:flex;align-items:center;gap:10px}#rideBar input{flex:1;min-width:0;padding:0;min-height:36px}
+#rideBar button{flex:none;min-width:48px}
+#fallBox{position:fixed;inset:0;z-index:3200;background:#b42318;color:#fff;display:grid;place-items:center;text-align:center;padding:24px;user-select:none;-webkit-user-select:none}
+#fallBox.hidden{display:none}
+#fallBox .in{max-width:360px;width:100%}#fallBox h2{font-size:44px;margin:0}#fallSec{font:700 96px/1 Jost;margin:14px 0}
+#fallBox button{width:100%;min-height:64px;font-size:19px;margin-top:12px;border:0}
+#fallOk{position:relative;overflow:hidden;background:#fff;color:#7a1810;touch-action:none}#fallOk::before{content:"";position:absolute;inset:0;background:#8fdcae;transform:scaleX(0);transform-origin:left}
+#fallOk.hold::before{transform:none;transition:transform .9s linear}#fallOk span{position:relative}
+#fallHelp{background:#7a1810;color:#fff}
+@media (prefers-reduced-motion:reduce){.lp i{animation:none}}
 #pocket{position:fixed;inset:0;z-index:3000;background:#000;color:#4a4a4a;display:grid;place-items:center;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;text-align:center}
 #pocket .pk-in{display:flex;flex-direction:column;align-items:center;gap:10px;padding:24px}
 #pkClock{font:600 64px Jost;color:#5a5a5a;letter-spacing:1px}
@@ -420,6 +468,8 @@ nav{background:color-mix(in srgb,var(--card) 97%,transparent)}
       <div id="gpsBar"><button class="pri hidden" id="bGps">GPS starten</button><button class="pri hidden" id="bPocket">🌙 Taschenmodus</button></div>
       <div id="meetBar" class="hidden bar-bottom" style="display:flex;gap:10px;align-items:center;justify-content:space-between"><span id="pickText">Tippe auf die Karte, wo ihr euch trefft.</span><button id="meetCancel">Abbrechen</button></div>
       <div id="netBar" class="hidden pill" style="position:absolute;left:12px;right:76px;top:calc(env(safe-area-inset-top,0px) + 132px);z-index:500;font-size:14px"></div>
+      <div id="coachBar" class="hidden bar-bottom"><div class="rr"><div id="cbIn" class="coach" style="flex:1;min-width:0"></div><button id="cbClose" aria-label="Schließen" style="align-self:flex-start;flex:none;min-width:48px">✕</button></div></div>
+      <div id="rideBar" class="hidden bar-bottom"><div class="rr"><div style="flex:1;min-width:0"><b id="rdTitle"></b><div class="mute" id="rdSub"></div></div><button id="rdClose" aria-label="Schließen">✕</button></div><div class="rr" style="margin-top:8px"><button id="rdPlay" class="pri" aria-label="Abspielen oder anhalten">❚❚</button><input type="range" id="rdPos" min="0" max="1" step="0.1" value="0" aria-label="Zeitpunkt"></div><div class="mute" id="rdNow"></div></div>
       <div id="routeBar" class="hidden bar-bottom">
         <b>Route planen</b> <span class="mute">– tippe Pisten und Lifte in der Reihenfolge an</span>
         <ol id="routeList"></ol>
@@ -468,13 +518,26 @@ nav{background:color-mix(in srgb,var(--card) 97%,transparent)}
       <form id="chatForm"><input id="chatIn" placeholder="Nachricht an die Gruppe" maxlength="500" autocomplete="off"><button class="pri" type="submit">Senden</button></form>
     </section>
 
+    <section class="view hidden" id="vLearn">
+      <div id="lStage"><canvas id="lCv" aria-label="3D-Modell, mit dem Finger drehen"></canvas><div id="lPins"></div><div id="lLoad">3D-Figuren werden geladen …</div>
+        <div id="lTop"><div class="seg" id="lSport"><button data-s="board">Snowboard</button><button data-s="ski">Ski</button></div><div class="tools"><button id="lSlow" aria-label="Tempo ändern">1×</button><button id="lPlay" aria-label="Anhalten">❚❚</button></div></div>
+        <div class="seg" id="lCams"><button data-c="front">Vorne</button><button data-c="side">Seite</button><button data-c="back">Hinten</button></div></div>
+      <div id="lPanel"><div id="lLes"></div><div class="seg" id="lMode"><button data-m="r">Richtig</button><button data-m="f">Falsch</button><button data-m="v">Vergleich</button></div><div id="lText"></div></div>
+    </section>
+
     <section class="view hidden" id="vStats">
       <div class="head"><h2><span class="hl">Statistik</span></h2><span class="mute" id="statDay"></span></div>
+      <div class="card" id="ptsCard"></div>
       <div class="stats" id="myStats"></div>
       <div class="card"><h3 style="font-size:24px;margin-bottom:6px">Gruppe heute</h3>
         <div class="seg" id="lbSeg"></div>
         <div id="board"></div></div>
-      <div class="card"><h3 style="font-size:24px;margin-bottom:6px">Meine Abfahrten heute</h3><div id="runList"></div></div>
+      <div class="card"><h3 style="font-size:24px;margin-bottom:6px">Meine Abfahrten heute</h3><div id="runList"></div><button id="oldRuns" style="width:100%;margin-top:12px">Frühere Abfahrten</button><div id="oldList"></div></div>
+      <div class="card"><h3 style="font-size:24px;margin-bottom:6px">Fahr-Coach</h3><div class="mute" style="margin-bottom:6px">Womit fährst du?</div>
+        <div class="seg" id="coSport" style="margin-bottom:0"><button data-s="board">Snowboard</button><button data-s="ski">Ski</button></div>
+        <label class="ckl"><input type="checkbox" id="coFall"> Sturz-Alarm: ohne Antwort in 30 Sekunden wird deine Gruppe alarmiert</label>
+        <label class="ckl"><input type="checkbox" id="coDots"> Stellen zum Üben auf meiner Karte zeigen</label>
+        <p class="mute" style="margin:12px 0 0"><span id="coState"></span> Strecke und Fehlerpunkte siehst nur du. Die Bewertung schätzt aus der Handybewegung, deine Haltung sieht sie nicht. Ein Alarm ist nicht garantiert: Im Notfall SOS drücken oder 140 anrufen. Steck das Handy fest in eine Tasche.</p></div>
       <p class="mute">Abfahrten werden automatisch erkannt, sobald es mindestens 40 Höhenmeter bergab geht. Die App muss dafür offen sein.</p>
     </section>
 
@@ -514,6 +577,7 @@ nav{background:color-mix(in srgb,var(--card) 97%,transparent)}
     <button role="tab" data-v="vMap" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 20 9 8l4 7 3-4 5 9z"/></svg>Karte</button>
     <button role="tab" data-v="vGroup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="10" r="2.5"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5M15 20c0-2 1.5-4 4-4"/></svg>Gruppe</button>
     <button role="tab" data-v="vChat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/></svg>Chat<span class="dot hidden" id="chatDot"></span></button>
+    <button role="tab" data-v="vLearn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="15" cy="4.5" r="2"/><path d="M8 9l5-1 2 4-4 3 1 4M3 17l17 4"/></svg>Lernen</button>
     <button role="tab" data-v="vStats"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Statistik</button>
     <button role="tab" data-v="vAdmin" class="hidden" id="tabAdmin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/></svg>Admin<span class="dot hidden" id="adminDot"></span></button>
   </nav>
@@ -531,12 +595,14 @@ nav{background:color-mix(in srgb,var(--card) 97%,transparent)}
 
 <div id="modal" class="modal hidden"><div class="card"><h3 id="mTitle"></h3><p id="mText" style="margin:0"></p><div id="mBody"></div><div class="row" id="mBtns"></div></div></div>
 
+<div id="fallBox" class="hidden" role="alertdialog" aria-label="Sturz erkannt"><div class="in"><h2>Alles ok?</h2><p style="font-size:18px">Es sieht nach einem Sturz aus. Ohne Antwort wird deine Gruppe alarmiert.</p><div id="fallSec">30</div><button id="fallOk"><span>Mir geht's gut (gedrückt halten)</span></button><button id="fallHelp">Hilfe holen</button></div></div>
 <div id="pocket" class="hidden" role="dialog" aria-label="Taschenmodus">
   <div class="pk-in"><div id="pkClock">--:--</div><div id="pkInfo">GPS sendet</div><div id="pkHome"></div>
   <div class="pk-hold"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" class="bg"/><circle cx="22" cy="22" r="19" id="pkRing"/></svg><span>2 Sekunden halten<br>zum Entsperren</span></div></div>
 </div>
 <script src="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.js" integrity="sha384-X6kbdejl82fAIaiA17OIV7LfhWyT6rQvwuUjE6h1+vcrMM+DMjVkzy6lgHDrNksF" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<script src="motion.js?v=1"></script>
 <script>
 {
 const SB_URL='https://axnjpxbvdlwxsqbeurhu.supabase.co';
@@ -679,11 +745,11 @@ async function loadAll(){
 }
 async function loadMessages(){let q=sb.from('messages').select('*').eq('channel',chan);if(chan==='group'){const gid=viewGid||person.group_id;if(!gid){msgs=[];return}q=q.eq('group_id',gid)}const{data}=await q.order('created_at',{ascending:false}).limit(150);msgs=(data||[]).reverse()}
 async function loadReports(){const{data}=await sb.from('reports').select('*').gt('expires_at',new Date().toISOString());reports={};(data||[]).forEach(r=>reports[r.id]=r)}
-async function loadRuns(){const since=dayStart().toISOString();const[a,b]=await Promise.all([sb.from('runs').select('*').eq('person_id',person.id).gte('started_at',since).order('started_at'),sb.rpc('group_day_stats',{since})]);runsToday=a.data||[];dayStats=b.data||[]}
+async function loadRuns(){const since=dayStart().toISOString();const[a,b]=await Promise.all([sb.from('runs').select('*').eq('person_id',person.id).gte('started_at',since).order('started_at'),sb.rpc('group_day_stats',{since})]);runsToday=a.data||[];dayStats=b.data||[];await rideLoad()}
 function subscribe(){
   if(channel)sb.removeChannel(channel);
   channel=sb.channel('all-'+person.id)
-    .on('postgres_changes',{event:'*',schema:'public',table:'positions'},pl=>{const p=pl.new;if(!p?.person_id)return;trackHeading(p);positions[p.person_id]=p;addTrail(p.person_id,[p.lat,p.lng]);renderMarkers();renderGroupTab();if(isAdmin)renderAdminSoon()})
+    .on('postgres_changes',{event:'*',schema:'public',table:'positions'},pl=>{const p=pl.new;if(!p?.person_id)return;trackHeading(p);positions[p.person_id]=p;if(p.person_id!==person.id||Date.now()-myPosAt>30e3)addTrail(p.person_id,[p.lat,p.lng]);renderMarkers();renderGroupTab();if(isAdmin)renderAdminSoon()})
     .on('postgres_changes',{event:'*',schema:'public',table:'speeds'},pl=>{const p=pl.new;if(p?.person_id){speeds[p.person_id]=p;renderGroupTabSoon()}})
     .on('postgres_changes',{event:'*',schema:'public',table:'people'},pl=>{onPeople(pl)})
     .on('postgres_changes',{event:'*',schema:'public',table:'groups'},pl=>{onGroups(pl)})
@@ -739,7 +805,7 @@ document.addEventListener('visibilitychange',async()=>{if(document.visibilitySta
 
 /* tabs */
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.v));
-function tab(v){document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));{const sec=$(v);sec.classList.add('enter');clearTimeout(sec._t);sec._t=setTimeout(()=>sec.classList.remove('enter'),800)}document.querySelectorAll('.view').forEach(s=>s.classList.toggle('hidden',s.id!==v));if(v==='vMap'&&map)setTimeout(()=>map.resize(),50);if(v==='vChat'){$('chatDot').classList.add('hidden');unread[chan]=0;renderMessages();scrollChat()}if(v==='vStats'){loadRuns().then(renderStats)}if(v==='vAdmin')renderAdmin()}
+function tab(v){document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));{const sec=$(v);sec.classList.add('enter');clearTimeout(sec._t);sec._t=setTimeout(()=>sec.classList.remove('enter'),800)}document.querySelectorAll('.view').forEach(s=>s.classList.toggle('hidden',s.id!==v));if(v==='vMap'&&map)setTimeout(()=>map.resize(),50);if(v==='vChat'){$('chatDot').classList.add('hidden');unread[chan]=0;renderMessages();scrollChat()}if(v==='vStats'){loadRuns().then(renderStats)}learnTab(v==='vLearn');if(v!=='vMap'){coachClose();if(replay)replayStop()}if(v==='vAdmin')renderAdmin()}
 
 /* ---------- map (MapLibre: Vektorkarte, drehen, kippen, 3D-Berge) ---------- */
 const LL=p=>Array.isArray(p)?[p[1],p[0]]:[p.lng,p.lat];
@@ -760,7 +826,7 @@ const BASES={
     style:rasterStyle([{t:[ESRI+'Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}'],max:16,o:.7,a:'© Esri'},{t:['https://tiles.opensnowmap.org/pistes/{z}/{x}/{y}.png'],max:18,a:'Pisten © OpenSnowMap'}],'#f7f8f9')},
 };
 let baseKey='std',dem3d=store.get('map3d')!==false;
-const ov={pisten:EMPTY,trails:EMPTY,acc:EMPTY,flash:EMPTY,route:EMPTY};
+const ov={pisten:EMPTY,trails:EMPTY,acc:EMPTY,flash:EMPTY,route:EMPTY,ride:EMPTY,rturn:EMPTY};
 function setSrc(k,data){ov[k]=data;if(pocket)return;const src=map&&map.getSource&&map.getSource(k);if(src)src.setData(data)}
 function go(ll,z){if(!map)return;map.easeTo({center:LL(ll),zoom:z??map.getZoom(),duration:800})}
 function fitTo(pts,pad=50,maxZoom=17){if(!map||!pts.length)return;const b=new maplibregl.LngLatBounds();pts.forEach(p=>b.extend(LL(p)));map.fitBounds(b,{padding:pad,maxZoom,bearing:map.getBearing(),pitch:map.getPitch(),duration:900})}
@@ -809,6 +875,9 @@ function decorate(){
   add({id:'p-name',type:'symbol',source:'pisten',minzoom:14,layout:{'symbol-placement':'line','text-field':['get','name'],'text-font':['Noto Sans Bold'],'text-size':12,'text-letter-spacing':.03,'symbol-spacing':260},paint:{'text-color':'#03344e','text-halo-color':'#fff','text-halo-width':1.8}});
   add({id:'flash',type:'line',source:'flash',layout:{'line-cap':'round'},paint:{'line-color':'#f08c00','line-width':12,'line-opacity':.8}});
   add({id:'route',type:'line',source:'route',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#f08c00','line-width':11,'line-opacity':.75}});
+  add({id:'ride-case',type:'line',source:'ride',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#101828','line-width':9}});
+  add({id:'ride-line',type:'line',source:'ride',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':['get','c'],'line-width':5.5}});
+  add({id:'ride-turn',type:'circle',source:'rturn',paint:{'circle-color':['get','c'],'circle-radius':['interpolate',['linear'],['zoom'],13.5,['*',['get','r'],.5],17,['get','r']],'circle-stroke-color':'#fff','circle-stroke-width':['interpolate',['linear'],['zoom'],13.5,1,17,2.2],'circle-pitch-alignment':'viewport'}});
   add({id:'route-n',type:'symbol',source:'route',layout:{'symbol-placement':'line-center','text-field':['get','n'],'text-font':['Noto Sans Bold'],'text-size':15,'text-allow-overlap':true},paint:{'text-color':'#111','text-halo-color':'#fff','text-halo-width':2.2}});
 }
 function setBase(k){if(!BASES[k])k='std';const same=k===baseKey&&map.isStyleLoaded();baseKey=k;store.set('mapStyle',k);document.getElementById('map').dataset.base=k;if(!same)map.setStyle(BASES[k].style,{diff:false})}
@@ -857,6 +926,7 @@ function onMapClick(e){
   if(e.originalEvent?.target?.closest?.('.maplibregl-marker,.maplibregl-popup'))return;
   const ll={lat:e.lngLat.lat,lng:e.lngLat.lng};
   if(meetMode){pickMeet(ll);return}
+  if(!routeMode&&rideClick(e))return;coachClose();if(replay)return;
   const pt=e.point,hit=map.getLayer('p-line')?map.queryRenderedFeatures([[pt.x-14,pt.y-14],[pt.x+14,pt.y+14]],{layers:['p-line','lift']}):[];
   if(!hit.length){closePop();return}
   const f=features[hit[0].properties._i];if(!f)return;
@@ -993,7 +1063,7 @@ function startGps(){
   $('bGps').classList.add('hidden');$('bPocket').classList.remove('hidden');
 }
 function stopGps(){if(watchId!==null)navigator.geolocation.clearWatch(watchId);watchId=null}
-$('bGps').onclick=()=>startGps();
+$('bGps').onclick=()=>{startMotion();startGps()};
 let prev=null,firstFix=true;
 const run={state:'idle',maxAlt:null,maxT:null,pts:[],minAlt:null,still:0};
 function onPos(p){
@@ -1009,6 +1079,7 @@ function onPos(p){
   if(Date.now()-lastSent>5000||(kmh>3&&Date.now()-lastSent>3000)){lastSent=Date.now();const now=new Date().toISOString();
     sb.from('positions').upsert({person_id:person.id,lat:ll[0],lng:ll[1],alt:c.altitude,accuracy:c.accuracy,updated_at:now}).then(()=>{});
     sb.from('speeds').upsert({person_id:person.id,kmh,updated_at:now}).then(()=>{})}
+  rideGps(kmh,t,ll);
   if(c.accuracy<=50)detect(ll,c.altitude,kmh,t);
   prev={ll,t};
 }
@@ -1035,8 +1106,8 @@ async function endRun(){
   const secs=(pts[pts.length-1][3]-pts[0][3])/1000;
   const mid=pts[Math.floor(pts.length/2)],f=nearest([mid[0],mid[1]],'piste')||nearest([mid[0],mid[1]]);
   const row={person_id:person.id,started_at:new Date(pts[0][3]).toISOString(),ended_at:new Date(pts[pts.length-1][3]).toISOString(),distance_m:Math.round(d),vertical_m:Math.round(vert),max_kmh:Math.round(mx*10)/10,avg_kmh:secs>0?Math.round(d/secs*36)/10:0,piste:f?f.properties.name:null};
-  const res=await send({t:'runs',row});
-  if(!res.error){runsToday.push(row);toast('Abfahrt '+runsToday.length+' gespeichert: '+Math.round(vert)+' Hm, max '+Math.round(mx)+' km/h');loadRuns().then(renderStats)}
+  const J=rideFinish(row,pts);const res=await send({t:'runs',row});
+  if(!res.error){runsToday.push(row);setTimeout(()=>rideDone(row,J),3000);toast('Abfahrt '+runsToday.length+' gespeichert: '+Math.round(vert)+' Hm, max '+Math.round(mx)+' km/h');loadRuns().then(renderStats)}
 }
 window.SkiCrewTest={onPos,run,get map(){return map}};
 async function reqWake(){try{wakeLock=await navigator.wakeLock.request('screen');wakeLock.addEventListener('release',()=>{wakeLock=null})}catch{toast('Dein Browser kann den Bildschirm nicht anlassen.')}}
@@ -1251,7 +1322,7 @@ function renderStats(){
   $('statDay').textContent=new Date().toLocaleDateString('de-AT',{weekday:'long',day:'numeric',month:'long'});
   const r=runsToday,km=r.reduce((s,x)=>s+x.distance_m,0)/1000,hm=r.reduce((s,x)=>s+x.vertical_m,0),mx=r.reduce((s,x)=>Math.max(s,x.max_kmh),0);
   $('myStats').innerHTML=[['hot',r.length,'Abfahrten'],['',Math.round(mx),'km/h Top-Speed'],['',km.toFixed(1).replace('.',','),'km auf der Piste'],['',Math.round(hm).toLocaleString('de-AT'),'Höhenmeter bergab']].map(([c,v,l])=>'<div class="stat '+c+'"><b>'+v+'</b><span>'+l+'</span></div>').join('');
-  $('runList').innerHTML=r.slice().reverse().map((x,i)=>'<div class="runrow"><b class="big" style="font-size:22px">'+(r.length-i)+'</b><div>'+esc(x.piste||'Abfahrt')+'<div class="mute">'+hhmm(x.started_at)+' · '+Math.round(x.vertical_m)+' Hm · '+fmtDist(x.distance_m)+' · Ø '+Math.round(x.avg_kmh)+' km/h</div></div><b>'+Math.round(x.max_kmh)+' km/h</b></div>').join('')||'<p class="mute" style="margin:0">Noch keine Abfahrt heute. Lass die App beim Fahren offen.</p>';
+  const rr=r.slice().reverse();$('runList').innerHTML=rr.map((x,i)=>runRow(x,r.length-i)).join('')||'<p class="mute" style="margin:0">Noch keine Abfahrt heute. Lass die App beim Fahren offen.</p>';bindRuns($('runList'),rr);renderRide();
   const keys=[['runs','Abfahrten'],['vert','Höhenmeter']].concat(isAdmin?[['max','Top-Speed']]:[]);if(!keys.some(k=>k[0]===lbKey))lbKey='runs';
   $('lbSeg').innerHTML=keys.map(([k,l])=>'<button data-k="'+k+'" aria-pressed="'+(k===lbKey)+'">'+l+'</button>').join('');
   $('lbSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{lbKey=b.dataset.k;renderStats()});
@@ -1321,6 +1392,134 @@ $('addPerson').onsubmit=async e=>{e.preventDefault();const f=$('apFirst').value.
   $('apFirst').value='';$('apLast').value='';await loadAll();renderAll();toast(f+' '+l+' angelegt.')};
 let adT=0;$('adQ').oninput=()=>{clearTimeout(adT);adT=setTimeout(renderAdmin,150)};$('adArea').onchange=renderAdmin;
 $('setCodes').onsubmit=async e=>{e.preventDefault();const a=$('cAdmin').value.trim(),l=$('cLeader').value.trim();const{error}=await sb.rpc('admin_set_codes',{new_admin:a,new_leader:l});if(error){toast(errText(error));return}$('cAdmin').value='';$('cLeader').value='';ask('Codes geändert','Neuer Admin-Code: '+a.toUpperCase()+' · Neuer Teamleiter-Code: '+l.toUpperCase()+'. Schreib sie dir auf, sie werden nirgends angezeigt.',[['OK',1,'pri']])};
+
+/* SkiCrew Fahr-Coach: Strecke speichern und abspielen, Sturz-Alarm, Fehlerpunkte (nur für einen selbst), Punkte.
+   Nutzt die globalen Helfer aus index.html ($, sb, person, map, toast, ask, send ...). */
+/* Was der Körper tun soll. Grundlage: DSLV-Lehrplan Snowboard, PSIA/AASI-Standards, checkyeti- und tirol.at-Techniktipps. */
+const COACH={
+ ruck:{t:'Ruckartig gedreht',col:'#f08c00',
+  ski:{w:'Meist reißt der Oberkörper die Ski herum, statt dass die Beine drehen.',k:[['Beine','Dreh Füße und Knie, nicht die Schultern.'],['Oberkörper','Bleibt ruhig und schaut ins Tal.'],['Knöchel','Erst kippen, dann drehen: Kante langsam aufbauen.']],u:'Hände an die Hüfte und nur mit den Beinen lenken.'},
+  board:{w:'Meist reißt der Oberkörper, und das Board kommt mit Verspätung nach.',k:[['Vorderes Bein','Belasten und das Board flach stellen.'],['Füße, Knie, Hüfte','Langsam in die Kurve drehen und warten, bis das Board folgt.'],['Schultern','Danach wieder parallel zum Board.']],u:'Mit der vorderen Hand langsam dorthin zeigen, wo du hinwillst.'}},
+ brems:{t:'In der Kurve stark gebremst',col:'#f08c00',
+  ski:{w:'Die Ski wurden quer gestellt, statt die Kurve rund zu Ende zu fahren.',k:[['Außenbein','Fast das ganze Gewicht auf den Außenski.'],['Hüfte','Nach innen, die Schultern bleiben über dem Außenski.'],['Blick','Zum Ende der Kurve, nicht auf die Spitzen.']],u:'Große runde Kurven: erst weiterdrehen, wenn du quer zum Hang fährst.'},
+  board:{w:'Das Board wurde quer gestellt. Oft liegt das Gewicht am Kurvenende nicht auf beiden Beinen.',k:[['Beide Beine','Ab der Falllinie gleich belasten.'],['Knöchel und Knie','Kante Stück für Stück stärker, nicht auf einmal.'],['Blick','Zum Kurvenende.']],u:'Ein großes S über die ganze Pistenbreite fahren.'}},
+ unruhig:{t:'Unruhig, die Kante rutscht',col:'#f08c00',
+  ski:{w:'Oft sind die Beine steif oder du sitzt zu weit hinten.',k:[['Knöchel, Knie, Hüfte','Alle drei locker und gleichmäßig beugen.'],['Schienbeine','Gegen die Schuhzunge drücken.'],['Hände','Beide vorne, auf einer Höhe.']],u:'Schrägfahrt und dabei abwechselnd klein und groß machen.'},
+  board:{w:'Oft sind die Knie steif, oder du knickst in der Hüfte ab.',k:[['Knie','Tief gehen, statt den Oberkörper nach vorne zu klappen.'],['Zehenkante','Knie zum Hang drücken.'],['Fersenkante','Zehenspitzen hochziehen.']],u:'„Riese und Zwerg“: Kurven abwechselnd groß und klein fahren.'}},
+ seite:{t:'Eine Seite schwächer',col:'#f08c00'},
+ sturz:{t:'Sturz',col:'#d92d20',ski:{w:'Harter Schlag und danach Lagewechsel.',k:[],u:''},board:{w:'Harter Schlag und danach Lagewechsel.',k:[],u:''}}};
+const sportOf=()=>store.get('sport')==='ski'?'ski':'board';
+const rideCfg={get fall(){return store.get('fallOn')!==false},get dots(){return store.get('dotsOn')!==false}};
+
+/* ---------- Sensoren ---------- */
+let motionOn=false,motionSeen=0,lastGps=0;
+const iosMotion=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const motion=new SkiMotion({onFall:f=>{if(rideCfg.fall)fallAsk(f)}});
+function onMotion(e){const a=e.accelerationIncludingGravity,w=e.rotationRate;if(!a||a.x==null)return;motionSeen=Date.now();const s=iosMotion?-1:1;motion.sample([a.x*s,a.y*s,a.z*s],w&&w.alpha!=null?[w.beta,w.gamma,w.alpha]:null,Date.now())}
+async function startMotion(){
+  if(motionOn||typeof DeviceMotionEvent==='undefined')return;
+  if(typeof DeviceMotionEvent.requestPermission==='function'){
+    try{if(await DeviceMotionEvent.requestPermission()!=='granted'){toast('Ohne Bewegungssensor gibt es keine Sturz- und Kurven-Erkennung.',5000);return}}
+    catch{addEventListener('click',startMotion,{once:true});return}}
+  if(motionOn)return;motionOn=true;addEventListener('devicemotion',onMotion)}
+function rideGps(kmh,t,ll){lastGps=Date.now();motion.gps(kmh,Date.now(),ll);if(!motionOn)startMotion()}
+setInterval(()=>{if(motionOn&&lastGps&&Date.now()-lastGps>5000)motion.gps(0,Date.now())},2000);
+
+/* ---------- Sturz-Alarm ---------- */
+let fallT=null,fallEnd=0,fallHold=null;
+function fallBeep(){try{beepCtx=beepCtx||new AudioContext();beepCtx.resume?.();const o=beepCtx.createOscillator(),g=beepCtx.createGain();o.type='square';o.frequency.value=740;o.connect(g);g.connect(beepCtx.destination);g.gain.value=.22;o.start();o.stop(beepCtx.currentTime+.25)}catch{}}
+function fallAsk(f){if(fallT||sosOf(person.id))return;if(pocket)pocketOff();fallEnd=Date.now()+30000;$('fallBox').classList.remove('hidden');
+  const tick=()=>{const s=Math.ceil((fallEnd-Date.now())/1000);$('fallSec').textContent=Math.max(0,s);if(s<=0){fallClose();fallSend(f);return}fallBeep();vib([300,120,300])};tick();fallT=setInterval(tick,1000)}
+function fallClose(){clearInterval(fallT);fallT=null;$('fallBox').classList.add('hidden')}
+async function fallSend(f){const pos=f?.ll||myPos,reason='Automatisch erkannt: möglicher Sturz, keine Antwort.'+(pos?' Bei: '+whereText(pos):'');
+  const res=await send({rpc:'raise_sos',args:{reason,lat:pos?.[0]??null,lng:pos?.[1]??null}});
+  const txt=res.error?'Fehler: '+errText(res.error)+'. Ruf direkt an: Bergrettung 140 oder 112.':res.queued?'Kein Empfang. Der Alarm geht raus, sobald wieder Netz da ist. Bei Verletzung Bergrettung 140 oder 112 anrufen.':'Deine Gruppe und die Admins sehen deinen Standort. Bei Verletzung Bergrettung 140 oder 112 anrufen.';
+  const v=await ask(res.error?'Alarm nicht gesendet':'Alarm ausgelöst',txt,res.error||res.queued?[['Verstanden',1,'pri']]:[['Alles okay – Alarm aufheben','ok'],['Verstanden','x','pri']]);if(v==='ok')resolveSos(res.data)}
+(()=>{const b=$('fallOk'),off=()=>{clearTimeout(fallHold);b.classList.remove('hold')};
+  b.addEventListener('pointerdown',e=>{e.preventDefault();b.classList.add('hold');fallHold=setTimeout(()=>{off();fallClose();toast('Gut, dass es dir gut geht!')},900)});
+  ['pointerup','pointerleave','pointercancel'].forEach(k=>b.addEventListener(k,off));b.addEventListener('contextmenu',e=>e.preventDefault());
+  b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();fallClose()}});
+  $('fallHelp').onclick=()=>{fallClose();fallSend({ll:myPos})}})();
+
+/* ---------- Abfahrt speichern ---------- */
+let details={},ptsTotal=0,replay=null;
+function packTrack(pts){const t0=pts[0][3],o=[];let l=null;for(const p of pts){if(l&&p!==pts[pts.length-1]&&dist(l,p)<5)continue;l=p;o.push([+p[0].toFixed(6),+p[1].toFixed(6),Math.round(p[2]),Math.round((p[3]-t0)/1000),Math.round(p[4]||0)])}
+  while(o.length>2500)for(let i=o.length-2;i>0;i-=2)o.splice(i,1);return o}
+function rideFinish(row,pts){
+  const t0=pts[0][3],t1=pts[pts.length-1][3],m=motion.take(t0,t1),J=SkiMotion.judge(m.turns,m.falls);J.points=SkiMotion.points(J);J.sport=sportOf();
+  const slim=x=>({...x,t:Math.round((x.t-t0)/1000),ll:x.ll?[+x.ll[0].toFixed(6),+x.ll[1].toFixed(6)]:null});
+  row.points=J.points;const an={score:J.score,points:J.points,sport:J.sport,tips:J.tips,c:J.c,sensor:motion.gyro,turns:J.turns.slice(0,400).map(slim),falls:m.falls.map(slim)};
+  const d={person_id:person.id,started_at:row.started_at,track:packTrack(pts),analysis:an};
+  details[+new Date(row.started_at)]=d;send({t:'run_details',row:d});return J}
+function rideDone(row,J){const bad=J.turns.filter(t=>t.f).length;if(J.score==null)return;ptsTotal+=J.points;
+  toast((J.points>=100&&J.perfect?'🏆 Perfekter Lauf! ':'')+'+'+J.points+' Punkte · Technik '+J.score+'/100'+(bad?' · '+bad+' Stelle'+(bad===1?'':'n')+' zum Üben auf deiner Karte':''),6000);drawDots()}
+async function rideLoad(){const since=dayStart().toISOString();const[a,b]=await Promise.all([sb.from('run_details').select('*').gte('started_at',since),sb.from('runs').select('points').eq('person_id',person.id).gt('points',0).limit(5000)]);
+  if(a.data){for(const d of a.data)details[+new Date(d.started_at)]=d}if(b.data)ptsTotal=b.data.reduce((s,x)=>s+x.points,0);drawDots()}
+const LEVELS=[[0,'Pistenfloh'],[300,'Kurvenkratzer'],[900,'Hangflitzer'],[2000,'Kantenkönner'],[4000,'Carving-Profi'],[8000,'Pistenlegende']];
+function level(p){let i=0;while(i<LEVELS.length-1&&p>=LEVELS[i+1][0])i++;return{i,n:LEVELS[i][1],from:LEVELS[i][0],to:LEVELS[i+1]?.[0],next:LEVELS[i+1]?.[1]}}
+
+/* ---------- Karte: Fehlerpunkte und Abspielen ---------- */
+function dotFeat(d,all){const A=d.analysis||{},sp=A.sport||'board',f=[];const key=+new Date(d.started_at);
+  (A.turns||[]).forEach((t,i)=>{if(t.ll&&(t.f||all))f.push({type:'Feature',properties:{k:t.f||'ok',i,key,sp,c:t.f?COACH[t.f].col:'#2f9e54',r:(t.f?7:4)+(t===coachSel?6:0)},geometry:{type:'Point',coordinates:LL(t.ll)}})});
+  (A.falls||[]).forEach((t,i)=>{if(t.ll)f.push({type:'Feature',properties:{k:'sturz',i,key,sp,c:COACH.sturz.col,r:9+(t===coachSel?6:0)},geometry:{type:'Point',coordinates:LL(t.ll)}})});return f}
+function drawDots(){if(!map)return;setSrc('rturn',replay?FC(dotFeat(replay.d,true)):rideCfg.dots?FC(Object.values(details).filter(d=>new Date(d.started_at)>=dayStart()).flatMap(d=>dotFeat(d,false))):EMPTY)}
+function coachHtml(k,sp,t){const c=COACH[k],x=c[sp]||{w:'',k:[],u:''};
+  return '<b style="font-size:16px">'+c.t+'</b>'+(t?'<div class="mute">'+(t.s?(t.s==='L'?'Linkskurve':'Rechtskurve')+' · '+t.v0+' km/h':t.kmh+' km/h · Schlag '+String(t.g).replace('.',',')+' g')+'</div>':'')+'<div style="margin-top:4px">'+x.w+'</div>'+(x.k.length?'<ul class="cl">'+x.k.map(([a,b])=>'<li><b>'+a+':</b> '+b+'</li>').join('')+'</ul>':'')+(x.u?'<div><b>Übung:</b> '+x.u+'</div>':'')+(k==='sturz'?'':'<button class="sm pri" style="margin-top:8px" data-l3="'+k+'|'+sp+'">Im 3D-Modell ansehen</button>')}
+function rideClick(e){if(!map.getLayer('ride-turn'))return false;const p=e.point,h=map.queryRenderedFeatures([[p.x-12,p.y-12],[p.x+12,p.y+12]],{layers:['ride-turn']}).map(f=>{const q=map.project(f.geometry.coordinates);return{f,d:Math.hypot(q.x-p.x,q.y-p.y)+(f.properties.k==='ok'?6:0)}}).sort((a,b)=>a.d-b.d)[0]?.f;if(!h)return false;
+  const q=h.properties,d=details[q.key]||replay?.d;if(!d)return false;const t=q.k==='sturz'?d.analysis.falls[q.i]:d.analysis.turns[q.i];
+  $('cbIn').innerHTML=(q.k==='ok'?'<b style="font-size:16px">Saubere Kurve</b><div class="mute">'+(t.s==='L'?'Links':'Rechts')+' · '+t.d.toFixed(1).replace('.',',')+' s · '+t.v0+' km/h</div>':coachHtml(q.k,q.sp,t))+'<div class="mute" style="margin-top:6px">Nur du siehst diesen Punkt.</div>';
+  closePop();coachSel=t;drawDots();follow=false;$('rideBar').classList.add('hidden');['sosBtn','gpsBar'].forEach(i=>$(i).classList.add('hidden'));$('coachBar').classList.remove('hidden');$('coachBar').scrollTop=0;
+  if(replay&&replay.play)$('rdPlay').onclick();map.easeTo({center:LL(t.ll),offset:[0,-140],duration:500});
+  document.querySelectorAll('[data-l3]').forEach(b=>b.onclick=()=>{const[k,sp]=b.dataset.l3.split('|');coachClose();if(replay)replayStop();openLearn(k,sp)});return true}
+let coachSel=null;function coachClose(){if($('coachBar').classList.contains('hidden'))return;coachSel=null;$('coachBar').classList.add('hidden');if(replay)$('rideBar').classList.remove('hidden');else['sosBtn','gpsBar'].forEach(i=>$(i).classList.remove('hidden'));drawDots()}
+$('cbClose').onclick=coachClose;
+const FIXL={board:{ruck:'turn',brems:'heel',unruhig:'stance',seite:'turn',gut:'turn'},ski:{ruck:'turn',brems:'turn',unruhig:'stance',seite:'turn',gut:'turn'}};
+let learnOpt=null;function openLearn(k,sp){learnOpt={sport:sp,lesson:FIXL[sp][k]||'turn',mode:'v'};tab('vLearn')}
+const spCol=v=>v<15?'#4dabf7':v<30?'#2f9e54':v<45?'#f5b301':v<60?'#f08c00':'#d92d20';
+async function replayOpen(started,row){const key=+new Date(started);let d=details[key];
+  if(!d){const{data}=await sb.from('run_details').select('*').eq('person_id',person.id).eq('started_at',started).maybeSingle();d=data;if(d)details[key]=d}
+  if(!d||d.track.length<2){toast('Für diese Abfahrt ist keine Strecke gespeichert.');return}
+  if(replay)replayStop();const T=d.track,A=d.analysis||{};
+  if(routeMode)setRouteMode(false);if(meetMode)setMeetMode(false);
+  replay={d,row,T,t:0,dur:T[T.length-1][3]||1,play:true,last:0,mk:null,raf:0};tab('vMap');follow=false;$('bCompass').classList.remove('follow');
+  const F=[];let s=[LL(T[0])],c=spCol(T[0][4]);for(let i=1;i<T.length;i++){const n=spCol(T[i][4]);s.push(LL(T[i]));if(n!==c||i===T.length-1){F.push({type:'Feature',properties:{c},geometry:{type:'LineString',coordinates:s}});s=[LL(T[i])];c=n}}
+  setSrc('ride',FC(F));drawDots();setTimeout(()=>fitTo(T,{top:150,bottom:250,left:50,right:80}),120);
+  replay.mk=Mk(T[0],pinIcon(person,false,false),{z:40});
+  ['sosBtn','gpsBar'].forEach(i=>$(i).classList.add('hidden'));$('rideBar').classList.remove('hidden');
+  $('rdTitle').textContent=(row?.piste||'Abfahrt')+' · '+hhmm(started);const bad=(A.turns||[]).filter(t=>t.f).length;
+  $('rdSub').textContent=A.score!=null?'Technik '+A.score+'/100 · +'+A.points+' Punkte · '+A.turns.length+' Kurven, '+bad+' zum Üben':A.sensor===false?'Ohne Bewegungssensor aufgenommen, keine Kurvenbewertung':'Zu wenige Kurven für eine Bewertung';
+  $('rdPos').max=replay.dur;$('rdPlay').textContent='❚❚';replay.last=performance.now();replay.raf=requestAnimationFrame(replayStep)}
+function replayShow(){const r=replay,T=r.T;let i=1;while(i<T.length-1&&T[i][3]<r.t)i++;const a=T[i-1],b=T[i],k=Math.min(1,Math.max(0,(r.t-a[3])/((b[3]-a[3])||1)));
+  r.mk.setLatLng([a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k]);r.mk.inner.classList.add('moving');r.mk.inner.style.setProperty('--h',brg(a,b)+'deg');
+  $('rdPos').value=r.t;$('rdNow').textContent=Math.round(a[4]+(b[4]-a[4])*k)+' km/h · '+Math.round(a[2]+(b[2]-a[2])*k)+' m · '+Math.floor(r.t/60)+':'+String(Math.floor(r.t%60)).padStart(2,'0')}
+function replayStep(n){if(!replay)return;const r=replay,dt=Math.min(.1,(n-r.last)/1000);r.last=n;if(r.play){r.t+=dt*Math.max(1,r.dur/25);if(r.t>=r.dur){r.t=r.dur;r.play=false;$('rdPlay').textContent='▶'}replayShow()}r.raf=requestAnimationFrame(replayStep)}
+function replayStop(){if(!replay)return;coachClose();cancelAnimationFrame(replay.raf);replay.mk.remove();replay=null;setSrc('ride',EMPTY);drawDots();closePop();$('rideBar').classList.add('hidden');['sosBtn','gpsBar'].forEach(i=>$(i).classList.remove('hidden'))}
+$('rdPlay').onclick=()=>{const r=replay;if(!r)return;if(!r.play&&r.t>=r.dur)r.t=0;r.play=!r.play;$('rdPlay').textContent=r.play?'❚❚':'▶'};
+$('rdPos').oninput=()=>{if(!replay)return;replay.play=false;$('rdPlay').textContent='▶';replay.t=+$('rdPos').value;replayShow()};
+$('rdClose').onclick=replayStop;
+
+/* ---------- Statistik: Punkte, Einstellungen, frühere Abfahrten ---------- */
+function runRow(x,n){const d=details[+new Date(x.started_at)],s=d?.analysis?.score;return '<div class="runrow" data-run="'+esc(x.started_at)+'"><b class="big" style="font-size:22px">'+n+'</b><div>'+esc(x.piste||'Abfahrt')+'<div class="mute">'+hhmm(x.started_at)+' · '+Math.round(x.vertical_m)+' Hm · '+fmtDist(x.distance_m)+' · max '+Math.round(x.max_kmh)+' km/h</div>'+(x.points?'<div class="ptl">+'+x.points+' Punkte'+(s!=null?' · Technik '+s+'/100':'')+'</div>':'')+'</div><button class="sm" aria-label="Strecke ansehen">Strecke</button></div>'}
+function bindRuns(box,list){box.querySelectorAll('[data-run]').forEach(el=>el.querySelector('button').onclick=()=>replayOpen(el.dataset.run,list.find(r=>r.started_at===el.dataset.run)))}
+function renderRide(){
+  const L=level(ptsTotal),today=runsToday.reduce((s,x)=>s+(x.points||0),0),pc=L.to?Math.min(100,(ptsTotal-L.from)/(L.to-L.from)*100):100;
+  const tips={};Object.values(details).filter(d=>new Date(d.started_at)>=dayStart()).forEach(d=>Object.entries(d.analysis?.c||{}).forEach(([k,n])=>tips[k]=(tips[k]||0)+n));const top=Object.entries(tips).sort((a,b)=>b[1]-a[1])[0];
+  $('ptsCard').innerHTML='<div class="head" style="margin-bottom:4px"><div><div class="mute">Level '+(L.i+1)+'</div><h3 style="font-size:26px">'+L.n+'</h3></div><div style="text-align:right"><b class="big">'+ptsTotal.toLocaleString('de-AT')+'</b><div class="mute">Punkte'+(today?' · heute +'+today:'')+'</div></div></div><div class="ptbar"><i style="width:'+pc+'%"></i></div><p class="mute" style="margin:8px 0 0">'+(L.to?'Noch '+(L.to-ptsTotal).toLocaleString('de-AT')+' Punkte bis „'+L.next+'“. ':'')+'Saubere Kurven bringen Punkte, ein perfekter Lauf gibt 100 extra. Tempo zählt nicht.</p>'+
+    (top&&top[1]?'<div class="coach tipbox">'+coachHtml(top[0],sportOf())+'</div>':'');
+  $('ptsCard').querySelectorAll('[data-l3]').forEach(b=>b.onclick=()=>{const[k,sp]=b.dataset.l3.split('|');openLearn(k,sp)});
+  $('coSport').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===sportOf()));
+  $('coFall').checked=rideCfg.fall;$('coDots').checked=rideCfg.dots;$('coState').textContent=motionOn?(Date.now()-motionSeen<5000?(motion.gyro?'Bewegungssensor aktiv.':'Sensor ohne Drehrate: Sturz-Erkennung ja, Kurvenbewertung nein.'):'Bewegungssensor liefert keine Daten.'):'Startet zusammen mit dem GPS.'}
+$('coSport').querySelectorAll('button').forEach(b=>b.onclick=()=>{store.set('sport',b.dataset.s);renderRide()});
+$('coFall').onchange=e=>store.set('fallOn',e.target.checked);$('coDots').onchange=e=>{store.set('dotsOn',e.target.checked);drawDots()};
+$('oldRuns').onclick=async()=>{$('oldRuns').disabled=true;const{data,error}=await sb.from('runs').select('*').eq('person_id',person.id).lt('started_at',dayStart().toISOString()).order('started_at',{ascending:false}).limit(60);$('oldRuns').disabled=false;if(error){toast(errText(error));return}
+  let day='';$('oldList').innerHTML=(data.map((x,i)=>{const d=new Date(x.started_at).toLocaleDateString('de-AT',{weekday:'short',day:'numeric',month:'long'}),h=d!==day?'<div class="mute" style="margin-top:12px;font-weight:600">'+d+'</div>':'';day=d;return h+runRow(x,data.length-i)}).join(''))||'<p class="mute">Keine früheren Abfahrten.</p>';bindRuns($('oldList'),data)};
+
+/* ---------- Lernen ---------- */
+let learnMod=null;
+async function learnTab(on){if(!on){learnMod?.then(m=>m.close()).catch(()=>{});return}
+  try{learnMod=learnMod||import('./learn.js?v=1');const m=await learnMod;if($('vLearn').classList.contains('hidden'))return;m.open(learnOpt||{});learnOpt=null}
+  catch(e){console.error(e);learnMod=null;$('lLoad').classList.remove('hidden');$('lLoad').textContent='Das Lernmodell konnte nicht geladen werden. Prüf dein Netz und öffne den Tab noch einmal.'}}
+Object.assign(window.SkiCrewTest,{motion,rideFinish,rideDone,replayOpen,fallAsk,details:()=>details,openLearn,learn:()=>learnMod,endRun,rideClick,drawDots,sosN:()=>Object.keys(alerts).length});
 
 /* ---------- start ---------- */
 boot();
