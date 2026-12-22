@@ -608,6 +608,7 @@ nav{background:color-mix(in srgb,var(--card) 97%,transparent)}
   <h2 id="sosTitle">SOS</h2>
   <p id="sosText"></p>
   <p id="sosDist" style="font-size:22px;font-weight:600"></p>
+  <p id="sosTon" class="hidden" style="font-weight:700">🔇 Tippe auf den Bildschirm, damit der Alarm laut wird.</p>
   <button class="w" id="sosGo">Auf Karte zeigen</button>
   <button class="g" id="sosComing">Ich komme!</button>
   <button class="g" id="sosClose">Ton aus / Schließen</button>
@@ -637,6 +638,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
 
+let curAlert=null,beepCtx=null,beepInt=null,beepStop=null;
 let me=null,person=null,isAdmin=false,groups={},people={},positions={},speeds={},alerts={},msgs=[],runsToday=[],dayStats=[];
 let viewGid=null,area='rittisberg',myPos=null,myKmh=0,watchId=null,lastSent=0,map,meMarker,accCircle,markers={},pisteLayer,features=[],areaLayers={};
 let meetMode=false,meetMarker=null,trails={},trailLines={},queue=store.get('queue')||[],routeMode=false,route=[],routeLayer=null,wakeLock=null,lbKey='runs',channel=null,invites={};
@@ -755,14 +757,14 @@ function route2(){
 }
 
 /* ---------- data ---------- */
-async function loadAll(){
+async function loadAll(){const aq=alertSeq;
   const[g,p,pos,sp,al]=await Promise.all([sb.from('groups').select('*'),sb.from('people').select('*'),sb.from('positions').select('*'),sb.from('speeds').select('*'),sb.from('alerts').select('*').is('resolved_at',null)]);
   groups={};(g.data||[]).forEach(x=>groups[x.id]=x);
   people={};(p.data||[]).forEach(x=>people[x.id]=x);
   if(people[person.id])person=people[person.id];
   positions={};(pos.data||[]).forEach(x=>positions[x.person_id]=x);
   speeds={};(sp.data||[]).forEach(x=>speeds[x.person_id]=x);
-  alerts={};(al.data||[]).forEach(x=>alerts[x.id]=x);
+  if(al.data&&aq===alertSeq)takeAlerts(al.data);
   if(isAdmin){const{data}=await sb.rpc('admin_invites');invites={};(data||[]).forEach(x=>invites[x.group_id]=x.token)}
   await Promise.all([loadMessages(),loadRuns(),loadReports()]);
 }
@@ -770,15 +772,23 @@ async function loadMessages(){let q=sb.from('messages').select('*').eq('channel'
 async function loadReports(){const{data}=await sb.from('reports').select('*').gt('expires_at',new Date().toISOString());reports={};(data||[]).forEach(r=>reports[r.id]=r)}
 async function loadRuns(){const since=dayStart().toISOString();const[a,b]=await Promise.all([sb.from('runs').select('*').eq('person_id',person.id).gte('started_at',since).order('started_at'),sb.rpc('group_day_stats',{since})]);runsToday=a.data||[];dayStats=b.data||[];await rideLoad()}
 function subscribe(){
-  if(channel)sb.removeChannel(channel);
-  channel=sb.channel('all-'+person.id)
+  if(channel){const o=channel;channel=null;sb.removeChannel(o)}
+  rtOk=false;clearTimeout(rtT);const ch=channel=sb.channel('all-'+person.id)
     .on('postgres_changes',{event:'*',schema:'public',table:'people'},pl=>{onPeople(pl)})
     .on('postgres_changes',{event:'*',schema:'public',table:'groups'},pl=>{onGroups(pl)})
     .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},pl=>{onMsg(pl.new)})
     .on('postgres_changes',{event:'*',schema:'public',table:'alerts'},pl=>{onAlert(pl)})
     .on('postgres_changes',{event:'*',schema:'public',table:'reports'},pl=>{onReport(pl)})
-    .subscribe();
+    .subscribe(st=>{if(ch!==channel)return;clearTimeout(rtT);rtOk=st==='SUBSCRIBED';if(rtOk)checkAlerts();else rtT=setTimeout(()=>{if(ch===channel&&!rtOk&&person)subscribe()},10000)});
 }
+/* SOS darf nicht nur an der Live-Verbindung hängen: Handys kappen sie im Hintergrund oft unbemerkt. Darum wird zusätzlich nachgefragt. */
+let rtOk=false,rtT=null,alertSeq=0,alertAt=0,alertBusy=0;const sosSeen=new Set(store.get('sosSeen')||[]);
+function takeAlerts(rows){const n={};rows.forEach(x=>n[x.id]=x);alerts=n;if(curAlert&&!alerts[curAlert.id])hideSos();ringNext()}
+/* Klingelt für das neueste offene SOS, das hier noch niemand weggetippt hat */
+function ringNext(){if(!person||curAlert)return;const a=Object.values(alerts).filter(a=>a.person_id!==person.id&&!sosSeen.has(a.id)&&Date.now()-new Date(a.created_at)<3*36e5).sort((x,y)=>y.id-x.id)[0];if(a){if(sim)simStop();sosAlert(a)}}
+async function checkAlerts(){if(!person||!navigator.onLine||Date.now()-alertBusy<9000)return;alertBusy=alertAt=Date.now();const q=alertSeq,pid=person.id;
+  try{const{data}=await sb.from('alerts').select('*').is('resolved_at',null);if(data&&q===alertSeq&&person?.id===pid){const k=o=>Object.keys(o).join(),b=k(alerts);takeAlerts(data);if(k(alerts)!==b)renderAll()}}catch{}finally{alertBusy=0}}
+setInterval(()=>{if(person&&Date.now()-alertAt>(rtOk?15000:5000))checkAlerts()},1000);
 /* Positionen: ein Aufruf sendet die eigene und holt die der eigenen Gruppe. Einzelne Live-Nachrichten je Person würden bei
    80 Leuten das Limit von Supabase sprengen und damit auch Chat und SOS bremsen. */
 let liveAt=0,liveBusy=0;
@@ -824,17 +834,16 @@ function onMsg(m){
     vib(60)}
 }
 function onAlert(pl){
-  const a=pl.new;if(!a?.id)return;
-  if(a.resolved_at){delete alerts[a.id];if(curAlert?.id===a.id)closeSos();renderAll();return}
-  const fresh=!alerts[a.id];if(fresh&&sim)simStop();alerts[a.id]=a;renderAll();
-  if(fresh&&a.person_id!==person.id&&pl.eventType==='INSERT')sosAlert(a);
+  const a=pl.new;if(!a?.id)return;alertSeq++;
+  if(a.resolved_at){delete alerts[a.id];if(curAlert?.id===a.id)hideSos();ringNext();renderAll();return}
+  alerts[a.id]=a;ringNext();renderAll();
 }
 let rq=0;function renderGroupTabSoon(){clearTimeout(rq);rq=setTimeout(()=>{renderGroupTab();renderMarkers()},300)}
 let ra=0;function renderAdminSoon(){clearTimeout(ra);ra=setTimeout(renderAdmin,800)}
 function renderAll(){renderReports();renderMarkers();renderGroupTab();renderMessages();renderStats();renderMeet();renderHome();if(isAdmin)renderAdmin();$('adminDot').classList.toggle('hidden',!Object.keys(alerts).length)}
 setInterval(()=>{if(person&&!$('app').classList.contains('hidden')){renderGroupTab();renderMarkers();renderMeet();renderReports();renderHome();checkHome()}},15000);
 setInterval(async()=>{if(person&&document.visibilityState==='visible'&&navigator.onLine&&!pocket){await loadAll();renderAll();if(!$('vGroup').classList.contains('hidden'))loadRank()}},110000+Math.random()*30000);
-document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'&&person){await loadAll();renderAll();if(wakeLock===null&&($('wake').checked||pocket))reqWake()}});
+document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'&&person){checkAlerts();if(!rtOk)subscribe();await loadAll();renderAll();if(wakeLock===null&&($('wake').checked||pocket))reqWake()}});
 
 /* tabs */
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.v));
@@ -1261,20 +1270,28 @@ async function sendSos(){
   const v=await ask('SOS gesendet','Deine Gruppe und die Admins wurden alarmiert'+(pos?' und sehen deinen Standort.':'. Dein Standort war noch nicht bekannt.')+' Bei Verletzung zusätzlich Bergrettung 140 oder 112 anrufen.',[['Alles okay – SOS aufheben','ok'],['Verstanden','x','pri']]);
   if(v==='ok')resolveSos(res.data);
 }
-async function resolveSos(id){if(id==null){const a=sosOf(person.id);id=a?.id}if(id==null)return;const{error}=await sb.rpc('resolve_sos',{alert_id:id});if(error){toast(errText(error));return}delete alerts[id];renderAll();toast('SOS aufgehoben.')}
+async function resolveSos(id){if(id==null){const a=sosOf(person.id);id=a?.id}if(id==null)return;const{error}=await sb.rpc('resolve_sos',{alert_id:id});if(error){toast(errText(error));return}alertSeq++;delete alerts[id];if(curAlert?.id===id)hideSos();renderAll();toast('SOS aufgehoben.')}
 function sosCard(a){const p=people[a.person_id]||{first_name:'?',last_name:''},ll=a.lat!=null?[a.lat,a.lng]:null;const can=a.person_id===person.id||isAdmin||(person.role==='leader'&&a.group_id===person.group_id);
   return '<div class="card sosc"><b style="color:var(--red)">SOS · '+esc(fullName(p))+'</b>'+(isAdmin?' <span class="mute">'+esc(groups[a.group_id]?.name||'ohne Gruppe')+'</span>':'')+'<div>'+esc(a.reason||'')+'</div><div class="mute">'+hhmm(a.created_at)+' · '+ago(a.created_at)+(ll&&myPos?' · '+fmtDist(dist(myPos,ll))+' entfernt':'')+'</div><div class="row" style="margin-top:8px">'+(ll?'<button class="sm pri" data-go="'+a.id+'">Auf Karte</button>':'')+(can?'<button class="sm" data-res="'+a.id+'">Erledigt</button>':'')+'</div></div>'}
 function bindSos(box){box.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const a=alerts[b.dataset.go];tab('vMap');go([a.lat,a.lng],17)});box.querySelectorAll('[data-res]').forEach(b=>b.onclick=async()=>{const v=await ask('SOS erledigt?','Der Alarm wird für alle beendet.',[['Ja, erledigt','y','pri'],['Abbrechen',null]]);if(v)resolveSos(+b.dataset.res)})}
-let curAlert=null,beepCtx=null,beepInt=null,beepStop=null;
 function sosAlert(a){if(pocket)pocketOff();curAlert=a;const p=people[a.person_id]||{first_name:'Jemand',last_name:''};
   $('sosText').textContent=fullName(p)+(isAdmin&&groups[a.group_id]?' ('+groups[a.group_id].name+')':'')+': '+(a.reason||'braucht Hilfe!');
   $('sosDist').textContent=a.lat!=null&&myPos?fmtDist(dist(myPos,[a.lat,a.lng]))+' entfernt, Richtung '+bearing(myPos,[a.lat,a.lng]):a.lat!=null?'Standort ist auf der Karte.':'Kein Standort mitgeschickt.';
-  $('sosAlert').classList.remove('hidden');vib([500,200,500,200,500]);
-  try{beepCtx=beepCtx||new AudioContext();const beep=()=>{const o=beepCtx.createOscillator(),g=beepCtx.createGain();o.frequency.value=880;o.connect(g);g.connect(beepCtx.destination);g.gain.value=.25;o.start();o.stop(beepCtx.currentTime+.35)};beep();clearInterval(beepInt);beepInt=setInterval(beep,1200);clearTimeout(beepStop);beepStop=setTimeout(()=>clearInterval(beepInt),60000)}catch{}}
-function closeSos(){$('sosAlert').classList.add('hidden');clearInterval(beepInt);clearTimeout(beepStop)}
+  $('sosAlert').classList.remove('hidden');sirenOn()}
+/* Browser geben Ton erst nach einer Berührung frei. Darum bei jeder Berührung vorbereiten, damit die Sirene später von selbst losgeht. */
+function audioReady(){try{beepCtx=beepCtx||new AudioContext();if(beepCtx.state!=='running')beepCtx.resume().catch(()=>{})}catch{}}
+['pointerdown','touchend','click','keydown'].forEach(k=>document.addEventListener(k,audioReady,{capture:true,passive:true}));
+function audioLoud(on){try{if(navigator.audioSession)navigator.audioSession.type=on?'playback':'auto'}catch{}}
+function siren(){vib([500,150,500]);audioReady();const c=beepCtx;$('sosTon').classList.toggle('hidden',!c||c.state==='running');if(!c||c.state!=='running')return;
+  try{const t=c.currentTime,o=c.createOscillator(),g=c.createGain();o.type='square';o.frequency.setValueAtTime(750,t);o.frequency.linearRampToValueAtTime(1500,t+.5);o.frequency.linearRampToValueAtTime(750,t+1);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.9,t+.03);g.gain.setValueAtTime(.9,t+.95);g.gain.linearRampToValueAtTime(0,t+1);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+1)}catch{}}
+function sirenOn(){sirenOff();audioLoud(true);siren();beepInt=setInterval(siren,1100);beepStop=setTimeout(sirenOff,120000)}
+function sirenOff(){clearInterval(beepInt);clearTimeout(beepStop);$('sosTon').classList.add('hidden');audioLoud(false);vib(0)}
+function hideSos(){$('sosAlert').classList.add('hidden');sirenOff();curAlert=null}
+function closeSos(){const a=curAlert;if(a){sosSeen.add(a.id);store.set('sosSeen',[...sosSeen].slice(-50))}hideSos();setTimeout(ringNext,1500);return a}
 $('sosClose').onclick=closeSos;
-$('sosGo').onclick=()=>{closeSos();tab('vMap');if(curAlert?.lat!=null)go([curAlert.lat,curAlert.lng],17)};
-$('sosComing').onclick=async()=>{closeSos();const p=people[curAlert.person_id];if(curAlert.group_id)await send({t:'messages',row:{group_id:curAlert.group_id,person_id:person.id,kind:'ok',body:'Ich komme zu '+(p?.first_name||'dir')+'!'}});tab('vMap');if(curAlert?.lat!=null)go([curAlert.lat,curAlert.lng],17)};
+const sosShow=a=>{tab('vMap');if(a?.lat!=null)go([a.lat,a.lng],17)};
+$('sosGo').onclick=()=>sosShow(closeSos());
+$('sosComing').onclick=async()=>{const a=closeSos();if(!a)return;const p=people[a.person_id];if(a.group_id)await send({t:'messages',row:{group_id:a.group_id,person_id:person.id,kind:'ok',body:'Ich komme zu '+(p?.first_name||'dir')+'!'}});sosShow(a)};
 
 /* ---------- meeting point ---------- */
 const FLAG='<div class="flag"><svg viewBox="0 0 24 24"><path d="M6 22V3" stroke="#111" stroke-width="2.2"/><path d="M6 3h12l-2.5 4.5L18 12H6z" fill="#f08c00" stroke="#fff" stroke-width="1"/></svg></div>';
