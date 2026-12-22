@@ -272,6 +272,28 @@ nav .dot{position:absolute;top:9px;left:calc(50% + 9px);width:10px;height:10px;b
 
 /* map pieces */
 .maplibregl-map{font:inherit}
+#pocket{position:fixed;inset:0;z-index:3000;background:#000;color:#4a4a4a;display:grid;place-items:center;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;text-align:center}
+#pocket .pk-in{display:flex;flex-direction:column;align-items:center;gap:10px;padding:24px}
+#pkClock{font:600 64px Jost;color:#5a5a5a;letter-spacing:1px}
+#pkInfo{font-size:15px;color:#4d4d4d}#pkInfo b{color:#2f7d4f}
+#pkHome{font-size:15px;color:#6b5a48}
+.pk-hold{margin-top:40px;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:13px;color:#444}
+.pk-hold svg{width:64px;height:64px;transform:rotate(-90deg)}
+.pk-hold circle{fill:none;stroke-width:3}.pk-hold .bg{stroke:#222}
+#pkRing{stroke:#1b77a1;stroke-dasharray:119.4;stroke-dashoffset:119.4}
+#pocket.holding #pkRing{transition:stroke-dashoffset 2s linear;stroke-dashoffset:0}
+#gpsBar #bPocket{background:#101828;color:#fff;border-color:#101828}
+.pinw{position:relative;width:36px;height:36px}
+.pinw .dir{position:absolute;left:50%;top:50%;width:0;height:0;transform:rotate(calc(var(--h,0deg) - var(--mb,0deg)));transition:transform .6s ease;pointer-events:none}
+.pinw .dir::before{content:"";position:absolute;left:-10px;top:-38px;border:10px solid transparent;border-bottom:15px solid var(--c,#1b77a1);border-top:0;filter:drop-shadow(0 0 1.2px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 1px 2px #0006)}
+.mki:not(.moving) .dir{display:none}
+.homepin{width:38px;height:38px;border-radius:12px;background:#fff;border:2px solid #1b77a1;display:grid;place-items:center;font-size:20px;box-shadow:0 3px 10px #0005;animation:drop .5s var(--ease)}
+.homebig{font:600 40px Jost;line-height:1.05;margin:2px 0}
+.homecd{font:600 18px Jost;color:var(--brand)}
+.homecd.late{color:var(--red,#d92d20)}
+.etas{margin-top:10px;display:grid;gap:6px}
+.etas div{display:flex;justify-content:space-between;gap:10px;font-size:14px;border-top:1px solid var(--line);padding-top:6px}
+.etas .late{color:var(--red,#d92d20);font-weight:700}
 /* Karte flüssig halten: kein Live-Blur über der WebGL-Karte */
 nav,#vMap .pill,#vMap .glass,#vMap .fab button,#vMap .chip,#bCompass,#b3d{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 nav{background:color-mix(in srgb,var(--card) 97%,transparent)}
@@ -395,7 +417,7 @@ nav{background:color-mix(in srgb,var(--card) 97%,transparent)}
         <button id="bRoute" aria-label="Route planen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7"/></svg></button>
       </div>
       <button id="sosBtn" aria-label="SOS: 2 Sekunden gedrückt halten">SOS<small>halten</small></button>
-      <div id="gpsBar"><button class="pri hidden" id="bGps">GPS starten</button></div>
+      <div id="gpsBar"><button class="pri hidden" id="bGps">GPS starten</button><button class="pri hidden" id="bPocket">🌙 Taschenmodus</button></div>
       <div id="meetBar" class="hidden bar-bottom" style="display:flex;gap:10px;align-items:center;justify-content:space-between"><span id="pickText">Tippe auf die Karte, wo ihr euch trefft.</span><button id="meetCancel">Abbrechen</button></div>
       <div id="netBar" class="hidden pill" style="position:absolute;left:12px;right:76px;top:calc(env(safe-area-inset-top,0px) + 132px);z-index:500;font-size:14px"></div>
       <div id="routeBar" class="hidden bar-bottom">
@@ -423,6 +445,7 @@ nav{background:color-mix(in srgb,var(--card) 97%,transparent)}
       <div class="head"><div><h2><span class="hl" id="grpName">Gruppe</span></h2><div class="mute" id="grpArea"></div></div><button id="bInvite" class="hidden">Einladungslink</button></div>
       <div id="grpSos"></div>
       <div class="card hidden" id="meetCard"></div>
+      <div class="card hidden" id="homeCard"></div>
       <div class="card"><div id="members"></div></div>
       <div class="card">
         <div class="mute">Angemeldet als</div>
@@ -430,6 +453,8 @@ nav{background:color-mix(in srgb,var(--card) 97%,transparent)}
         <label>Deine Farbe auf der Karte</label>
         <div id="colors" style="display:flex;gap:8px;flex-wrap:wrap"></div>
         <label style="display:flex;align-items:center;gap:10px;color:var(--ink);margin-top:16px"><input type="checkbox" id="wake" style="width:22px;min-height:22px"> Bildschirm anlassen (GPS läuft weiter)</label>
+        <button id="bPocket2" style="margin-top:12px;width:100%">🌙 Taschenmodus starten</button>
+        <p class="mute" style="margin:6px 0 0;font-size:13px">Bildschirm wird schwarz, GPS sendet weiter – deine Gruppe sieht dich live. Handy nicht mit der Seitentaste sperren.</p>
       </div>
       <div class="row"><button id="bInstall">Als App installieren</button><button id="bLogout">Abmelden</button></div>
       <p class="mute">Beim Abmelden bleiben alle deine Daten gespeichert. Mit Vor- und Nachnamen kommst du jederzeit wieder rein.</p>
@@ -506,6 +531,10 @@ nav{background:color-mix(in srgb,var(--card) 97%,transparent)}
 
 <div id="modal" class="modal hidden"><div class="card"><h3 id="mTitle"></h3><p id="mText" style="margin:0"></p><div id="mBody"></div><div class="row" id="mBtns"></div></div></div>
 
+<div id="pocket" class="hidden" role="dialog" aria-label="Taschenmodus">
+  <div class="pk-in"><div id="pkClock">--:--</div><div id="pkInfo">GPS sendet</div><div id="pkHome"></div>
+  <div class="pk-hold"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" class="bg"/><circle cx="22" cy="22" r="19" id="pkRing"/></svg><span>2 Sekunden halten<br>zum Entsperren</span></div></div>
+</div>
 <script src="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.js" integrity="sha384-X6kbdejl82fAIaiA17OIV7LfhWyT6rQvwuUjE6h1+vcrMM+DMjVkzy6lgHDrNksF" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script>
@@ -513,7 +542,7 @@ nav{background:color-mix(in srgb,var(--card) 97%,transparent)}
 const SB_URL='https://axnjpxbvdlwxsqbeurhu.supabase.co';
 const SB_KEY='sb_publishable_n8MxlE6MwcEuGFes45rx-w_h4s63mzd';
 const sb=supabase.createClient(SB_URL,SB_KEY);
-const AREAS={rittisberg:{name:'Rittisberg',sub:'Ramsau am Dachstein',center:[47.4205,13.6195]},karkogel:{name:'Karkogel',sub:'Abtenau',center:[47.5545,13.3556]}};
+const AREAS={rittisberg:{name:'Rittisberg',sub:'Ramsau am Dachstein',center:[47.4205,13.6195],tal:[47.4224,13.6237]},karkogel:{name:'Karkogel',sub:'Abtenau',center:[47.5545,13.3556],tal:[47.5558,13.3503]}};
 const COLORS=['#d7263d','#1f6feb','#1a9b5a','#f08c00','#8e44ad','#00a3a3','#e84393','#2d3436'];
 const DIFF={easy:['#1f6feb','Blau','leicht'],intermediate:['#d7263d','Rot','mittel'],advanced:['#111111','Schwarz','schwer']};
 const ROLE={admin:'Admin',leader:'Teamleiter',member:'Mitglied'};
@@ -551,7 +580,7 @@ function whereText(ll){if(!ll)return'unbekannt';const f=nearest(ll);if(f)return 
 const myGroup=()=>person&&groups[person.group_id];
 const viewGroup=()=>groups[viewGid];
 const canSeeSpeed=pid=>isAdmin||pid===person?.id;
-const ERR={NAME_MISSING:'Bitte Vor- und Nachnamen eingeben.',CODE_WRONG:'Dieser Code stimmt nicht.',CODE_NEEDED_ADMIN:'Dieser Name gehört einem Admin. Bitte den Admin-Code eingeben.',CODE_NEEDED_LEADER:'Dieser Name gehört einem Teamleiter. Bitte den Teamleiter-Code eingeben.',INVITE_WRONG:'Dieser Einladungslink gilt nicht mehr. Frag deinen Teamleiter nach einem neuen.',NOT_ADMIN:'Nur für Admins.',SELF_DEMOTE:'Du kannst dir die Admin-Rolle nicht selbst wegnehmen.',SELF_DELETE:'Du kannst dich nicht selbst löschen.',CODE_WEAK:'Codes brauchen mindestens 6 Zeichen und müssen verschieden sein.',NOT_ALLOWED:'Dafür hast du keine Berechtigung.',NO_GROUP:'Du bist in keiner Gruppe.'};
+const ERR={BAD_TIME:'Bitte eine Uhrzeit in den nächsten 24 Stunden wählen.',NAME_MISSING:'Bitte Vor- und Nachnamen eingeben.',CODE_WRONG:'Dieser Code stimmt nicht.',CODE_NEEDED_ADMIN:'Dieser Name gehört einem Admin. Bitte den Admin-Code eingeben.',CODE_NEEDED_LEADER:'Dieser Name gehört einem Teamleiter. Bitte den Teamleiter-Code eingeben.',INVITE_WRONG:'Dieser Einladungslink gilt nicht mehr. Frag deinen Teamleiter nach einem neuen.',NOT_ADMIN:'Nur für Admins.',SELF_DEMOTE:'Du kannst dir die Admin-Rolle nicht selbst wegnehmen.',SELF_DELETE:'Du kannst dich nicht selbst löschen.',CODE_WEAK:'Codes brauchen mindestens 6 Zeichen und müssen verschieden sein.',NOT_ALLOWED:'Dafür hast du keine Berechtigung.',NO_GROUP:'Du bist in keiner Gruppe.'};
 const errText=e=>{const m=e?.message||String(e);for(const k in ERR)if(m.includes(k))return ERR[k];if(/duplicate|unique/i.test(m))return'Diesen Namen gibt es schon.';if(/fetch|network/i.test(m))return'Keine Verbindung. Versuch es gleich nochmal.';return m};
 
 /* ---------- install ---------- */
@@ -654,7 +683,7 @@ async function loadRuns(){const since=dayStart().toISOString();const[a,b]=await 
 function subscribe(){
   if(channel)sb.removeChannel(channel);
   channel=sb.channel('all-'+person.id)
-    .on('postgres_changes',{event:'*',schema:'public',table:'positions'},pl=>{const p=pl.new;if(!p?.person_id)return;positions[p.person_id]=p;addTrail(p.person_id,[p.lat,p.lng]);renderMarkers();renderGroupTab();if(isAdmin)renderAdminSoon()})
+    .on('postgres_changes',{event:'*',schema:'public',table:'positions'},pl=>{const p=pl.new;if(!p?.person_id)return;trackHeading(p);positions[p.person_id]=p;addTrail(p.person_id,[p.lat,p.lng]);renderMarkers();renderGroupTab();if(isAdmin)renderAdminSoon()})
     .on('postgres_changes',{event:'*',schema:'public',table:'speeds'},pl=>{const p=pl.new;if(p?.person_id){speeds[p.person_id]=p;renderGroupTabSoon()}})
     .on('postgres_changes',{event:'*',schema:'public',table:'people'},pl=>{onPeople(pl)})
     .on('postgres_changes',{event:'*',schema:'public',table:'groups'},pl=>{onGroups(pl)})
@@ -703,10 +732,10 @@ function onAlert(pl){
 }
 let rq=0;function renderGroupTabSoon(){clearTimeout(rq);rq=setTimeout(()=>{renderGroupTab();renderMarkers()},300)}
 let ra=0;function renderAdminSoon(){clearTimeout(ra);ra=setTimeout(renderAdmin,800)}
-function renderAll(){renderReports();renderMarkers();renderGroupTab();renderMessages();renderStats();renderMeet();if(isAdmin)renderAdmin();$('adminDot').classList.toggle('hidden',!Object.keys(alerts).length)}
-setInterval(()=>{if(person&&!$('app').classList.contains('hidden')){renderGroupTab();renderMarkers();renderMeet();renderReports()}},15000);
+function renderAll(){renderReports();renderMarkers();renderGroupTab();renderMessages();renderStats();renderMeet();renderHome();if(isAdmin)renderAdmin();$('adminDot').classList.toggle('hidden',!Object.keys(alerts).length)}
+setInterval(()=>{if(person&&!$('app').classList.contains('hidden')){renderGroupTab();renderMarkers();renderMeet();renderReports();renderHome();checkHome()}},15000);
 setInterval(async()=>{if(person&&document.visibilityState==='visible'&&navigator.onLine){await loadAll();renderAll()}},60000);
-document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'&&person){await loadAll();renderAll();if(wakeLock===null&&$('wake').checked)reqWake()}});
+document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'&&person){await loadAll();renderAll();if(wakeLock===null&&($('wake').checked||pocket))reqWake()}});
 
 /* tabs */
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.v));
@@ -732,7 +761,7 @@ const BASES={
 };
 let baseKey='std',dem3d=store.get('map3d')!==false;
 const ov={pisten:EMPTY,trails:EMPTY,acc:EMPTY,flash:EMPTY,route:EMPTY};
-function setSrc(k,data){ov[k]=data;const src=map&&map.getSource&&map.getSource(k);if(src)src.setData(data)}
+function setSrc(k,data){ov[k]=data;if(pocket)return;const src=map&&map.getSource&&map.getSource(k);if(src)src.setData(data)}
 function go(ll,z){if(!map)return;map.easeTo({center:LL(ll),zoom:z??map.getZoom(),duration:800})}
 function fitTo(pts,pad=50,maxZoom=17){if(!map||!pts.length)return;const b=new maplibregl.LngLatBounds();pts.forEach(p=>b.extend(LL(p)));map.fitBounds(b,{padding:pad,maxZoom,bearing:map.getBearing(),pitch:map.getPitch(),duration:900})}
 let pop=null;
@@ -743,13 +772,18 @@ function openPop(ll,html,off){closePop();pop=new maplibregl.Popup({offset:off||2
 /* Marker = HTML-Element auf der Karte (bleibt aufrecht, steht auf dem 3D-Gelände) */
 function Mk(ll,html,o={}){const el=document.createElement('div');el.className='mk';const inner=document.createElement('div');inner.className='mki';inner.innerHTML=html;el.appendChild(inner);if(o.z)el.style.zIndex=o.z;
   const m=new maplibregl.Marker({element:el,anchor:o.anchor||'center',offset:o.offset||[0,0],rotationAlignment:o.align||'viewport',pitchAlignment:o.align||'viewport'}).setLngLat(LL(ll)).addTo(map);
-  const w={m,el,ll,tipText:null,
-    setLatLng(p){w.ll=p;m.setLngLat(LL(p));return w},
+  const w={m,el,inner,ll,tipText:null,_cur:LL(ll),
+    setLatLng(p,anim){const to=LL(p);if(anim&&w._to&&w._to[0]===to[0]&&w._to[1]===to[1])return w;w._to=to;cancelAnimationFrame(w._raf);
+      if(!anim||!w._cur||Math.abs(w._cur[0]-to[0])+Math.abs(w._cur[1]-to[1])>0.02){w._cur=to;w.ll=p;m.setLngLat(to);w._t=performance.now();return w}
+      /* sanft gleiten bis zur nächsten erwarteten Position (wie bei Apple „Wo ist?“) */
+      const from=w._cur.slice(),now=performance.now(),gap=w._t?now-w._t:3000,dur=Math.max(700,Math.min(4500,gap*0.95));w._t=now;w.ll=p;
+      const step=t=>{const k=Math.min(1,(t-now)/dur),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;w._cur=[from[0]+(to[0]-from[0])*e,from[1]+(to[1]-from[1])*e];m.setLngLat(w._cur);if(k<1)w._raf=requestAnimationFrame(step)};
+      w._raf=requestAnimationFrame(step);return w},
     setHtml(h){if(w._h!==h){inner.innerHTML=h;w._h=h}return w},
     setOpacity(x){inner.style.opacity=x;return w},
     tip(t){w.tipText=t;return w},
     open(){if(w.tipText)openPop(w.ll,w.tipText,o.popOff);return w},
-    remove(){m.remove()}};
+    remove(){cancelAnimationFrame(w._raf);m.remove()}};
   w._h=html;
   if(o.passive)el.style.pointerEvents='none';
   else el.addEventListener('click',ev=>{ev.stopPropagation();if(o.onClick)o.onClick();else w.open()});
@@ -787,9 +821,9 @@ let heading=null,headSrc=null,follow=false,headMarker=null,orientOn=false,lastHe
 const canRotate=()=>!!map;
 function bearingDeg(){return map?map.getBearing():0}
 const isNorth=()=>Math.abs(((bearingDeg()%360)+540)%360-180)<1;
-function updateCompass(){$('needle').style.transform='rotate('+(-bearingDeg())+'deg)';$('bCompass').style.opacity=(!follow&&isNorth())?.85:1}
+function updateCompass(){$('map').style.setProperty('--mb',bearingDeg()+'deg');$('needle').style.transform='rotate('+(-bearingDeg())+'deg)';$('bCompass').style.opacity=(!follow&&isNorth())?.85:1}
 function drawHead(){if(heading==null||!myPos||!map){if(headMarker){headMarker.remove();headMarker=null}return}
-  if(!headMarker)headMarker=Mk(myPos,'<div class="headcone"></div>',{z:5,passive:true,align:'map'});else headMarker.setLatLng(myPos);
+  if(!headMarker)headMarker=Mk(myPos,'<div class="headcone"></div>',{z:5,passive:true,align:'map'});else headMarker.setLatLng(myPos,true);
   headMarker.m.setRotation(heading)}
 function setHeading(h,src){if(h==null||isNaN(h))return;
   /* beim Fahren gewinnt die GPS-Richtung, das Handy steckt dann meist in der Jacke */
@@ -912,7 +946,11 @@ function renderPisteList(){
   $('pisteList').querySelectorAll('.pst').forEach(b=>b.onclick=()=>{const it=items[b.dataset.i];$('pisteSheet').classList.add('hidden');fitTo(it.fs.flatMap(f=>f.geometry.coordinates.map(c=>[c[1],c[0]])),60,17);flash(it.fs)});
 }
 function flash(fs){setSrc('flash',FC(fs.map(f=>({type:'Feature',properties:{},geometry:{type:'LineString',coordinates:f.geometry.coordinates}}))));clearTimeout(flash._t);flash._t=setTimeout(()=>setSrc('flash',EMPTY),2500)}
-function pinIcon(p,isMe,isSos){return '<div class="pin'+(isMe?' me':'')+(isSos?' sos':'')+'" style="background:'+esc(p.color)+'">'+initials(p)+'</div>'}
+function pinIcon(p,isMe,isSos){const pin='<div class="pin'+(isMe?' me':'')+(isSos?' sos':'')+'" style="background:'+esc(p.color)+'">'+initials(p)+'</div>';return isMe?pin:'<div class="pinw" style="--c:'+esc(p.color)+'"><i class="dir"></i>'+pin+'</div>'}
+var heads={};
+function brg(a,b){const r=Math.PI/180,y=Math.sin((b[1]-a[1])*r)*Math.cos(b[0]*r),x=Math.cos(a[0]*r)*Math.sin(b[0]*r)-Math.sin(a[0]*r)*Math.cos(b[0]*r)*Math.cos((b[1]-a[1])*r);return(Math.atan2(y,x)/r+360)%360}
+function trackHeading(p){const o=positions[p.person_id];if(!o)return;const a=[o.lat,o.lng],b=[p.lat,p.lng];if(dist(a,b)>6)heads[p.person_id]={h:brg(a,b),t:Date.now()}}
+function setDir(w,p){const hd=heads[p.id],moving=!!hd&&Date.now()-hd.t<45000&&(speeds[p.id]?.kmh??3)>1.5;w.inner.classList.toggle('moving',moving);if(hd)w.inner.style.setProperty('--h',hd.h+'deg')}
 const sosOf=pid=>Object.values(alerts).find(a=>a.person_id===pid);
 function visiblePeople(){return Object.values(people).filter(p=>isAdmin||p.group_id===person.group_id)}
 function renderMarkers(){
@@ -921,7 +959,7 @@ function renderMarkers(){
   for(const p of visiblePeople()){
     const pos=positions[p.id];if(!pos||p.id===person.id)continue;seen.add(p.id);
     const ll=[pos.lat,pos.lng],old=Date.now()-new Date(pos.updated_at)>10*60e3,icon=pinIcon(p,false,!!sosOf(p.id));
-    if(!markers[p.id])markers[p.id]=Mk(ll,icon,{z:10});else markers[p.id].setLatLng(ll).setHtml(icon);
+    if(!markers[p.id])markers[p.id]=Mk(ll,icon,{z:10});else markers[p.id].setLatLng(ll,true).setHtml(icon);setDir(markers[p.id],p);
     markers[p.id].setOpacity(old?.5:1);
     const sp=canSeeSpeed(p.id)&&speeds[p.id]?' · '+Math.round(speeds[p.id].kmh)+' km/h':'';
     const gname=isAdmin&&groups[p.group_id]?' · '+groups[p.group_id].name:'';
@@ -951,8 +989,8 @@ function startGps(){
   if(!('geolocation'in navigator)){toast('Dein Gerät kann keinen Standort liefern.');return}
   if(watchId!==null)return;
   if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission!=='function')startOrient();
-  watchId=navigator.geolocation.watchPosition(onPos,err=>{$('hWhere').textContent='GPS aus';$('hSub').textContent=err.code===1?'Standort im Browser erlauben':'Kein Signal';$('bGps').classList.remove('hidden');navigator.geolocation.clearWatch(watchId);watchId=null},{enableHighAccuracy:true,maximumAge:2000,timeout:30000});
-  $('bGps').classList.add('hidden');
+  watchId=navigator.geolocation.watchPosition(onPos,err=>{$('hWhere').textContent='GPS aus';$('hSub').textContent=err.code===1?'Standort im Browser erlauben':'Kein Signal';$('bGps').classList.remove('hidden');$('bPocket').classList.add('hidden');navigator.geolocation.clearWatch(watchId);watchId=null},{enableHighAccuracy:true,maximumAge:2000,timeout:30000});
+  $('bGps').classList.add('hidden');$('bPocket').classList.remove('hidden');
 }
 function stopGps(){if(watchId!==null)navigator.geolocation.clearWatch(watchId);watchId=null}
 $('bGps').onclick=()=>startGps();
@@ -964,7 +1002,7 @@ function onPos(p){
   if(prev){const dt=(t-prev.t)/1000;if(dt>0&&kmh===null)kmh=dist(prev.ll,ll)/dt*3.6}
   kmh=Math.max(0,Math.min(kmh||0,160));myKmh=kmh;myPos=ll;myPosAt=Date.now();
   $('hSpeed').textContent=Math.round(kmh);$('hWhere').textContent=whereText(ll);$('hSub').textContent=(c.altitude!=null?Math.round(c.altitude)+' m · ':'')+'± '+Math.round(c.accuracy)+' m';
-  if(map){if(!meMarker)meMarker=Mk(ll,pinIcon(person,true),{z:20}).tip('<b>Du</b>');else meMarker.setLatLng(ll);setSrc('acc',circleFC(ll,Math.min(c.accuracy||0,300)))}
+  if(map){if(!meMarker)meMarker=Mk(ll,pinIcon(person,true),{z:20}).tip('<b>Du</b>');else meMarker.setLatLng(ll,true);setSrc('acc',circleFC(ll,Math.min(c.accuracy||0,300)))}
   addTrail(person.id,ll);
   if(c.heading!=null&&!isNaN(c.heading)&&kmh>5)setHeading(c.heading,'gps');else drawHead();
   if(firstFix){firstFix=false;for(const[k,a]of Object.entries(AREAS))if(dist(ll,a.center)<5000){if(k!==area)setArea(k,false);go(ll,16)}}
@@ -1056,6 +1094,7 @@ function renderMessages(){
     const time='<div class="t">'+(m.pending?'wartet auf Empfang':hhmm(m.created_at))+'</div>';
     if(m.kind==='sos')return '<div class="msg sos"><b>SOS von '+esc(fullName(p))+'</b><div>'+esc(m.body||'braucht Hilfe!')+'</div>'+(m.lat?'<button data-at="'+i+'">Auf Karte zeigen</button>':'')+time+'</div>';
     if(m.kind==='ok')return '<div class="msg okk">'+head+'<div>'+esc(String(m.body).startsWith('resolved:')?'SOS aufgehoben, alles okay.':m.body)+'</div>'+time+'</div>';
+    if(m.kind==='home')return '<div class="msg okk">'+head+'<div><b>🏠 '+esc(m.body)+'</b></div>'+time+'</div>';
     if(m.kind==='meet')return '<div class="msg okk">'+head+'<div><b>Treffpunkt:</b> '+esc(m.body)+'</div>'+(m.lat?'<button data-at="'+i+'">Auf Karte zeigen</button>':'')+time+'</div>';
     if(m.kind==='route')return '<div class="msg route'+(mine?' me':'')+'">'+head+'<b>Routenvorschlag</b><ol>'+(m.route||[]).map(r=>'<li>'+esc(r.n)+'</li>').join('')+'</ol><button data-route="'+i+'">Auf Karte zeigen</button>'+time+'</div>';
     return '<div class="msg'+(mine?' me':'')+'">'+head+'<div>'+esc(m.body)+'</div>'+time+'</div>'}).join('')||'<p class="mute">'+(chan==='group'?'Noch keine Nachrichten. Schreibt euch hier oder schickt eine Route von der Karte.':chan==='leaders'?'Hier schreiben nur Teamleiter und Admins miteinander.':'Hier schreiben nur Admins miteinander.')+'</p>';
@@ -1095,7 +1134,7 @@ function sosCard(a){const p=people[a.person_id]||{first_name:'?',last_name:''},l
   return '<div class="card sosc"><b style="color:var(--red)">SOS · '+esc(fullName(p))+'</b>'+(isAdmin?' <span class="mute">'+esc(groups[a.group_id]?.name||'ohne Gruppe')+'</span>':'')+'<div>'+esc(a.reason||'')+'</div><div class="mute">'+hhmm(a.created_at)+' · '+ago(a.created_at)+(ll&&myPos?' · '+fmtDist(dist(myPos,ll))+' entfernt':'')+'</div><div class="row" style="margin-top:8px">'+(ll?'<button class="sm pri" data-go="'+a.id+'">Auf Karte</button>':'')+(can?'<button class="sm" data-res="'+a.id+'">Erledigt</button>':'')+'</div></div>'}
 function bindSos(box){box.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const a=alerts[b.dataset.go];tab('vMap');go([a.lat,a.lng],17)});box.querySelectorAll('[data-res]').forEach(b=>b.onclick=async()=>{const v=await ask('SOS erledigt?','Der Alarm wird für alle beendet.',[['Ja, erledigt','y','pri'],['Abbrechen',null]]);if(v)resolveSos(+b.dataset.res)})}
 let curAlert=null,beepCtx=null,beepInt=null,beepStop=null;
-function sosAlert(a){curAlert=a;const p=people[a.person_id]||{first_name:'Jemand',last_name:''};
+function sosAlert(a){if(pocket)pocketOff();curAlert=a;const p=people[a.person_id]||{first_name:'Jemand',last_name:''};
   $('sosText').textContent=fullName(p)+(isAdmin&&groups[a.group_id]?' ('+groups[a.group_id].name+')':'')+': '+(a.reason||'braucht Hilfe!');
   $('sosDist').textContent=a.lat!=null&&myPos?fmtDist(dist(myPos,[a.lat,a.lng]))+' entfernt, Richtung '+bearing(myPos,[a.lat,a.lng]):a.lat!=null?'Standort ist auf der Karte.':'Kein Standort mitgeschickt.';
   $('sosAlert').classList.remove('hidden');vib([500,200,500,200,500]);
@@ -1121,6 +1160,72 @@ function renderMeet(){
   meetMarker=Mk(ll,FLAG,{z:12,anchor:'bottom-left',offset:[-8,2],popOff:[0,-36]}).tip('<b>Treffpunkt</b><br>'+esc(g.meet_label||''));
   $('meetCard').innerHTML='<div class="mute">Treffpunkt'+(by?' von '+esc(fullName(by)):'')+(g.meet_at?' · '+hhmm(g.meet_at):'')+'</div><h3 style="font-size:28px;margin:2px 0 4px">'+esc(g.meet_label||'Treffpunkt')+'</h3><div class="mute">'+(myPos?fmtDist(dist(myPos,ll))+' von dir, Richtung '+bearing(myPos,ll):'')+'</div><div class="row" style="margin-top:10px"><button class="pri" id="meetShow">Auf Karte zeigen</button>'+(g.id===person.group_id?'<button id="meetClear">Entfernen</button>':'')+'</div>';
   $('meetShow').onclick=()=>{tab('vMap');go(ll,17);meetMarker.open()};if($('meetClear'))$('meetClear').onclick=async()=>{const{error}=await sb.rpc('set_meet',{lat:null,lng:null,label:null});if(error){toast(errText(error));return}Object.assign(groups[person.group_id],{meet_lat:null,meet_lng:null,meet_label:null});renderMeet()}}
+
+/* ---------- Taschenmodus: schwarzer Bildschirm, GPS sendet weiter ---------- */
+var pocket=false,pkTimer=null,pkHoldT=null;
+async function pocketOn(){
+  if(!('geolocation'in navigator)){toast('Dein Gerät kann keinen Standort liefern.');return}
+  startGps();pocket=true;$('pocket').classList.remove('hidden');$('map').style.visibility='hidden';
+  if(!wakeLock&&'wakeLock'in navigator)await reqWake();
+  if(!('wakeLock'in navigator))toast('Achtung: Dein Browser kann den Bildschirm nicht wach halten. Stell die automatische Sperre in den Einstellungen länger.',7000);
+  vib(40);pkTick();clearInterval(pkTimer);pkTimer=setInterval(pkTick,5000)}
+function pocketOff(){if(!pocket)return;pocket=false;clearInterval(pkTimer);$('pocket').classList.add('hidden');$('pocket').classList.remove('holding');$('map').style.visibility='';
+  if(wakeLock&&!$('wake').checked){wakeLock.release();wakeLock=null}
+  for(const k in ov)setSrc(k,ov[k]);if(map)setTimeout(()=>map.resize(),50);vib(30)}
+function pkTick(){const d=new Date();$('pkClock').textContent=d.toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit'});
+  const ago=lastSent?Math.round((Date.now()-lastSent)/1000):null;
+  $('pkInfo').innerHTML=watchId===null?'GPS aus – bitte entsperren und GPS erlauben':ago!=null&&ago<30?'<b>●</b> Live – Position vor '+ago+' s gesendet':'Suche GPS-Signal …';
+  const g=myGroup();$('pkHome').textContent=g&&g.home_at?'🏠 Heimfahrt '+hhmm(g.home_at)+' · '+cdText(new Date(g.home_at)-Date.now()):'';
+  checkHome()}
+['bPocket','bPocket2'].forEach(id=>$(id).onclick=pocketOn);
+(()=>{const el=$('pocket');const start=e=>{e.preventDefault();el.classList.add('holding');clearTimeout(pkHoldT);pkHoldT=setTimeout(()=>{pocketOff();toast('Taschenmodus beendet.')},2000)};
+  const stop=()=>{el.classList.remove('holding');clearTimeout(pkHoldT)};
+  el.addEventListener('pointerdown',start);el.addEventListener('pointerup',stop);el.addEventListener('pointercancel',stop);el.addEventListener('pointerleave',stop);el.addEventListener('contextmenu',e=>e.preventDefault())})();
+
+/* ---------- Heimfahrt: Uhrzeit, Countdown, Erinnerung, Ankunftszeit ---------- */
+var homeMarker=null;
+function cdText(ms){const m=Math.round(ms/60000);if(m>=60)return'in '+Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')+' min';if(m>0)return'in '+m+' min';if(m===0)return'jetzt';return'seit '+(-m)+' min'}
+/* grobe Schätzung: Weg auf der Piste ~1,5× Luftlinie, im Schnitt ~18 km/h, +2 min */
+function etaTal(ll,g){const t=AREAS[g.area]?.tal;if(!t||!ll)return null;const d=dist(ll,t);return d<150?0:Math.round(d*1.5/300+2)}
+function canSetHome(g){return g&&(isAdmin||(person.role==='leader'&&g.id===person.group_id))}
+function renderHome(){
+  const box=$('homeCard');if(!box||!person)return;const g=viewGroup()||myGroup();
+  if(homeMarker){homeMarker.remove();homeMarker=null}
+  if(!g){box.classList.add('hidden');return}
+  const can=canSetHome(g);
+  if(!g.home_at){box.classList.toggle('hidden',!can);if(can){box.innerHTML='<div class="mute">Heimfahrt</div><p style="margin:4px 0 10px">Leg fest, wann ihr nach Hause fahrt. Alle bekommen einen Countdown und 15 Minuten vorher eine Erinnerung.</p><button class="pri" id="homeSet" style="width:100%">🏠 Heimfahrt festlegen</button>';$('homeSet').onclick=()=>askHome(g)}return}
+  box.classList.remove('hidden');
+  const at=new Date(g.home_at),left=at-Date.now(),by=people[g.home_by],tal=AREAS[g.area].tal;
+  const mates=Object.values(people).filter(p=>p.group_id===g.id);
+  const rows=mates.map(p=>{const isMe=p.id===person.id,pos=isMe?(myPos&&{lat:myPos[0],lng:myPos[1],updated_at:new Date().toISOString()}):positions[p.id];
+    const fresh=pos&&Date.now()-new Date(pos.updated_at)<15*60e3;const eta=fresh?etaTal([pos.lat,pos.lng],g):null;
+    const late=eta!=null&&left>0&&eta*60000>left;
+    return{p,isMe,eta,late,txt:eta==null?'<span class="mute">kein Standort</span>':eta===0?'schon unten ✓':'ca. '+eta+' min'+(late?' – zu spät!':'')}}).sort((a,b)=>(b.isMe-a.isMe)||((b.eta??-1)-(a.eta??-1)));
+  const me=rows.find(r=>r.isMe);let tip='';
+  if(me&&me.eta>0&&left>0){const go=new Date(at-me.eta*60000);tip='<p style="margin:8px 0 0"><b>Du brauchst ca. '+me.eta+' min zur Talstation</b> – fahr spätestens um '+hhmm(go.toISOString())+' los.</p>'}
+  const anyLate=rows.some(r=>r.late);
+  box.innerHTML='<div class="mute">🏠 Heimfahrt'+(by?' · festgelegt von '+esc(fullName(by)):'')+'</div><div class="homebig">'+hhmm(g.home_at)+' Uhr</div><div class="homecd'+(left<=15*60e3?' late':'')+'">'+cdText(left)+'</div>'+tip+
+    (anyLate?'<p style="margin:8px 0 0;color:var(--red,#d92d20)"><b>Achtung:</b> nicht alle schaffen es rechtzeitig zur Talstation.</p>':'')+
+    '<div class="etas">'+rows.map(r=>'<div class="'+(r.late?'late':'')+'"><span>'+esc(fullName(r.p))+(r.isMe?' (du)':'')+'</span><span>'+r.txt+'</span></div>').join('')+'</div>'+
+    '<div class="row" style="margin-top:12px"><button id="homeMap">Talstation zeigen</button>'+(can?'<button id="homeEdit">Ändern</button><button id="homeClear">Entfernen</button>':'')+'</div>';
+  if(map&&g.area===area)homeMarker=Mk(tal,'<div class="homepin">🏠</div>',{z:9}).tip('<b>Talstation</b><br>Heimfahrt um '+hhmm(g.home_at)+' Uhr');
+  $('homeMap').onclick=()=>{if(g.area!==area)setArea(g.area,false);tab('vMap');go(tal,16);setTimeout(()=>homeMarker?.open(),900)};
+  if(can){$('homeEdit').onclick=()=>askHome(g);$('homeClear').onclick=async()=>{const{error}=await sb.rpc('set_home',{gid:g.id,at:null});if(error){toast(errText(error));return}Object.assign(groups[g.id],{home_at:null,home_by:null});renderHome();toast('Heimfahrt entfernt.')}}
+}
+async function askHome(g){
+  const d=new Date(g.home_at||Date.now()+2*3600e3);if(!g.home_at){d.setMinutes(Math.ceil(d.getMinutes()/15)*15,0,0)}
+  const val=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+  const r=await ask('Heimfahrt festlegen','Alle in „'+g.name+'“ sehen die Uhrzeit, einen Countdown und bekommen 15 Minuten vorher eine Erinnerung.',[['Speichern','y','pri'],['Abbrechen',null]],'<label for="hTime">Uhrzeit</label><input id="hTime" type="time" value="'+val+'" step="300">');
+  if(!r||!r.vals.hTime)return;const[hh,mm]=r.vals.hTime.split(':').map(Number);const at=new Date();at.setHours(hh,mm,0,0);if(at<Date.now()-3600e3)at.setDate(at.getDate()+1);
+  const{error}=await sb.rpc('set_home',{gid:g.id,at:at.toISOString()});if(error){toast(errText(error));return}
+  Object.assign(groups[g.id],{home_at:at.toISOString(),home_by:person.id});renderHome();
+  send({t:'messages',row:{group_id:g.id,person_id:person.id,kind:'home',body:'Heimfahrt um '+hhmm(at.toISOString())+' Uhr – Treffpunkt Talstation'}});toast('Heimfahrt um '+hhmm(at.toISOString())+' Uhr festgelegt.')}
+function checkHome(){const g=myGroup();if(!g||!g.home_at)return;const left=new Date(g.home_at)-Date.now(),key=g.id+'|'+g.home_at,done=store.get('homeRem')||{};
+  const hit=(k,msg)=>{if(done[k])return;done[k]=1;store.set('homeRem',done);if(pocket)pocketOff();toast(msg,9000);vib([300,150,300,150,300]);try{beepCtx=beepCtx||new AudioContext();const o=beepCtx.createOscillator(),gg=beepCtx.createGain();o.frequency.value=660;o.connect(gg);gg.connect(beepCtx.destination);gg.gain.value=.2;o.start();o.stop(beepCtx.currentTime+.5)}catch{}};
+  const eta=myPos?etaTal(myPos,g):null;
+  if(left<=0&&left>-30*60e3)hit(key+'|0','🏠 Zeit für die Heimfahrt! Treffpunkt Talstation.');
+  else if(left<=15*60e3&&left>0)hit(key+'|15','🏠 In '+Math.max(1,Math.round(left/60000))+' min ist Heimfahrt'+(eta?' – du brauchst ca. '+eta+' min zur Talstation.':'.'));
+  else if(eta&&left>0&&left<=(eta+5)*60000)hit(key+'|go','🏠 Langsam losfahren: du brauchst ca. '+eta+' min bis zur Talstation.')}
 
 /* ---------- trails ---------- */
 function addTrail(id,ll){const t=Date.now(),a=trails[id]||(trails[id]=[]);const lastP=a[a.length-1];if(!lastP||dist(lastP,ll)>8)a.push([ll[0],ll[1],t]);while(a.length&&t-a[0][2]>10*60e3)a.shift();drawTrail(id)}
