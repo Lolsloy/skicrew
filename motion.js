@@ -4,36 +4,45 @@
 (function(root){
 const len=v=>Math.hypot(v[0],v[1],v[2]),dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
 class SkiMotion{
-  constructor(o={}){this.onFall=o.onFall||(()=>{});this.onTurn=o.onTurn||(()=>{});this.g=null;this.kmh=0;this.speeds=[];this.lastT=0;this.imp=null;this.win=[];this.turns=[];this.falls=[];this.yaw=0;this.cur=null;this.vib=0;this.hp=0;this.coolUntil=0;this.gyro=false;this.ll=null}
+  constructor(o={}){this.onFall=o.onFall||(()=>{});this.onTurn=o.onTurn||(()=>{});this.onStill=o.onStill||(()=>{});this.stillMs=o.stillMs||8*60e3;this.watch=null;this.mAvg=1;this.g=null;this.kmh=0;this.speeds=[];this.lastT=0;this.imp=null;this.turns=[];this.falls=[];this.yaw=0;this.cur=null;this.vib=0;this.hp=0;this.coolUntil=0;this.gyro=false;this.ll=null}
   gps(kmh,t,ll){this.kmh=kmh;this.ll=ll||this.ll;this.speeds.push([t,kmh]);while(this.speeds.length&&t-this.speeds[0][0]>20000)this.speeds.shift()}
   maxSpeed(t,ms){let m=0;for(const[a,k]of this.speeds)if(a>=t-ms&&a<=t)m=Math.max(m,k);return m}
   sample(a,w,t){
     if(!a||a[0]==null)return;
-    let dt=(t-this.lastT)/1000;if(!(dt>0))return;if(dt>1){this.g=null;this.cur=null;dt=.02}this.lastT=t;
+    let dt=(t-this.lastT)/1000;if(!(dt>0))return;const gap=dt>5;if(dt>1){this.g=null;this.cur=null;dt=.02}this.lastT=t;
     if(!this.g)this.g=a.slice();
     const m=len(a)/9.81,k=Math.min(1,dt/.6);
     // Schwerkraft träge nachführen; harte Stöße dabei kaum mitnehmen
     const kk=m>1.8||m<.4?k*.15:k;for(let i=0;i<3;i++)this.g[i]+=(a[i]-this.g[i])*kk;
     this.hp+=(Math.abs(m-1)-this.hp)*Math.min(1,dt/.5);
-    this._fall(m,t);
+    this._fall(m,t);this._watch(m,w,t,dt,gap);
     if(w&&w[0]!=null){this.gyro=true;this._turn(w,t,dt)}
   }
-  /* Sturz: Fahrt -> harter Schlag -> Lage des Handys deutlich anders -> längere Zeit völlig still */
+  /* Sturz: Fahrt -> harter Schlag -> gleich danach liegt das Handy deutlich anders -> kaum noch Tempo.
+     Jeder Sturz wird nur vermerkt (onFall), ein Alarm entsteht daraus erst über _watch. */
   _fall(m,t){
-    this.win.push([t,m]);while(t-this.win[0][0]>8000)this.win.shift();
     if(!this.imp){(this.pre=this.pre||[]).push([t,this.g.slice()]);while(t-this.pre[0][0]>1500)this.pre.shift()}
     if(t>this.coolUntil&&m>=3&&this.maxSpeed(t,8000)>=10){
-      if(!this.imp||m>this.imp.m)this.imp={t:this.imp?this.imp.t:t,m,g:this.imp?this.imp.g:(this.pre?.[0]?.[1]||this.g).slice(),v:this.maxSpeed(t,8000),ll:this.ll};
+      if(!this.imp){const c=this.cur,l=this.turns[this.turns.length-1];
+        this.imp={t,m,g:(this.pre?.[0]?.[1]||this.g).slice(),v:this.maxSpeed(t,8000),ll:this.ll,
+          turn:c&&c.ang>12?{s:c.s>0?'L':'R',d:(t-c.t0)/1000,ang:c.ang,peak:c.peak,sh:c.sh/c.n,v0:c.v0,v1:c.vmin}:l&&t-l.t-l.d*1000<1500?l:null}}
+      else if(m>this.imp.m)this.imp.m=m;
     }
-    const I=this.imp;if(!I)return;const age=t-I.t;
-    if(age<2500)return;
+    const I=this.imp;if(!I)return;const age=t-I.t;if(age<800)return;
     const c=dot(I.g,this.g)/(len(I.g)*len(this.g)||1),tilt=Math.acos(Math.max(-1,Math.min(1,c)))*180/Math.PI;
-    if(this.kmh>8&&age>3000){this.imp=null;return}                       // fährt normal weiter
-    const w=this.win.filter(x=>x[0]>Math.max(I.t+1500,t-6000));let mean=0,sd=0;for(const x of w)mean+=x[1];mean/=w.length;for(const x of w)sd+=(x[1]-mean)**2;sd=Math.sqrt(sd/w.length);
-    const span=t-w[0][0];
-    if(!I.tumble&&tilt>45)I.tumble=true;
-    if(span>=5900&&sd<.10&&this.kmh<3&&(tilt>45||(I.tumble&&I.m>4)||I.m>=6)){const f={t:I.t,g:Math.round(I.m*10)/10,kmh:Math.round(I.v),ll:I.ll,still:true};this.falls.push(f);this.imp=null;this.coolUntil=t+60000;this.onFall(f);return}
-    if(age>25000){if(I.tumble&&I.m>=4&&this.kmh<5){this.falls.push({t:I.t,g:Math.round(I.m*10)/10,kmh:Math.round(I.v),ll:I.ll,still:false})}this.imp=null}
+    if(age<4500){I.n=(I.n||0)+1;if(tilt>45)I.k=(I.k||0)+1}
+    if(age<2500)return;
+    const tumble=(I.k||0)/(I.n||1)>.3;
+    if(this.kmh<5&&(tumble||I.m>=6)){const T=I.turn,f={t:I.t,g:Math.round(I.m*10)/10,kmh:Math.round(I.v),ll:I.ll,s:T?T.s:null,why:T?(T.peak>170?'ruck':SkiMotion.fault(T,.25)):null};
+      this.falls.push(f);this.imp=null;this.coolUntil=t+15000;this.watch={f,t0:t,since:t,g:this.g.slice()};this.onFall(f);return}
+    if(age>12000||(this.kmh>8&&age>4500&&!tumble))this.imp=null;
+  }
+  /* Nach einem Sturz: erst wenn sich stillMs lang gar nichts rührt, meldet onStill. Weiterfahren beendet das Warten. */
+  _watch(m,w,t,dt,gap){this.mAvg+=(m-this.mAvg)*Math.min(1,dt/2);const W=this.watch;if(!W)return;
+    if(this.kmh>6&&t-W.t0>5000){this.watch=null;return}
+    const c=dot(W.g,this.g)/(len(W.g)*len(this.g)||1);
+    if(gap||Math.abs(m-this.mAvg)>.05||(w&&w[0]!=null&&len(w)>12)||c<.985){W.since=t;W.g=this.g.slice()}
+    if(t-W.since>=this.stillMs){this.watch=null;this.onStill(W.f)}
   }
   /* Kurve: Drehung um die Senkrechte, egal wie das Handy in der Tasche steckt */
   _turn(w,t,dt){
@@ -44,16 +53,14 @@ class SkiMotion{
   }
   _end(t){const c=this.cur;this.cur=null;const d=(t-c.t0)/1000;if(c.ang<25||d<.45)return;
     const T={t:c.t0,s:c.s>0?'L':'R',ang:Math.round(c.ang),d:Math.round(d*10)/10,peak:Math.round(c.peak),sh:Math.round(c.sh/c.n*100)/100,v0:Math.round(c.v0),v1:Math.round(c.vmin),ll:c.ll};this.turns.push(T);this.onTurn(T)}
-  take(t0,t1){const f=x=>x.t>=t0-2000&&x.t<=t1+2000;const r={turns:this.turns.filter(f),falls:this.falls.filter(f)};this.turns=this.turns.filter(x=>x.t>t1);this.falls=this.falls.filter(x=>x.t>t1);return r}
+  take(t0,t1){const f=x=>x.t>=t0-2000&&x.t<=t1+2000;const r={turns:this.turns.filter(f),falls:this.falls.filter(x=>x.t<=t1+2000)};this.turns=this.turns.filter(x=>x.t>t1);this.falls=this.falls.filter(x=>x.t>t1+2000);return r}
+  /* Was an einer Kurve nicht gepasst hat. mSh = übliche Unruhe dieser Fahrt */
+  static fault(t,mSh){const mean=t.ang/t.d;if(t.peak>130&&t.peak/mean>1.9)return'ruck';if(t.v0>=14&&t.v1<t.v0*.55)return'brems';if(t.sh>.45&&t.sh>mSh*1.7)return'unruhig';return null}
   /* Bewertung einer ganzen Abfahrt */
   static judge(turns,falls=[]){
     const med=a=>{const b=a.slice().sort((x,y)=>x-y);return b.length?b[b.length>>1]:0};
     const mSh=med(turns.map(t=>t.sh));
-    const out=turns.map(t=>{const mean=t.ang/t.d;let f=null;
-      if(t.peak>130&&t.peak/mean>1.9)f='ruck';
-      else if(t.v0>=14&&t.v1<t.v0*.55)f='brems';
-      else if(t.sh>.45&&t.sh>mSh*1.7)f='unruhig';
-      return{...t,f}});
+    const out=turns.map(t=>({...t,f:SkiMotion.fault(t,mSh)}));
     const n=out.length,cnt=k=>out.filter(t=>t.f===k).length,tips=[];
     const c={ruck:cnt('ruck'),brems:cnt('brems'),unruhig:cnt('unruhig')};
     if(n<4)return{turns:out,falls,score:null,tips:n?['Zu wenige Kurven für eine Bewertung.']:[],c};

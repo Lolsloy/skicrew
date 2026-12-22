@@ -52,7 +52,7 @@ function toon(src){
 const inkMat=new THREE.MeshBasicMaterial({color:0x0b0d1c,side:THREE.BackSide});
 inkMat.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed+=normalize(objectNormal)*.0062;')};
 async function kit(sport){
-  if(!kits[sport])kits[sport]=(async()=>{const v='?v=1';const[g,meta]=await Promise.all([new GLTFLoader().loadAsync('models/'+sport+'.glb'+v),fetch('models/'+sport+'.json'+v).then(r=>r.json())]);
+  if(!kits[sport])kits[sport]=(async()=>{const v='?v=2';const[g,meta]=await Promise.all([new GLTFLoader().loadAsync('models/'+sport+'.glb'+v),fetch('models/'+sport+'.json'+v).then(r=>r.json())]);
     const mats={};g.scene.traverse(o=>{if(o.isMesh)o.material=mats[o.material.name]||=toon(o.material)});return{g,meta}})().catch(e=>{delete kits[sport];throw e});
   return kits[sport]}
 class Figure{

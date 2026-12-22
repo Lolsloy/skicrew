@@ -535,9 +535,9 @@ nav{background:color-mix(in srgb,var(--card) 97%,transparent)}
       <div class="card"><h3 style="font-size:24px;margin-bottom:6px">Meine Abfahrten heute</h3><div id="runList"></div><button id="oldRuns" style="width:100%;margin-top:12px">Frühere Abfahrten</button><div id="oldList"></div></div>
       <div class="card"><h3 style="font-size:24px;margin-bottom:6px">Fahr-Coach</h3><div class="mute" style="margin-bottom:6px">Womit fährst du?</div>
         <div class="seg" id="coSport" style="margin-bottom:0"><button data-s="board">Snowboard</button><button data-s="ski">Ski</button></div>
-        <label class="ckl"><input type="checkbox" id="coFall"> Sturz-Alarm: ohne Antwort in 30 Sekunden wird deine Gruppe alarmiert</label>
-        <label class="ckl"><input type="checkbox" id="coDots"> Stellen zum Üben auf meiner Karte zeigen</label>
-        <p class="mute" style="margin:12px 0 0"><span id="coState"></span> Strecke und Fehlerpunkte siehst nur du. Die Bewertung schätzt aus der Handybewegung, deine Haltung sieht sie nicht. Ein Alarm ist nicht garantiert: Im Notfall SOS drücken oder 140 anrufen. Steck das Handy fest in eine Tasche.</p></div>
+        <label class="ckl"><input type="checkbox" id="coFall"> Notfall-Alarm: nur wenn sich nach einem Sturz 8 Minuten gar nichts bewegt</label>
+        <label class="ckl"><input type="checkbox" id="coDots"> Stürze und Kurven zum Üben auf meiner Karte zeigen</label>
+        <p class="mute" style="margin:12px 0 0"><span id="coState"></span> Strecke und Fehlerpunkte siehst nur du. Die Bewertung schätzt aus der Handybewegung, deine Haltung sieht sie nicht. Brauchst du Hilfe, drück selbst SOS oder ruf 140 an. Der Notfall-Alarm klappt nur, solange die App offen ist. Steck das Handy fest in eine Tasche.</p></div>
       <p class="mute">Abfahrten werden automatisch erkannt, sobald es mindestens 40 Höhenmeter bergab geht. Die App muss dafür offen sein.</p>
     </section>
 
@@ -595,14 +595,14 @@ nav{background:color-mix(in srgb,var(--card) 97%,transparent)}
 
 <div id="modal" class="modal hidden"><div class="card"><h3 id="mTitle"></h3><p id="mText" style="margin:0"></p><div id="mBody"></div><div class="row" id="mBtns"></div></div></div>
 
-<div id="fallBox" class="hidden" role="alertdialog" aria-label="Sturz erkannt"><div class="in"><h2>Alles ok?</h2><p style="font-size:18px">Es sieht nach einem Sturz aus. Ohne Antwort wird deine Gruppe alarmiert.</p><div id="fallSec">30</div><button id="fallOk"><span>Mir geht's gut (gedrückt halten)</span></button><button id="fallHelp">Hilfe holen</button></div></div>
+<div id="fallBox" class="hidden" role="alertdialog" aria-label="Sturz erkannt"><div class="in"><h2>Alles ok?</h2><p style="font-size:18px">Nach deinem Sturz hat sich 8 Minuten nichts bewegt. Ohne Antwort wird deine Gruppe alarmiert.</p><div id="fallSec">30</div><button id="fallOk"><span>Mir geht's gut (gedrückt halten)</span></button><button id="fallHelp">Hilfe holen</button></div></div>
 <div id="pocket" class="hidden" role="dialog" aria-label="Taschenmodus">
   <div class="pk-in"><div id="pkClock">--:--</div><div id="pkInfo">GPS sendet</div><div id="pkHome"></div>
   <div class="pk-hold"><svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="19" class="bg"/><circle cx="22" cy="22" r="19" id="pkRing"/></svg><span>2 Sekunden halten<br>zum Entsperren</span></div></div>
 </div>
 <script src="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.js" integrity="sha384-X6kbdejl82fAIaiA17OIV7LfhWyT6rQvwuUjE6h1+vcrMM+DMjVkzy6lgHDrNksF" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="motion.js?v=1"></script>
+<script src="motion.js?v=2"></script>
 <script>
 {
 const SB_URL='https://axnjpxbvdlwxsqbeurhu.supabase.co';
@@ -878,6 +878,7 @@ function decorate(){
   add({id:'ride-case',type:'line',source:'ride',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':'#101828','line-width':9}});
   add({id:'ride-line',type:'line',source:'ride',layout:{'line-cap':'round','line-join':'round'},paint:{'line-color':['get','c'],'line-width':5.5}});
   add({id:'ride-turn',type:'circle',source:'rturn',paint:{'circle-color':['get','c'],'circle-radius':['interpolate',['linear'],['zoom'],13.5,['*',['get','r'],.5],17,['get','r']],'circle-stroke-color':'#fff','circle-stroke-width':['interpolate',['linear'],['zoom'],13.5,1,17,2.2],'circle-pitch-alignment':'viewport'}});
+  add({id:'ride-fall',type:'symbol',source:'rturn',filter:['==',['get','k'],'sturz'],layout:{'text-field':'Sturz','text-font':['Noto Sans Bold'],'text-size':13,'text-offset':[0,-1.35],'text-allow-overlap':true},paint:{'text-color':'#b42318','text-halo-color':'#fff','text-halo-width':2}});
   add({id:'route-n',type:'symbol',source:'route',layout:{'symbol-placement':'line-center','text-field':['get','n'],'text-font':['Noto Sans Bold'],'text-size':15,'text-allow-overlap':true},paint:{'text-color':'#111','text-halo-color':'#fff','text-halo-width':2.2}});
 }
 function setBase(k){if(!BASES[k])k='std';const same=k===baseKey&&map.isStyleLoaded();baseKey=k;store.set('mapStyle',k);document.getElementById('map').dataset.base=k;if(!same)map.setStyle(BASES[k].style,{diff:false})}
@@ -1101,6 +1102,7 @@ function detect(ll,alt,kmh,t){
 async function endRun(){
   const pts=run.pts.slice(0,(run.minIdx??run.pts.length-1)+1);run.state='idle';run.maxAlt=null;altS=null;
   if(pts.length<3)return;
+  if(pts[0][2]-pts[pts.length-1][2]<40&&motion.falls.length){rideFinish({started_at:new Date(pts[0][3]).toISOString()},pts);drawDots();return}   // Übungshang: Stürze behalten
   const vert=pts[0][2]-pts[pts.length-1][2];if(vert<40)return;
   let d=0,mx=0;for(let i=1;i<pts.length;i++){d+=dist(pts[i-1],pts[i]);mx=Math.max(mx,pts[i][4])}
   const secs=(pts[pts.length-1][3]-pts[0][3])/1000;
@@ -1407,14 +1409,16 @@ const COACH={
   ski:{w:'Oft sind die Beine steif oder du sitzt zu weit hinten.',k:[['Knöchel, Knie, Hüfte','Alle drei locker und gleichmäßig beugen.'],['Schienbeine','Gegen die Schuhzunge drücken.'],['Hände','Beide vorne, auf einer Höhe.']],u:'Schrägfahrt und dabei abwechselnd klein und groß machen.'},
   board:{w:'Oft sind die Knie steif, oder du knickst in der Hüfte ab.',k:[['Knie','Tief gehen, statt den Oberkörper nach vorne zu klappen.'],['Zehenkante','Knie zum Hang drücken.'],['Fersenkante','Zehenspitzen hochziehen.']],u:'„Riese und Zwerg“: Kurven abwechselnd groß und klein fahren.'}},
  seite:{t:'Eine Seite schwächer',col:'#f08c00'},
- sturz:{t:'Sturz',col:'#d92d20',ski:{w:'Harter Schlag und danach Lagewechsel.',k:[],u:''},board:{w:'Harter Schlag und danach Lagewechsel.',k:[],u:''}}};
+ sturz:{t:'Sturz',col:'#d92d20',
+  ski:{w:'Häufige Ursachen: Rücklage oder zu viel Gewicht am Innenski.',k:[['Schienbeine','Gegen die Schuhzunge drücken, Hüfte über die Füße.'],['Außenbein','In der Kurve fast das ganze Gewicht auf den Außenski.'],['Hände','Beide vorne, dann kippst du nicht nach hinten.']],u:'Dieselbe Stelle langsamer und mit größeren Kurven fahren.'},
+  board:{w:'Häufige Ursache: verkantet. Die talseitige Kante greift, bevor das Board gedreht hat.',k:[['Vorderes Bein','Zum Kurvenstart belasten, das Board zuerst flach stellen.'],['Knöchel','Erst auf die neue Kante gehen, wenn das Board ins Tal zeigt.'],['Knie und Blick','Tief bleiben und zum Kurvenende schauen.']],u:'Dieselbe Stelle langsamer fahren, zuerst schräg zum Hang rutschen.'}}};
 const sportOf=()=>store.get('sport')==='ski'?'ski':'board';
 const rideCfg={get fall(){return store.get('fallOn')!==false},get dots(){return store.get('dotsOn')!==false}};
 
 /* ---------- Sensoren ---------- */
 let motionOn=false,motionSeen=0,lastGps=0;
 const iosMotion=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-const motion=new SkiMotion({onFall:f=>{if(rideCfg.fall)fallAsk(f)}});
+const motion=new SkiMotion({onFall:()=>{drawDots();toast('Sturz auf deiner Karte markiert.')},onStill:f=>{if(rideCfg.fall)fallAsk(f)}});
 function onMotion(e){const a=e.accelerationIncludingGravity,w=e.rotationRate;if(!a||a.x==null)return;motionSeen=Date.now();const s=iosMotion?-1:1;motion.sample([a.x*s,a.y*s,a.z*s],w&&w.alpha!=null?[w.beta,w.gamma,w.alpha]:null,Date.now())}
 async function startMotion(){
   if(motionOn||typeof DeviceMotionEvent==='undefined')return;
@@ -1431,7 +1435,7 @@ function fallBeep(){try{beepCtx=beepCtx||new AudioContext();beepCtx.resume?.();c
 function fallAsk(f){if(fallT||sosOf(person.id))return;if(pocket)pocketOff();fallEnd=Date.now()+30000;$('fallBox').classList.remove('hidden');
   const tick=()=>{const s=Math.ceil((fallEnd-Date.now())/1000);$('fallSec').textContent=Math.max(0,s);if(s<=0){fallClose();fallSend(f);return}fallBeep();vib([300,120,300])};tick();fallT=setInterval(tick,1000)}
 function fallClose(){clearInterval(fallT);fallT=null;$('fallBox').classList.add('hidden')}
-async function fallSend(f){const pos=f?.ll||myPos,reason='Automatisch erkannt: möglicher Sturz, keine Antwort.'+(pos?' Bei: '+whereText(pos):'');
+async function fallSend(f){const pos=f?.ll||myPos,reason='Automatisch: Sturz, danach 8 Minuten keine Bewegung und keine Antwort.'+(pos?' Bei: '+whereText(pos):'');
   const res=await send({rpc:'raise_sos',args:{reason,lat:pos?.[0]??null,lng:pos?.[1]??null}});
   const txt=res.error?'Fehler: '+errText(res.error)+'. Ruf direkt an: Bergrettung 140 oder 112.':res.queued?'Kein Empfang. Der Alarm geht raus, sobald wieder Netz da ist. Bei Verletzung Bergrettung 140 oder 112 anrufen.':'Deine Gruppe und die Admins sehen deinen Standort. Bei Verletzung Bergrettung 140 oder 112 anrufen.';
   const v=await ask(res.error?'Alarm nicht gesendet':'Alarm ausgelöst',txt,res.error||res.queued?[['Verstanden',1,'pri']]:[['Alles okay – Alarm aufheben','ok'],['Verstanden','x','pri']]);if(v==='ok')resolveSos(res.data)}
@@ -1462,11 +1466,12 @@ function level(p){let i=0;while(i<LEVELS.length-1&&p>=LEVELS[i+1][0])i++;return{
 function dotFeat(d,all){const A=d.analysis||{},sp=A.sport||'board',f=[];const key=+new Date(d.started_at);
   (A.turns||[]).forEach((t,i)=>{if(t.ll&&(t.f||all))f.push({type:'Feature',properties:{k:t.f||'ok',i,key,sp,c:t.f?COACH[t.f].col:'#2f9e54',r:(t.f?7:4)+(t===coachSel?6:0)},geometry:{type:'Point',coordinates:LL(t.ll)}})});
   (A.falls||[]).forEach((t,i)=>{if(t.ll)f.push({type:'Feature',properties:{k:'sturz',i,key,sp,c:COACH.sturz.col,r:9+(t===coachSel?6:0)},geometry:{type:'Point',coordinates:LL(t.ll)}})});return f}
-function drawDots(){if(!map)return;setSrc('rturn',replay?FC(dotFeat(replay.d,true)):rideCfg.dots?FC(Object.values(details).filter(d=>new Date(d.started_at)>=dayStart()).flatMap(d=>dotFeat(d,false))):EMPTY)}
-function coachHtml(k,sp,t){const c=COACH[k],x=c[sp]||{w:'',k:[],u:''};
-  return '<b style="font-size:16px">'+c.t+'</b>'+(t?'<div class="mute">'+(t.s?(t.s==='L'?'Linkskurve':'Rechtskurve')+' · '+t.v0+' km/h':t.kmh+' km/h · Schlag '+String(t.g).replace('.',',')+' g')+'</div>':'')+'<div style="margin-top:4px">'+x.w+'</div>'+(x.k.length?'<ul class="cl">'+x.k.map(([a,b])=>'<li><b>'+a+':</b> '+b+'</li>').join('')+'</ul>':'')+(x.u?'<div><b>Übung:</b> '+x.u+'</div>':'')+(k==='sturz'?'':'<button class="sm pri" style="margin-top:8px" data-l3="'+k+'|'+sp+'">Im 3D-Modell ansehen</button>')}
+const liveD=()=>({live:true,started_at:0,analysis:{sport:sportOf(),turns:[],falls:motion.falls}});   // Stürze, die noch zu keiner gespeicherten Abfahrt gehören
+function drawDots(){if(!map)return;setSrc('rturn',replay?FC(dotFeat(replay.d,true)):rideCfg.dots?FC([...Object.values(details).filter(d=>new Date(d.started_at)>=dayStart()),liveD()].flatMap(d=>dotFeat(d,false))):EMPTY)}
+function coachHtml(k,sp,t){const fall=k==='sturz',w=fall&&t?.why?t.why:k,c=COACH[w],x=c[sp]||{w:'',k:[],u:''},les=fall&&!t?.why?(t?.s?'gut':'unruhig'):w,seite=t?.s?(t.s==='L'?'Linkskurve':'Rechtskurve'):'';
+  return '<b style="font-size:16px">'+(fall?'Sturz'+(seite?' in der '+seite:''):c.t)+'</b>'+(t?'<div class="mute">'+(fall?t.kmh+' km/h':seite+' · '+t.v0+' km/h')+'</div>':'')+'<div style="margin-top:4px">'+(fall&&t?.why?'<b>Kurz davor: '+c.t+'.</b> ':'')+x.w+'</div>'+(x.k.length?'<ul class="cl">'+x.k.map(([a,b])=>'<li><b>'+a+':</b> '+b+'</li>').join('')+'</ul>':'')+(x.u?'<div><b>Übung:</b> '+x.u+'</div>':'')+'<button class="sm pri" style="margin-top:8px" data-l3="'+les+'|'+sp+'">So geht’s richtig: Animation ansehen</button>'}
 function rideClick(e){if(!map.getLayer('ride-turn'))return false;const p=e.point,h=map.queryRenderedFeatures([[p.x-12,p.y-12],[p.x+12,p.y+12]],{layers:['ride-turn']}).map(f=>{const q=map.project(f.geometry.coordinates);return{f,d:Math.hypot(q.x-p.x,q.y-p.y)+(f.properties.k==='ok'?6:0)}}).sort((a,b)=>a.d-b.d)[0]?.f;if(!h)return false;
-  const q=h.properties,d=details[q.key]||replay?.d;if(!d)return false;const t=q.k==='sturz'?d.analysis.falls[q.i]:d.analysis.turns[q.i];
+  const q=h.properties,d=q.key?details[q.key]||replay?.d:liveD();if(!d)return false;const t=q.k==='sturz'?d.analysis.falls[q.i]:d.analysis.turns[q.i];
   $('cbIn').innerHTML=(q.k==='ok'?'<b style="font-size:16px">Saubere Kurve</b><div class="mute">'+(t.s==='L'?'Links':'Rechts')+' · '+t.d.toFixed(1).replace('.',',')+' s · '+t.v0+' km/h</div>':coachHtml(q.k,q.sp,t))+'<div class="mute" style="margin-top:6px">Nur du siehst diesen Punkt.</div>';
   closePop();coachSel=t;drawDots();follow=false;$('rideBar').classList.add('hidden');['sosBtn','gpsBar'].forEach(i=>$(i).classList.add('hidden'));$('coachBar').classList.remove('hidden');$('coachBar').scrollTop=0;
   if(replay&&replay.play)$('rdPlay').onclick();map.easeTo({center:LL(t.ll),offset:[0,-140],duration:500});
@@ -1517,7 +1522,7 @@ $('oldRuns').onclick=async()=>{$('oldRuns').disabled=true;const{data,error}=awai
 /* ---------- Lernen ---------- */
 let learnMod=null;
 async function learnTab(on){if(!on){learnMod?.then(m=>m.close()).catch(()=>{});return}
-  try{learnMod=learnMod||import('./learn.js?v=1');const m=await learnMod;if($('vLearn').classList.contains('hidden'))return;m.open(learnOpt||{});learnOpt=null}
+  try{learnMod=learnMod||import('./learn.js?v=2');const m=await learnMod;if($('vLearn').classList.contains('hidden'))return;m.open(learnOpt||{});learnOpt=null}
   catch(e){console.error(e);learnMod=null;$('lLoad').classList.remove('hidden');$('lLoad').textContent='Das Lernmodell konnte nicht geladen werden. Prüf dein Netz und öffne den Tab noch einmal.'}}
 Object.assign(window.SkiCrewTest,{motion,rideFinish,rideDone,replayOpen,fallAsk,details:()=>details,openLearn,learn:()=>learnMod,endRun,rideClick,drawDots,sosN:()=>Object.keys(alerts).length});
 
