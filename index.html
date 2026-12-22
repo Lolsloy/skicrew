@@ -334,6 +334,30 @@ body.sim #vMap:has(#rideBar:not(.hidden),#coachBar:not(.hidden)) #simBar{display
 #fallOk.hold::before{transform:none;transition:transform .9s linear}#fallOk span{position:relative}
 #fallHelp{background:#7a1810;color:#fff}
 @media (prefers-reduced-motion:reduce){.lp i{animation:none}}
+/* Live-Abfahrt */
+#rideNow{position:absolute;left:112px;right:76px;bottom:88px;z-index:499;min-height:0;display:block;text-align:center;padding:7px 10px;line-height:1.25;font-weight:400;color:var(--ink)}#rideNow.hidden{display:none}
+#rideNow b{font:600 19px Jost;font-variant-numeric:tabular-nums}#rideNow span{display:block;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}#rideNow.on{border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 28%,transparent),var(--sh-lg)}body.sim #rideNow{display:none!important}
+/* Neuigkeiten und Update */
+.news{display:grid;gap:12px;margin-top:14px}.news div{display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:start;animation:fadeUp .4s var(--ease) both}.news div:nth-child(2){animation-delay:.07s}.news div:nth-child(3){animation-delay:.14s}.news div:nth-child(4){animation-delay:.21s}.news div:nth-child(5){animation-delay:.28s}.news div:nth-child(n+6){animation-delay:.35s}
+.news i{font-style:normal;font-size:20px;width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:var(--card2);border:1px solid var(--line)}.news b{display:block}.news span{font-size:14px;color:var(--mute)}
+#updBox{position:fixed;inset:0;z-index:1700;display:grid;place-items:center;background:radial-gradient(120% 80% at 70% 10%,#2389b8,#1b77a1 40%,#03344e);color:#fff;text-align:center;padding:24px}#updBox.hidden{display:none}#updBox .tr{width:min(260px,70vw);height:8px;border-radius:4px;background:#ffffff33;overflow:hidden;margin:18px auto 0}#updBox .tr i{display:block;height:100%;width:8%;border-radius:4px;background:#fff;transition:width .6s var(--ease)}
+.bcmsg{font-size:19px;line-height:1.45;white-space:pre-line;overflow-wrap:anywhere;margin:10px 0 0}
+#bcText{width:100%;min-height:92px;font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);resize:vertical;margin-top:10px}#bcTpl{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}#bcTpl button{min-height:40px;padding:6px 12px;font-size:14px}
+/* App-Tour */
+#tour{position:fixed;inset:0;z-index:1450;overflow:hidden;touch-action:none}#tour.hidden{display:none}
+#tHole{position:absolute;border-radius:18px;border:2px solid #4fd8e8;box-shadow:0 0 0 200vmax #01141ee6,0 0 22px #4fd8e899;transition:left .5s var(--ease),top .5s var(--ease),width .5s var(--ease),height .5s var(--ease),opacity .3s}
+#tHole::after{content:"";position:absolute;inset:-2px;border-radius:18px;border:2px solid #4fd8e8;animation:tRing 1.8s ease-out infinite}#tHole.none{border-color:transparent;box-shadow:0 0 0 200vmax #01141ee6}#tHole.none::after{display:none}
+@keyframes tRing{from{transform:scale(1);opacity:.9}to{transform:scale(1.12,1.18);opacity:0}}
+#tCard{position:absolute;left:16px;right:16px;max-width:440px;margin:0 auto;background:#0d3b52;color:#fff;border:1px solid #ffffff26;border-radius:20px;padding:18px;box-shadow:0 18px 50px -10px #000c;transition:opacity .2s,transform .35s var(--ease)}#tCard.out{opacity:0;transform:translateY(10px) scale(.98)}
+#tCard .th{display:flex;gap:12px;align-items:center}#tCard .ti{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:22px;background:#1b77a1}#tCard small{font-size:12px;letter-spacing:.06em;color:#a9cfdf}#tCard h3{font-size:24px;line-height:1.15;margin:0;color:#fff}#tCard p{margin:12px 0 0;font-size:16px;line-height:1.45;color:#e2f0f6}
+#tCard .tf{display:flex;align-items:center;gap:8px;margin-top:16px}#tDots{flex:1;display:flex;gap:4px;align-items:center;min-width:0}#tDots i{width:5px;height:5px;border-radius:3px;background:#ffffff40;transition:width .35s var(--ease),background .35s}#tDots i.d{background:#4fd8e8a0}#tDots i.a{width:18px;background:#4fd8e8}
+#tSkip{background:none;border:0;box-shadow:none;color:#cfe5ee;padding:8px 10px}#tNext{background:#fff;color:#03344e;border-color:#fff}
+#tDemo{margin-top:12px;border-radius:14px;background:#04202e;overflow:hidden}#tDemo:empty{display:none}#tDemo svg{display:block;width:100%}#tDemo .cnt{display:grid;grid-template-columns:1fr 1fr 1fr;text-align:center;padding:4px 6px 10px}#tDemo .cnt b{display:block;font:600 21px Jost;font-variant-numeric:tabular-nums}#tDemo .cnt span{font-size:12px;color:#a9cfdf}
+#tDemo .bub{width:fit-content;max-width:82%;padding:8px 12px;border-radius:14px;margin:10px 12px;font-size:15px;background:#164a63;min-height:38px}#tDemo .bub.r{margin-left:auto;background:#1b77a1}
+#tDemo .ntf{display:grid;grid-template-columns:34px 1fr;gap:10px;margin:12px;padding:10px 12px;border-radius:14px;background:#f4f8fa;color:#0b2230;font-size:14px;animation:tNtf 4.5s var(--ease) infinite}#tDemo .ntf img{width:34px;height:34px;border-radius:9px}
+@keyframes tNtf{0%{transform:translateY(-90px);opacity:0}12%,88%{transform:none;opacity:1}100%{opacity:0}}
+#tDemo .prs{width:74px;height:74px;margin:14px auto;border-radius:50%;border:4px solid #fff;display:grid;place-items:center;font:700 22px Jost;animation:tPrs 3.2s linear infinite;background:conic-gradient(#7a0b05 calc(var(--q)*1turn),#d92d20 0)}
+@property --q{syntax:'<number>';inherits:false;initial-value:0}@keyframes tPrs{0%,10%{--q:0}72%,88%{--q:1}89%,100%{--q:0}}
 #pocket{position:fixed;inset:0;z-index:3000;background:#000;color:#4a4a4a;display:grid;place-items:center;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;text-align:center}
 #pocket .pk-in{display:flex;flex-direction:column;align-items:center;gap:10px;padding:24px}
 #pkClock{font:600 64px Jost;color:#5a5a5a;letter-spacing:1px}
@@ -479,6 +503,7 @@ nav{background:color-mix(in srgb,var(--card) 97%,transparent)}
         <button id="bRoute" aria-label="Route planen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7"/></svg></button>
       </div>
       <button id="sosBtn" aria-label="SOS: 2 Sekunden gedrückt halten">SOS<small>halten</small></button>
+      <button id="rideNow" class="pill hidden" aria-label="Zur Statistik"></button>
       <div id="gpsBar"><button class="pri hidden" id="bGps">GPS starten</button><button class="pri hidden" id="bPocket">🌙 Taschenmodus</button></div>
       <div id="meetBar" class="hidden bar-bottom" style="display:flex;gap:10px;align-items:center;justify-content:space-between"><span id="pickText">Tippe auf die Karte, wo ihr euch trefft.</span><button id="meetCancel">Abbrechen</button></div>
       <div id="netBar" class="hidden pill" style="position:absolute;left:12px;right:76px;top:calc(env(safe-area-inset-top,0px) + 132px);z-index:500;font-size:14px"></div>
@@ -527,6 +552,8 @@ nav{background:color-mix(in srgb,var(--card) 97%,transparent)}
         <button id="bPocket2" style="margin-top:12px;width:100%">🌙 Taschenmodus starten</button>
         <p class="mute" style="margin:6px 0 0;font-size:13px">Bildschirm wird schwarz, GPS sendet weiter – deine Gruppe sieht dich live. Handy nicht mit der Seitentaste sperren.</p>
       </div>
+      <div class="row"><button id="bTour">🧭 App-Tour</button><button id="bUpd">🔄 Nach Update suchen</button></div>
+      <p class="mute" style="margin:8px 0 14px">SkiCrew Version <span id="verNo"></span> · <a href="#" id="bNews" style="color:var(--accent);font-weight:600">Was ist neu?</a></p>
       <div class="row"><button id="bInstall">Als App installieren</button><button id="bLogout">Abmelden</button></div>
       <p class="mute">Beim Abmelden bleiben alle deine Daten gespeichert. Mit Vor- und Nachnamen kommst du jederzeit wieder rein.</p>
       <p class="mute">Notruf Österreich: Bergrettung <b>140</b> · Euro-Notruf <b>112</b></p>
@@ -559,7 +586,7 @@ nav{background:color-mix(in srgb,var(--card) 97%,transparent)}
         <label class="ckl"><input type="checkbox" id="coFall"> Notfall-Alarm: nur wenn sich nach einem Sturz 8 Minuten gar nichts bewegt</label>
         <label class="ckl"><input type="checkbox" id="coDots"> Stürze und Kurven zum Üben auf meiner Karte zeigen</label>
         <p class="mute" style="margin:12px 0 0"><span id="coState"></span> Strecke und Fehlerpunkte siehst nur du. Die Bewertung schätzt aus der Handybewegung, deine Haltung sieht sie nicht. Brauchst du Hilfe, drück selbst SOS oder ruf 140 an. Der Notfall-Alarm klappt nur, solange die App offen ist. Steck das Handy fest in eine Tasche.</p></div>
-      <p class="mute">Abfahrten werden automatisch erkannt, sobald es mindestens 40 Höhenmeter bergab geht. Die App muss dafür offen sein.</p>
+      <p class="mute"><b>So wird gezählt:</b> Das GPS misst laufend, wo und wie hoch du bist. Im Lift merkt sich die App den höchsten Punkt. Geht es mindestens 15 Meter bergab und du fährst, startet die Abfahrt, und du siehst km und Höhenmeter live auf der Karte. Beim nächsten Lift oder nach 4 Minuten Stehen wird sie gespeichert, wenn es mindestens 40 Höhenmeter waren. Die App muss dafür offen oder im Taschenmodus sein.</p>
     </section>
 
     <section class="view hidden" id="vAdmin">
@@ -567,6 +594,12 @@ nav{background:color-mix(in srgb,var(--card) 97%,transparent)}
       <div class="kpis" id="adKpis"></div>
       <div id="adSos"></div>
       <div class="card simcard"><div><h3 style="font-size:24px">Simulation</h3><p class="mute" style="margin:2px 0 0">8 erfundene Leute fahren über deine Karte, eine Person stürzt. Zum Herzeigen: Nichts wird gespeichert oder verschickt.</p></div><button class="pri" id="bSim">Starten</button></div>
+      <div class="card"><h3 style="font-size:24px">📣 Nachricht an alle</h3><p class="mute" style="margin:2px 0 0">Kommt als Fenster in die App, mit einem freundlichen Ton. Wer SOS-Nachrichten eingeschaltet hat, bekommt sie auch bei gesperrtem Handy.</p>
+        <textarea id="bcText" maxlength="300" placeholder="Zum Beispiel: Wir treffen uns um 12 Uhr bei der Hütte." aria-label="Nachricht an alle"></textarea>
+        <div id="bcTpl"></div>
+        <label for="bcTo">An</label><select id="bcTo"></select>
+        <div class="row" style="margin-top:12px"><button class="pri" id="bcSend">Senden</button><button id="bcPlay">🔔 Ton anhören</button></div>
+        <div id="bcList"></div></div>
       <div class="card" style="padding:12px 14px">
         <input id="adQ" type="search" placeholder="Suchen: Person oder Gruppe" autocomplete="off" aria-label="Suchen nach Person oder Gruppe">
         <div class="filters" id="adF"></div>
@@ -618,6 +651,8 @@ nav{background:color-mix(in srgb,var(--card) 97%,transparent)}
 
 <div id="modal" class="modal hidden"><div class="card"><h3 id="mTitle"></h3><p id="mText" style="margin:0"></p><div id="mBody"></div><div class="row" id="mBtns"></div></div></div>
 
+<div id="tour" class="hidden" role="dialog" aria-modal="true" aria-labelledby="tTitle"><div id="tHole"></div><div id="tCard" class="out"><div class="th"><div class="ti" id="tIco"></div><div><small id="tNum"></small><h3 id="tTitle"></h3></div></div><p id="tText"></p><div id="tDemo" aria-hidden="true"></div><div class="tf"><div id="tDots" aria-hidden="true"></div><button id="tSkip">Überspringen</button><button id="tNext">Weiter</button></div></div></div>
+<div id="updBox" class="hidden" role="status"><div><div style="font-size:52px">🏔️</div><h2 style="font-size:32px;margin-top:8px">Wird aktualisiert …</h2><p id="updTxt" style="margin:6px 0 0;opacity:.9">Du bleibst angemeldet, nichts geht verloren.</p><div class="tr"><i id="updBar"></i></div></div></div>
 <div id="fallBox" class="hidden" role="alertdialog" aria-label="Sturz erkannt"><div class="in"><h2>Alles ok?</h2><p style="font-size:18px">Nach deinem Sturz hat sich 8 Minuten nichts bewegt. Ohne Antwort wird deine Gruppe alarmiert.</p><div id="fallSec">30</div><button id="fallOk"><span>Mir geht's gut (gedrückt halten)</span></button><button id="fallHelp">Hilfe holen</button></div></div>
 <div id="pocket" class="hidden" role="dialog" aria-label="Taschenmodus">
   <div class="pk-in"><div id="pkClock">--:--</div><div id="pkInfo">GPS sendet</div><div id="pkHome"></div>
@@ -670,7 +705,7 @@ function whereText(ll){if(!ll)return'unbekannt';const f=nearest(ll);if(f)return 
 const myGroup=()=>person&&groups[person.group_id];
 const viewGroup=()=>groups[viewGid];
 const canSeeSpeed=pid=>isAdmin||pid===person?.id;
-const ERR={BAD_TIME:'Bitte eine Uhrzeit in den nächsten 24 Stunden wählen.',NAME_MISSING:'Bitte Vor- und Nachnamen eingeben.',CODE_WRONG:'Dieser Code stimmt nicht.',CODE_NEEDED_ADMIN:'Dieser Name gehört einem Admin. Bitte den Admin-Code eingeben.',CODE_NEEDED_LEADER:'Dieser Name gehört einem Teamleiter. Bitte den Teamleiter-Code eingeben.',INVITE_WRONG:'Dieser Einladungslink gilt nicht mehr. Frag deinen Teamleiter nach einem neuen.',NOT_ADMIN:'Nur für Admins.',SELF_DEMOTE:'Du kannst dir die Admin-Rolle nicht selbst wegnehmen.',SELF_DELETE:'Du kannst dich nicht selbst löschen.',CODE_WEAK:'Codes brauchen mindestens 6 Zeichen und müssen verschieden sein.',NOT_ALLOWED:'Dafür hast du keine Berechtigung.',NO_GROUP:'Du bist in keiner Gruppe.'};
+const ERR={NOT_ALLOWED:'Das darf nur ein Admin.',TEXT_MISSING:'Schreib zuerst eine Nachricht.',TOO_FAST:'Kurz warten, dann nochmal senden.',BAD_TIME:'Bitte eine Uhrzeit in den nächsten 24 Stunden wählen.',NAME_MISSING:'Bitte Vor- und Nachnamen eingeben.',CODE_WRONG:'Dieser Code stimmt nicht.',CODE_NEEDED_ADMIN:'Dieser Name gehört einem Admin. Bitte den Admin-Code eingeben.',CODE_NEEDED_LEADER:'Dieser Name gehört einem Teamleiter. Bitte den Teamleiter-Code eingeben.',INVITE_WRONG:'Dieser Einladungslink gilt nicht mehr. Frag deinen Teamleiter nach einem neuen.',NOT_ADMIN:'Nur für Admins.',SELF_DEMOTE:'Du kannst dir die Admin-Rolle nicht selbst wegnehmen.',SELF_DELETE:'Du kannst dich nicht selbst löschen.',CODE_WEAK:'Codes brauchen mindestens 6 Zeichen und müssen verschieden sein.',NOT_ALLOWED:'Dafür hast du keine Berechtigung.',NO_GROUP:'Du bist in keiner Gruppe.'};
 const errText=e=>{const m=e?.message||String(e);for(const k in ERR)if(m.includes(k))return ERR[k];if(/duplicate|unique/i.test(m))return'Diesen Namen gibt es schon.';if(/fetch|network/i.test(m))return'Keine Verbindung. Versuch es gleich nochmal.';return m};
 
 /* ---------- install ---------- */
@@ -734,17 +769,17 @@ async function boot(){
   if(!invite)await maybeInstall();
   let{data:{session}}=await sb.auth.getSession();
   if(session){const{error}=await sb.auth.getUser();if(deadSession(error)){await sb.auth.signOut({scope:'local'}).catch(()=>{});session=null}}
-  if(session&&!invite){me=session.user;const{data:pid,error:pe}=await sb.rpc('my_person');if(pe)$('loginErr').textContent='Keine Verbindung. Öffne die App noch einmal, sobald du Empfang hast. Du bleibst angemeldet.';if(pid){const{data:p}=await sb.from('people').select('*').eq('id',pid).maybeSingle();if(p){person=p;await start();return}}}
+  if(session&&!invite){me=session.user;const{data:pid,error:pe}=await sb.rpc('my_person');if(pe)$('loginErr').textContent='Keine Verbindung. Öffne die App noch einmal, sobald du Empfang hast. Du bleibst angemeldet.';if(pid){const{data:p}=await sb.from('people').select('*').eq('id',pid).maybeSingle();if(p){person=p;await start(true);return}}}
   if(session&&invite)me=session.user;
   show('gLogin');
 }
-async function start(){
+async function start(back){
   await maybeInstall();
   isAdmin=person.role==='admin';
   $('tabAdmin').classList.toggle('hidden',!isAdmin);
   await loadAll();
   subscribe();
-  route2();setTimeout(()=>{if(person)pushStart()},2500);
+  route2();runBack();checkNews(!back);afterStart(back);setTimeout(()=>{if(person)pushStart()},2500);
 }
 function route2(){
   if(!isAdmin&&!person.group_id){$('waitHi').textContent='Hallo '+person.first_name+'!';$('waitText').textContent=person.role==='leader'?'Du bist als Teamleiter angemeldet, aber noch keiner Gruppe zugeteilt. Sobald der Admin dir eine Gruppe gibt, geht es hier automatisch weiter. (Wolltest du Admin werden? Dann abmelden und mit dem Admin-Code neu anmelden.)':'Du bist noch keiner Gruppe zugeteilt. Sobald der Admin dich einteilt, geht es hier automatisch weiter.';show('gWait');return}
@@ -754,7 +789,7 @@ function route2(){
   if(!chans().some(c=>c[0]===chan))chan=chans()[0]?.[0]||'group';
   $('bInstall').classList.toggle('hidden',standalone());
   if(!map)initMap();else setArea(area,false);
-  renderAll();startGps();flushQueue();
+  renderAll();startGps();flushQueue();tourFirst();
 }
 
 /* ---------- data ---------- */
@@ -780,6 +815,7 @@ function subscribe(){
     .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},pl=>{onMsg(pl.new)})
     .on('postgres_changes',{event:'*',schema:'public',table:'alerts'},pl=>{onAlert(pl)})
     .on('postgres_changes',{event:'*',schema:'public',table:'reports'},pl=>{onReport(pl)})
+    .on('postgres_changes',{event:'INSERT',schema:'public',table:'broadcasts'},pl=>{onNews(pl.new)})
     .subscribe(st=>{if(ch!==channel)return;clearTimeout(rtT);rtOk=st==='SUBSCRIBED';if(rtOk)checkAlerts();else rtT=setTimeout(()=>{if(ch===channel&&!rtOk&&person)subscribe()},10000)});
 }
 /* SOS darf nicht nur an der Live-Verbindung hängen: Handys kappen sie im Hintergrund oft unbemerkt. Darum wird zusätzlich nachgefragt. */
@@ -809,7 +845,7 @@ async function onPeople(pl){
   const wasGroup=person.group_id,wasRole=person.role;
   people[p.id]=p;
   if(p.id===person.id){person=p;
-    if(p.role!==wasRole){isAdmin=p.role==='admin';toast('Deine Rolle ist jetzt: '+ROLE[p.role]);await loadAll();subscribe();route2();return}
+    if(p.role!==wasRole){isAdmin=p.role==='admin';$('tabAdmin').classList.toggle('hidden',!isAdmin);if(!isAdmin&&!$('vAdmin').classList.contains('hidden'))tab('vMap');toast('Deine Rolle ist jetzt: '+ROLE[p.role]);await loadAll();subscribe();route2();return}
     if(p.group_id!==wasGroup){if(p.group_id){toast('Du bist jetzt in der Gruppe '+(groups[p.group_id]?.name||''));}await loadAll();viewGid=p.group_id||viewGid;route2();return}}
   else if(!isAdmin&&p.group_id!==person.group_id&&!(p.role==='admin'||(person.role==='leader'&&p.role==='leader'))){delete people[p.id];delete positions[p.id]}
   renderAll();
@@ -844,7 +880,7 @@ let ra=0;function renderAdminSoon(){clearTimeout(ra);ra=setTimeout(renderAdmin,8
 function renderAll(){renderReports();renderMarkers();renderGroupTab();renderMessages();renderStats();renderMeet();renderHome();if(isAdmin)renderAdmin();$('adminDot').classList.toggle('hidden',!Object.keys(alerts).length)}
 setInterval(()=>{if(person&&!$('app').classList.contains('hidden')){renderGroupTab();renderMarkers();renderMeet();renderReports();renderHome();checkHome()}},15000);
 setInterval(async()=>{if(person&&document.visibilityState==='visible'&&navigator.onLine&&!pocket){await loadAll();renderAll();if(!$('vGroup').classList.contains('hidden'))loadRank()}},110000+Math.random()*30000);
-document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'&&person){checkAlerts();if(!rtOk)subscribe();await loadAll();renderAll();if(wakeLock===null&&($('wake').checked||pocket))reqWake()}});
+document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'&&person){checkAlerts();checkNews();checkUpdate();if(!rtOk)subscribe();await loadAll();renderAll();if(wakeLock===null&&($('wake').checked||pocket))reqWake()}});
 
 /* tabs */
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.v));
@@ -1127,32 +1163,47 @@ function onPos(p){
   if(c.accuracy<=50)detect(ll,c.altitude,kmh,t);
   prev={ll,t};
 }
-let altS=null;
+let altS=null,runSaved=0;
+/* Länge der Strecke. Im Stehen wandert das GPS ein paar Meter herum, das zählt nicht mit. */
+function trackLen(pts){let d=0,a=pts[0];for(let i=1;i<pts.length;i++){const p=pts[i],s=dist(a,p);if(s>=6&&(p[4]>=2||i===pts.length-1)){d+=s;a=p}}return d}
+function rideNow(){if(run.state!=='down'||run.pts.length<2)return null;const p=run.pts;if(run.lenN>p.length||!run.lenN){run.len=0;run.lenA=p[0];run.lenN=1}
+  for(let i=run.lenN;i<p.length;i++){const s=dist(run.lenA,p[i]);if(s>=6&&p[i][4]>=2){run.len+=s;run.lenA=p[i]}}run.lenN=p.length;return{m:run.len,hm:Math.max(0,p[0][2]-run.minAlt),s:Math.round((p[p.length-1][3]-p[0][3])/1000)}}
+const kmTxt=m=>(m/1000).toFixed(m<9950?2:1).replace('.',',')+' km';
+function renderNow(){const n=rideNow(),b=$('rideNow'),r=runsToday;b.classList.toggle('on',!!n);b.classList.toggle('hidden',!n&&!r.length);
+  if(n)b.innerHTML='<b>⛷️ '+kmTxt(n.m)+'</b><span>'+Math.round(n.hm)+' Hm bergab · '+Math.floor(n.s/60)+':'+String(n.s%60).padStart(2,'0')+'</span>';
+  else if(r.length)b.innerHTML='<b>'+kmTxt(r.reduce((s,x)=>s+x.distance_m,0))+'</b><span>'+r.length+' Abfahrt'+(r.length===1?'':'en')+' · '+Math.round(r.reduce((s,x)=>s+x.vertical_m,0)).toLocaleString('de-AT')+' Hm heute</span>'}
+$('rideNow').onclick=()=>tab('vStats');
+/* Laufende Abfahrt am Handy merken: Wer unten die App zumacht, verliert sie nicht mehr. */
+function runKeep(){if(run.state==='down'&&person&&run.pts.length>2)store.set('runLive',{pid:person.id,pts:run.pts,minAlt:run.minAlt,minIdx:run.minIdx,still:run.still})}
+function runBack(){const k=store.get('runLive');if(!k||k.pid!==person?.id||run.state==='down')return;const last=k.pts[k.pts.length-1];store.del('runLive');
+  Object.assign(run,{state:'down',pts:k.pts,minAlt:k.minAlt,minIdx:k.minIdx,still:k.still,lenN:0});altS=last[2];if(Date.now()-last[3]>10*60e3)endRun()}
+addEventListener('pagehide',runKeep);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')runKeep()});
 function detect(ll,alt,kmh,t){
   if(alt==null)return;
   altS=altS==null?alt:altS*0.7+alt*0.3;const a=altS;
   if(run.state==='idle'){
     if(run.maxAlt==null||a>run.maxAlt||t-run.maxT>10*60e3){run.maxAlt=a;run.maxT=t;run.maxLL=ll}
-    if(run.maxAlt-a>=15&&kmh>6){run.state='down';run.pts=[[...run.maxLL,run.maxAlt,run.maxT,0]];run.minAlt=a;run.minIdx=0;run.still=0}
+    if(run.maxAlt-a>=15&&kmh>6){run.state='down';run.pts=[[...run.maxLL,run.maxAlt,run.maxT,0]];run.minAlt=a;run.minIdx=0;run.still=0;run.lenN=0}
   }
   if(run.state==='down'){
     const lastP=run.pts[run.pts.length-1];run.pts.push([ll[0],ll[1],a,t,kmh]);
     if(a<run.minAlt){run.minAlt=a;run.minIdx=run.pts.length-1}
     run.still=kmh<2?run.still+(t-lastP[3]):0;
-    if(a-run.minAlt>25||run.still>4*60e3)endRun();
+    if(a-run.minAlt>25||run.still>4*60e3)endRun();else if(Date.now()-runSaved>10000){runSaved=Date.now();runKeep()}
   }
+  renderNow();
 }
 async function endRun(){
-  const pts=run.pts.slice(0,(run.minIdx??run.pts.length-1)+1);run.state='idle';run.maxAlt=null;altS=null;
+  const pts=run.pts.slice(0,(run.minIdx??run.pts.length-1)+1);run.state='idle';run.maxAlt=null;altS=null;store.del('runLive');
   if(pts.length<3)return;
   if(pts[0][2]-pts[pts.length-1][2]<40&&motion.falls.length){rideFinish({started_at:new Date(pts[0][3]).toISOString()},pts);drawDots();return}   // Übungshang: Stürze behalten
   const vert=pts[0][2]-pts[pts.length-1][2];if(vert<40)return;
-  let d=0,mx=0;for(let i=1;i<pts.length;i++){d+=dist(pts[i-1],pts[i]);mx=Math.max(mx,pts[i][4])}
+  const d=trackLen(pts);let mx=0;for(const p of pts)mx=Math.max(mx,p[4]);
   const secs=(pts[pts.length-1][3]-pts[0][3])/1000;
   const mid=pts[Math.floor(pts.length/2)],f=nearest([mid[0],mid[1]],'piste')||nearest([mid[0],mid[1]]);
   const row={person_id:person.id,started_at:new Date(pts[0][3]).toISOString(),ended_at:new Date(pts[pts.length-1][3]).toISOString(),distance_m:Math.round(d),vertical_m:Math.round(vert),max_kmh:Math.round(mx*10)/10,avg_kmh:secs>0?Math.round(d/secs*36)/10:0,piste:f?f.properties.name:null};
   const J=rideFinish(row,pts);const res=await send({t:'runs',row});
-  if(!res.error){runsToday.push(row);setTimeout(()=>rideDone(row,J),3000);toast('Abfahrt '+runsToday.length+' gespeichert: '+Math.round(vert)+' Hm, max '+Math.round(mx)+' km/h');loadRuns().then(renderStats);loadRank()}
+  if(!res.error){runsToday.push(row);renderNow();setTimeout(()=>rideDone(row,J),3000);toast('Abfahrt '+runsToday.length+' gespeichert: '+kmTxt(d)+', '+Math.round(vert)+' Höhenmeter, max '+Math.round(mx)+' km/h');loadRuns().then(renderStats);loadRank()}
 }
 window.SkiCrewTest={onPos,run,get map(){return map}};
 async function reqWake(){try{wakeLock=await navigator.wakeLock.request('screen');wakeLock.addEventListener('release',()=>{wakeLock=null})}catch{toast('Dein Browser kann den Bildschirm nicht anlassen.')}}
@@ -1338,8 +1389,99 @@ function renderPush(){const b=$('pushBtns'),btn=(t,f,cls)=>{const x=document.cre
   $('pushTxt').textContent=t}
 async function pushStart(){renderPush();if(!pushCan()||(isIOS&&!standalone())||store.get('pushOff'))return;
   if(Notification.permission==='granted'){try{await pushSync()}catch{}renderPush();return}
-  if(Notification.permission!=='default'||store.get('pushAsked')||!$('modal').classList.contains('hidden')||curAlert||pocket)return;store.set('pushAsked',true);
-  if(await ask('SOS auch bei gesperrtem Handy?','Dann bekommst du eine Nachricht, wenn jemand Hilfe braucht, auch wenn die App zu ist. Tipp danach auf „Zulassen“.',[['Ja, einschalten','y','pri'],['Später',null]]))pushEnable()}
+  if(Notification.permission!=='default'||store.get('pushAsked')||!store.get('tourDone')||$('app').classList.contains('hidden'))return;
+  popLater(async()=>{store.set('pushAsked',true);if(await ask('SOS auch bei gesperrtem Handy?','Dann bekommst du eine Nachricht, wenn jemand Hilfe braucht, auch wenn die App zu ist. Tipp danach auf „Zulassen“.',[['Ja, einschalten','y','pri'],['Später',null]]))pushEnable()})}
+
+/* ---------- Fenster der Reihe nach: nie über SOS, Tour, Taschenmodus oder mitten in der Fahrt ---------- */
+const pops=[];let popBusy=false,tourOn=false;
+function popLater(f){pops.push(f);popRun()}
+async function popRun(){if(popBusy||!pops.length||!person||tourOn||curAlert||pocket||fallT||sim||meetMode||routeMode||!$('modal').classList.contains('hidden')||!$('gLogin').classList.contains('hidden')||(run.state==='down'&&myKmh>6))return;
+  popBusy=true;try{await pops.shift()()}catch{}finally{popBusy=false}}
+setInterval(popRun,1000);
+
+/* ---------- Version, Update, Neuigkeiten ---------- */
+const APP_V=21,NEWS=[["🚨", "SOS kam manchmal zu spät", "Der Alarm erschien oft erst, wenn man die App neu geöffnet hat. Jetzt kommt er sofort, mit lauter Sirene."], ["📲", "SOS auch bei gesperrtem Handy", "Neu: Ein SOS kommt als Nachricht, auch wenn die App zu ist. Einschalten im Tab Gruppe."], ["⛷️", "Letzte Abfahrt ging verloren", "Wer unten die App gleich zugemacht hat, verlor die Abfahrt. Das ist behoben."], ["📏", "Kilometer und Höhenmeter live", "Beim Fahren siehst du jetzt auf der Karte, wie weit und wie tief du schon gefahren bist."], ["🧭", "App-Tour", "Eine kurze Führung zeigt dir alle wichtigen Knöpfe."], ["🔄", "Aktualisieren mit einem Tipp", "Du musst die App nie mehr löschen. Gibt es etwas Neues, meldet sie sich selbst."]];
+$('verNo').textContent=APP_V;
+const newsHtml=n=>'<div class="news">'+n.map(([i,t,x])=>'<div><i>'+esc(i)+'</i><p style="margin:0"><b>'+esc(t)+'</b><span>'+esc(x)+'</span></p></div>').join('')+'</div>';
+let updAt=0,updAsk=0;
+async function checkUpdate(hand){if(!hand&&Date.now()-updAt<60000)return;updAt=Date.now();let j;
+  try{const x=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!x.ok)throw 0;j=await x.json()}catch{if(hand)toast('Keine Verbindung. Versuch es gleich nochmal.');return}
+  if(!(j.v>APP_V)){if(hand)toast('Du hast schon die neueste Version.');return}
+  const sn=store.get('updLater');if(!hand&&(updAsk===j.v||(sn?.v===j.v&&Date.now()-sn.t<3*36e5)))return;updAsk=j.v;
+  popLater(async()=>{const v=await ask('Neue Version ist da','Ein Tipp genügt. Du bleibst angemeldet, und nichts geht verloren. Das wurde verbessert:',[['Jetzt aktualisieren','y','pri'],['Später',null]],newsHtml(j.items||[]));updAsk=0;if(v)doUpdate(j.v);else store.set('updLater',{v:j.v,t:Date.now()})})}
+async function doUpdate(v){const bar=p=>$('updBar').style.width=p+'%';$('updBox').classList.remove('hidden');bar(15);runKeep();
+  try{const h=await(await fetch('./',{cache:'reload'})).text();bar(55);if(!(+(h.match(/APP_V=(\d+)/)||[])[1]>=v))throw Error('bald');
+    const reg=await navigator.serviceWorker?.getRegistration();if(reg)await Promise.race([reg.update(),new Promise(r=>setTimeout(r,4000))]);bar(100);await new Promise(r=>setTimeout(r,700));location.replace(location.pathname)}
+  catch(e){$('updBox').classList.add('hidden');bar(8);ask(e.message==='bald'?'Gleich ist es so weit':'Aktualisieren hat nicht geklappt',e.message==='bald'?'Die neue Version wird gerade verteilt. Versuch es in ein paar Minuten nochmal.':'Prüf deine Verbindung und versuch es nochmal.',[['Okay',null,'pri']])}}
+setInterval(()=>{if(person&&document.visibilityState==='visible'&&navigator.onLine)checkUpdate()},5*60e3);
+/* back = war schon angemeldet, also ein bestehender Nutzer nach einem Update */
+function afterStart(back){const last=store.get('appV');store.set('appV',APP_V);
+  if(back&&last!==APP_V)popLater(async()=>{const seen=store.get('tourDone')||$('app').classList.contains('hidden');const v=await ask('Aktualisierung abgeschlossen ✅','Du hast jetzt Version '+APP_V+'. Das ist neu:',seen?[['Los geht’s',null,'pri']]:[['App-Tour starten','t','pri'],['Schließen',null]],newsHtml(NEWS));if(!seen)store.set('tourDone',true);if(v)tourStart()});
+  checkUpdate()}
+$('bUpd').onclick=()=>checkUpdate(true);
+$('bNews').onclick=e=>{e.preventDefault();ask('Was ist neu?','Version '+APP_V,[['Schließen',null,'pri']],newsHtml(NEWS))};
+
+/* ---------- Nachrichten vom Admin ---------- */
+const bcSeen=new Set(store.get('bcSeen')||[]);let bcSent=[];
+function chime(){audioReady();vib([70,60,70]);const c=beepCtx;if(!c||c.state!=='running')return;
+  try{const t0=c.currentTime+.02;[[523.25,0],[659.25,.13],[783.99,.26],[1046.5,.42]].forEach(([f,d],i)=>[[1,.26],[2,.07],[3.01,.03]].forEach(([k,v])=>{const o=c.createOscillator(),g=c.createGain(),t=t0+d,L=i===3?1.5:.8;o.type='sine';o.frequency.value=f*k;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.0005,t+L/k);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+L)}))}catch{}}
+function bcDone(id){bcSeen.add(id);store.set('bcSeen',[...bcSeen].slice(-80))}
+function onNews(b,quiet){if(!b?.id||bcSeen.has(b.id))return;if(quiet||b.person_id===person.id||(b.group_id&&b.group_id!==person.group_id)||Date.now()-new Date(b.created_at)>48*36e5){if(quiet)bcDone(b.id);return}
+  bcSeen.add(b.id);if(!curAlert)chime();popLater(async()=>{await ask('📣 Nachricht von '+b.from_name,hhmm(b.created_at)+' Uhr'+(b.group_id?' · an deine Gruppe':' · an alle'),[['Verstanden',null,'pri']],'<p class="bcmsg">'+esc(b.body)+'</p>');bcDone(b.id)});checkUpdate()}
+async function checkNews(quiet){if(!person||!navigator.onLine)return;const pid=person.id;try{const{data}=await sb.from('broadcasts').select('id,person_id,from_name,group_id,body,created_at').gt('created_at',new Date(Date.now()-48*36e5).toISOString()).order('id').limit(50);if(!data||person?.id!==pid)return;bcSent=data;data.forEach(b=>onNews(b,quiet));if(isAdmin)renderBcList()}catch{}}
+setInterval(()=>{if(person&&document.visibilityState==='visible')checkNews()},60000);
+const BCT=[['🍽️ Pause','Wir machen Pause. Kommt bitte alle zur Hütte.'],['📍 Treffen','Wir treffen uns in 15 Minuten bei der Talstation.'],['🔄 Update','Es gibt eine neue Version. Öffne SkiCrew und tipp auf „Jetzt aktualisieren“.']];
+$('bcTpl').innerHTML=BCT.map((x,i)=>'<button type="button" data-i="'+i+'">'+x[0]+'</button>').join('');$('bcTpl').querySelectorAll('button').forEach(b=>b.onclick=()=>{$('bcText').value=BCT[b.dataset.i][1]});
+function renderBcList(){$('bcList').innerHTML=bcSent.length?'<div class="mute" style="margin-top:14px">Zuletzt gesendet</div>'+bcSent.slice(-3).reverse().map(b=>'<div style="padding:8px 0;border-top:1px solid var(--line);margin-top:6px"><span class="mute">'+hhmm(b.created_at)+' · '+esc(b.from_name)+' · '+(b.group_id?esc(groups[b.group_id]?.name||'Gruppe'):'alle')+'</span><br>'+esc(b.body)+'</div>').join(''):''}
+function renderBc(){const e=$('bcTo'),k=Object.values(groups).map(g=>g.id+g.name).join();if(e.dataset.k!==k){const v=e.value;e.innerHTML='<option value="">Alle Gruppen</option>'+Object.values(groups).sort((a,b)=>a.name.localeCompare(b.name)).map(g=>'<option value="'+g.id+'">Nur '+esc(g.name)+'</option>').join('');e.value=groups[v]?v:'';e.dataset.k=k}}
+$('bcPlay').onclick=()=>{audioReady();setTimeout(chime,60)};
+$('bcSend').onclick=async()=>{const txt=$('bcText').value.trim(),gid=$('bcTo').value||null;if(!txt){toast(ERR.TEXT_MISSING);return}
+  if(!await ask('Nachricht senden?',gid?'Geht an alle in „'+(groups[gid]?.name||'')+'“.':'Geht an alle in SkiCrew.',[['Senden','y','pri'],['Abbrechen',null]],'<p class="bcmsg">'+esc(txt)+'</p>'))return;
+  $('bcSend').disabled=true;const{error}=await sb.rpc('send_broadcast',{txt,gid});$('bcSend').disabled=false;if(error){toast(errText(error));return}$('bcText').value='';toast('Nachricht ist unterwegs.');checkNews()};
+
+/* ---------- App-Tour: der Rahmen wandert von Knopf zu Knopf ---------- */
+const TOUR=[
+  {i:'👋',t:'Willkommen bei SkiCrew',x:'In einer Minute zeige ich dir, was die App kann.'},
+  {v:'vMap',q:'.hud',i:'📍',t:'Wo du bist',x:'Links dein Tempo, rechts die Piste und die Höhe. Das GPS macht das von selbst.'},
+  {v:'vMap',q:'.fab',i:'🗺️',t:'Knöpfe für die Karte',x:'Skigebiet, Kartenstil, Pistenliste, dein Standort, deine Gruppe, Treffpunkt, Pistenmeldung und Route.'},
+  {v:'vMap',q:'#gpsBar',i:'🌙',t:'Taschenmodus',x:'Vor dem Losfahren antippen und das Handy einstecken. Der Bildschirm wird schwarz, die App zählt weiter. Nicht mit der Seitentaste sperren.'},
+  {v:'vMap',i:'⛷️',t:'So zählt die App mit',x:'Mit dem Lift rauf, dann fährst du runter: Kilometer und Höhenmeter zählen live auf der Karte.',d:'ride'},
+  {v:'vMap',q:'#sosBtn',i:'🚨',t:'SOS',x:'Brauchst du Hilfe, halte den Knopf 2 Sekunden. Deine Gruppe und die Admins sehen sofort, wo du bist. Bei Verletzung ruf 140 an.',d:'sos'},
+  {v:'vGroup',q:'#pushCard',i:'📲',t:'SOS bei gesperrtem Handy',x:'Schalte das hier einmal ein. Dann bekommst du ein SOS auch, wenn die App zu ist.',d:'push'},
+  {v:'vGroup',q:'#rankCard',i:'🏆',t:'Rangliste',x:'Jede Abfahrt zählt 10 Punkte, dazu kommen Punkte für saubere Kurven. Es gibt auch einen Vergleich aller Gruppen.'},
+  {v:'vChat',q:'#chatForm',i:'💬',t:'Chat',x:'Schreib deiner Gruppe. Ohne Empfang wird die Nachricht später gesendet.',d:'chat'},
+  {q:'#tabs [data-v=vLearn]',i:'🏂',t:'Lernen',x:'3D-Figuren zeigen dir, wie Kurven und Bremsen richtig gehen, für Ski und Snowboard.'},
+  {v:'vStats',q:'#myStats',i:'📊',t:'Deine Statistik',x:'Abfahrten, Tempo, Kilometer und Höhenmeter von heute. Darunter kannst du jede Strecke noch einmal ansehen.'},
+  {a:1,v:'vAdmin',q:'.simcard',i:'🎬',t:'Für Admins: Simulation',x:'Zeig deinen Freunden mit 8 erfundenen Leuten, wie alles funktioniert.'},
+  {i:'🚀',t:'Fertig!',x:'Du findest die Tour jederzeit im Tab Gruppe ganz unten. Viel Spaß auf der Piste!'}];
+let tSteps=[],tI=0,tBack='vMap',tRaf=0,tTok=0;const tWait=ms=>new Promise(r=>setTimeout(r,ms)),tCalm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+function tourFirst(){if(store.get('tourDone')||tourOn)return;if(tourFirst.q)return;tourFirst.q=1;setTimeout(()=>{tourFirst.q=0;if(store.get('tourDone')||!person)return;popLater(async()=>{if(!store.get('tourDone'))tourStart()})},1600)}
+function tourStart(){if(tourOn)return;if($('app').classList.contains('hidden'))return;if(sim)simStop();coachClose();document.querySelectorAll('.sheet').forEach(x=>x.classList.add('hidden'));store.set('tourDone',true);tourOn=true;tBack=document.querySelector('.view:not(.hidden)')?.id||'vMap';tSteps=TOUR.filter(x=>!x.a||isAdmin);tI=0;
+  $('tHole').className='none';Object.assign($('tHole').style,{left:'50%',top:'50%',width:'0px',height:'0px'});$('tCard').classList.add('out');$('tour').classList.remove('hidden');tourShow()}
+function tourEnd(){if(!tourOn)return;tourOn=false;tTok++;cancelAnimationFrame(tRaf);$('tDemo').innerHTML='';$('tour').classList.add('hidden');tab(tSteps[tI]?.t==='Fertig!'?'vMap':tBack);setTimeout(()=>{if(person)pushStart()},800)}
+async function tourShow(){const k=++tTok,s=tSteps[tI],card=$('tCard');card.classList.add('out');cancelAnimationFrame(tRaf);await tWait(tCalm()?0:200);if(k!==tTok)return;
+  if(s.v&&$(s.v).classList.contains('hidden')){tab(s.v);await tWait(120)}
+  let el=s.q&&document.querySelector(s.q);if(el&&!el.offsetWidth)el=null;
+  if(el&&s.v&&s.v!=='vMap'){el.scrollIntoView({block:'start',behavior:'instant'});$(s.v).scrollTop-=70;await tWait(tCalm()?0:480)}if(k!==tTok)return;
+  $('tIco').textContent=s.i;$('tNum').textContent=(tI+1)+' VON '+tSteps.length;$('tTitle').textContent=s.t;$('tText').textContent=s.x;$('tNext').textContent=tI===tSteps.length-1?'Los geht’s':'Weiter';$('tSkip').classList.toggle('hidden',tI===tSteps.length-1);
+  $('tDots').innerHTML=tSteps.map((_,i)=>'<i class="'+(i===tI?'a':i<tI?'d':'')+'"></i>').join('');$('tDemo').innerHTML='';if(s.d)tourDemo(s.d,k);tourPlace(el);card.classList.remove('out');$('tNext').focus({preventScroll:true})}
+function tourPlace(el){const H=innerHeight,W=innerWidth,h=$('tHole'),card=$('tCard'),ch=card.offsetHeight,sa=parseFloat(getComputedStyle(card).getPropertyValue('--safe'))||0;let top;
+  if(!el){h.className='none';Object.assign(h.style,{left:W/2+'px',top:H/2+'px',width:'0px',height:'0px'});top=(H-ch)/2}
+  else{const b=el.getBoundingClientRect(),p=6,l=Math.max(5,b.left-p),r=Math.min(W-5,b.right+p),t=Math.max(5,b.top-p),room=H-ch-36;let bt=Math.min(H-5,b.bottom+p);if(bt-t>room&&t<H/3)bt=Math.max(t+60,Math.min(bt,H-ch-30));
+    h.className='';Object.assign(h.style,{left:l+'px',top:t+'px',width:r-l+'px',height:bt-t+'px'});
+    if(H-bt>=ch+24)top=bt+14;else if(t>=ch+24)top=t-ch-14;else top=Math.max(12,(H-ch)/2);
+    if(r-l<90&&bt-t>200){top=Math.max(t,Math.min((t+bt-ch)/2,H-ch-16));card.style.right=(W-l+12)+'px'}else card.style.right='16px'}
+  if(!el)card.style.right='16px';card.style.top=Math.max(12,Math.min(top,H-ch-12-sa))+'px'}
+function tourDemo(d,k){const D=$('tDemo'),live=()=>k===tTok&&tourOn,calm=tCalm();
+  if(d==='sos')D.innerHTML='<div class="prs">SOS</div>';
+  if(d==='push')D.innerHTML='<div class="ntf"><img src="icon-192.png" alt=""><div><b>🚨 SOS: Lena Berger</b><br>Ich komme nicht weiter.</div></div>';
+  if(d==='chat'){D.innerHTML='<div class="bub r"></div><div class="bub" style="visibility:hidden"></div>';const[a,b]=D.children,q='Wo seid ihr?',z='Bei der Talstation 🏔️';(async()=>{if(calm){a.textContent=q;b.textContent=z;b.style.visibility='';return}while(live()){a.textContent='';b.style.visibility='hidden';b.textContent='…';for(const c of q){if(!live())return;a.textContent+=c;await tWait(70)}await tWait(400);b.style.visibility='';await tWait(900);b.textContent=z;await tWait(2600)}})()}
+  if(d==='ride'){D.innerHTML='<svg viewBox="0 0 300 118"><path d="M0 118V96L40 92 214 22 236 20 300 46V118z" fill="#e8f4f9"/><path d="M40 92 214 22" stroke="#0b2230" stroke-width="1.5" stroke-dasharray="4 4" transform="translate(0,-14)"/><path id="tP" d="M222 21C196 24 206 44 176 46S158 64 126 66 104 84 44 92" fill="none" stroke="#d7263d" stroke-width="3" stroke-linecap="round" opacity=".35"/><path id="tP2" d="M222 21C196 24 206 44 176 46S158 64 126 66 104 84 44 92" fill="none" stroke="#d7263d" stroke-width="4" stroke-linecap="round"/><text id="tM" font-size="20" text-anchor="middle">⛷️</text></svg><div class="cnt"><div><b id="tKm"></b><span>Kilometer</span></div><div><b id="tHm"></b><span>Höhenmeter</span></div><div><b id="tRn"></b><span>Abfahrten</span></div></div>';
+    const p=$('tP2'),L=p.getTotalLength(),m=$('tM'),t0=performance.now();p.style.strokeDasharray=L;
+    const f=now=>{if(!live()||!$('tKm'))return;const u=calm?.8:((now-t0)/7200)%1,up=u<.28,q=up?0:Math.min(1,(u-.28)/.52);if(up){const z=u/.28;m.textContent='🚡';m.setAttribute('x',40+174*z);m.setAttribute('y',84-70*z)}else{const a=p.getPointAtLength(L*q);m.textContent='⛷️';m.setAttribute('x',a.x);m.setAttribute('y',a.y+2)}
+      p.style.strokeDashoffset=L*(1-q);$('tKm').textContent=(1.84*q).toFixed(2).replace('.',',');$('tHm').textContent=Math.round(312*q);$('tRn').textContent=q>=1?'1':'0';if(!calm)tRaf=requestAnimationFrame(f)};f(t0)}}
+$('tNext').onclick=()=>{if($('tCard').classList.contains('out'))return;if(tI>=tSteps.length-1)tourEnd();else{tI++;tourShow()}};$('tSkip').onclick=tourEnd;$('bTour').onclick=tourStart;
+addEventListener('keydown',e=>{if(tourOn&&e.key==='Escape')tourEnd()});addEventListener('resize',()=>{if(tourOn){const s=tSteps[tI];let el=s.q&&document.querySelector(s.q);if(el&&!el.offsetWidth)el=null;tourPlace(el)}});
 
 /* ---------- Taschenmodus: schwarzer Bildschirm, GPS sendet weiter ---------- */
 var pocket=false,pkTimer=null,pkHoldT=null;
@@ -1356,6 +1498,7 @@ function pocketOff(){if(!pocket)return;pocket=false;clearInterval(pkTimer);$('po
 function pkTick(){const d=new Date();$('pkClock').textContent=d.toLocaleTimeString('de-AT',{hour:'2-digit',minute:'2-digit'});
   const ago=lastSent?Math.round((Date.now()-lastSent)/1000):null;
   $('pkInfo').innerHTML=watchId===null?'GPS aus – bitte entsperren und GPS erlauben':ago!=null&&ago<30?'<b>●</b> Live – Position vor '+ago+' s gesendet':'Suche GPS-Signal …';
+  const rn=rideNow();if(rn)$('pkInfo').innerHTML+='<br>⛷️ '+kmTxt(rn.m)+' · '+Math.round(rn.hm)+' Hm bergab';
   const g=myGroup();$('pkHome').textContent=g&&g.home_at?'🏠 Heimfahrt '+hhmm(g.home_at)+' · '+cdText(new Date(g.home_at)-Date.now()):'';
   checkHome()}
 ['bPocket','bPocket2'].forEach(id=>$(id).onclick=pocketOn);
@@ -1422,16 +1565,16 @@ async function send(job){
 let flushing=false;
 async function flushQueue(){if(flushing||!queue.length||!navigator.onLine||!person)return;flushing=true;
   try{while(queue.length){const{error}=await exec(queue[0]);if(error&&isNet(error))break;queue.shift();store.set('queue',queue)}}finally{flushing=false;netBar();loadMessages().then(renderMessages)}}
-function netBar(){const off=!navigator.onLine,n=queue.length;$('netBar').classList.toggle('hidden',!off&&!n);$('netBar').textContent=off?'Kein Empfang'+(n?' – '+n+' Nachricht'+(n===1?'':'en')+' warten':'')+'. Wird automatisch nachgeschickt.':n+' Nachricht'+(n===1?'':'en')+' werden gesendet …'}
+function netBar(){const off=!navigator.onLine,n=queue.length;$('netBar').classList.toggle('hidden',!off&&!n);$('netBar').textContent=off?'Kein Empfang'+(n?' – '+n+(n===1?' Nachricht wartet':' Nachrichten warten'):'')+'. Wird automatisch nachgeschickt.':n+(n===1?' Nachricht wird':' Nachrichten werden')+' gesendet …'}
 addEventListener('online',()=>{netBar();flushQueue();if(person)loadAll().then(renderAll)});addEventListener('offline',netBar);
 setInterval(flushQueue,15000);
 
 /* ---------- stats ---------- */
 function renderStats(){
-  if(!person)return;
+  if(!person)return;renderNow();
   $('statDay').textContent=new Date().toLocaleDateString('de-AT',{weekday:'long',day:'numeric',month:'long'});
   const r=runsToday,km=r.reduce((s,x)=>s+x.distance_m,0)/1000,hm=r.reduce((s,x)=>s+x.vertical_m,0),mx=r.reduce((s,x)=>Math.max(s,x.max_kmh),0);
-  $('myStats').innerHTML=[['hot',r.length,'Abfahrten'],['',Math.round(mx),'km/h Top-Speed'],['',km.toFixed(1).replace('.',','),'km auf der Piste'],['',Math.round(hm).toLocaleString('de-AT'),'Höhenmeter bergab']].map(([c,v,l])=>'<div class="stat '+c+'"><b>'+v+'</b><span>'+l+'</span></div>').join('');
+  $('myStats').innerHTML=[['hot',r.length,'Abfahrten'],['',Math.round(mx),'km/h Top-Speed'],['',km.toFixed(km<10?2:1).replace('.',','),'km auf der Piste'],['',Math.round(hm).toLocaleString('de-AT'),'Höhenmeter bergab']].map(([c,v,l])=>'<div class="stat '+c+'"><b>'+v+'</b><span>'+l+'</span></div>').join('');
   const rr=r.slice().reverse();$('runList').innerHTML=rr.map((x,i)=>runRow(x,r.length-i)).join('')||'<p class="mute" style="margin:0">Noch keine Abfahrt heute. Lass die App beim Fahren offen.</p>';bindRuns($('runList'),rr);renderRide();
   const keys=[['runs','Abfahrten'],['vert','Höhenmeter']].concat(isAdmin?[['max','Top-Speed']]:[]);if(!keys.some(k=>k[0]===lbKey))lbKey='runs';
   $('lbSeg').innerHTML=keys.map(([k,l])=>'<button data-k="'+k+'" aria-pressed="'+(k===lbKey)+'">'+l+'</button>').join('');
@@ -1449,7 +1592,7 @@ function personAdminRow(p){const pos=positions[p.id],sp=speeds[p.id],online=pos&
   return '<div class="prow" data-p="'+esc(p.id)+'"><div class="av" style="background:'+esc(p.color)+'">'+initials(p)+'</div><div><b>'+esc(fullName(p))+'</b>'+roleBadge(p)+(sosOf(p.id)?'<span class="badge sos">SOS</span>':'')+'<div class="mute">'+(online?'online · '+esc(whereText([pos.lat,pos.lng]))+(sp?' · <b>'+Math.round(sp.kmh)+' km/h</b>':''):'zuletzt '+ago(pos?.updated_at||p.last_seen))+'</div></div>'+
   '<div class="ctl"><select class="sm" data-move aria-label="Gruppe von '+esc(fullName(p))+'">'+groupOptions(p.group_id,true)+'</select><select class="sm" data-role aria-label="Rolle von '+esc(fullName(p))+'">'+roleOptions(p.role)+'</select><button class="sm" data-edit aria-label="'+esc(fullName(p))+' bearbeiten" title="Bearbeiten" style="flex:none;width:42px;padding:0"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg></button></div></div>'}
 function renderAdmin(){
-  if(!isAdmin)return;
+  if(!isAdmin)return;renderBc();
   const all=Object.values(people),act=Object.values(alerts);
   const online=all.filter(p=>positions[p.id]&&Date.now()-new Date(positions[p.id].updated_at)<10*60e3).length;
   $('adKpis').innerHTML=[[act.length,'SOS offen',act.length?'hot':''],[Object.keys(groups).length,'Gruppen',''],[online+'/'+all.length,'online','']].map(([v,l,c])=>'<div class="stat '+c+'"><b>'+v+'</b><span>'+l+'</span></div>').join('');

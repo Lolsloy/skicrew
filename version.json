@@ -1,0 +1,35 @@
+{
+ "v": 21,
+ "items": [
+  [
+   "🚨",
+   "SOS kam manchmal zu spät",
+   "Der Alarm erschien oft erst, wenn man die App neu geöffnet hat. Jetzt kommt er sofort, mit lauter Sirene."
+  ],
+  [
+   "📲",
+   "SOS auch bei gesperrtem Handy",
+   "Neu: Ein SOS kommt als Nachricht, auch wenn die App zu ist. Einschalten im Tab Gruppe."
+  ],
+  [
+   "⛷️",
+   "Letzte Abfahrt ging verloren",
+   "Wer unten die App gleich zugemacht hat, verlor die Abfahrt. Das ist behoben."
+  ],
+  [
+   "📏",
+   "Kilometer und Höhenmeter live",
+   "Beim Fahren siehst du jetzt auf der Karte, wie weit und wie tief du schon gefahren bist."
+  ],
+  [
+   "🧭",
+   "App-Tour",
+   "Eine kurze Führung zeigt dir alle wichtigen Knöpfe."
+  ],
+  [
+   "🔄",
+   "Aktualisieren mit einem Tipp",
+   "Du musst die App nie mehr löschen. Gibt es etwas Neues, meldet sie sich selbst."
+  ]
+ ]
+}
