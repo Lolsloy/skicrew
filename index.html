@@ -517,6 +517,7 @@ nav{background:color-mix(in srgb,var(--card) 97%,transparent)}
         <div class="seg" id="rkWho" style="margin-bottom:8px"><button data-w="me">In der Gruppe</button><button data-w="all">Alle Gruppen</button></div>
         <div class="seg" id="rkSeg"><button data-r="day">Heute</button><button data-r="all">Gesamt</button></div>
         <div id="rkList"></div></div>
+      <div class="card" id="pushCard"><h3 style="font-size:22px">🚨 SOS-Nachricht aufs Handy</h3><p class="mute" id="pushTxt" style="margin:4px 0 0"></p><div class="row" id="pushBtns" style="margin-top:12px"></div></div>
       <div class="card">
         <div class="mute">Angemeldet als</div>
         <h3 style="font-size:26px" id="meLine"></h3>
@@ -743,7 +744,7 @@ async function start(){
   $('tabAdmin').classList.toggle('hidden',!isAdmin);
   await loadAll();
   subscribe();
-  route2();
+  route2();setTimeout(()=>{if(person)pushStart()},2500);
 }
 function route2(){
   if(!isAdmin&&!person.group_id){$('waitHi').textContent='Hallo '+person.first_name+'!';$('waitText').textContent=person.role==='leader'?'Du bist als Teamleiter angemeldet, aber noch keiner Gruppe zugeteilt. Sobald der Admin dir eine Gruppe gibt, geht es hier automatisch weiter. (Wolltest du Admin werden? Dann abmelden und mit dem Admin-Code neu anmelden.)':'Du bist noch keiner Gruppe zugeteilt. Sobald der Admin dich einteilt, geht es hier automatisch weiter.';show('gWait');return}
@@ -1309,6 +1310,36 @@ function renderMeet(){
   meetMarker=Mk(ll,FLAG,{z:12,anchor:'bottom-left',offset:[-8,2],popOff:[0,-36]}).tip('<b>Treffpunkt</b><br>'+esc(g.meet_label||''));
   $('meetCard').innerHTML='<div class="mute">Treffpunkt'+(by?' von '+esc(fullName(by)):'')+(g.meet_at?' · '+hhmm(g.meet_at):'')+'</div><h3 style="font-size:28px;margin:2px 0 4px">'+esc(g.meet_label||'Treffpunkt')+'</h3><div class="mute">'+(myPos?fmtDist(dist(myPos,ll))+' von dir, Richtung '+bearing(myPos,ll):'')+'</div><div class="row" style="margin-top:10px"><button class="pri" id="meetShow">Auf Karte zeigen</button>'+(g.id===person.group_id?'<button id="meetClear">Entfernen</button>':'')+'</div>';
   $('meetShow').onclick=()=>{tab('vMap');go(ll,17);meetMarker.open()};if($('meetClear'))$('meetClear').onclick=async()=>{const{error}=await sb.rpc('set_meet',{lat:null,lng:null,label:null});if(error){toast(errText(error));return}Object.assign(groups[person.group_id],{meet_lat:null,meet_lng:null,meet_label:null});renderMeet()}}
+
+/* ---------- SOS als Nachricht, auch wenn die App zu ist ---------- */
+const pushCan=()=>'serviceWorker'in navigator&&'PushManager'in window&&'Notification'in window;
+let pushSub=null,pushBusy=false;
+const swReady=()=>Promise.race([navigator.serviceWorker.ready,new Promise((_,j)=>setTimeout(()=>j(Error('Die App ist noch nicht bereit. Öffne sie neu und versuch es nochmal.')),8000))]);
+const b64u=x=>Uint8Array.from(atob(x.replace(/-/g,'+').replace(/_/g,'/')),q=>q.charCodeAt(0));
+async function pushSync(){ // Adresse des Handys beim Server hinterlegen
+  const{data:key,error}=await sb.rpc('push_key');if(error)throw error;if(!key)throw Error('Der Server ist noch nicht bereit.');
+  const reg=await swReady();let q=await reg.pushManager.getSubscription();const old=q?.options?.applicationServerKey;
+  if(q&&old&&btoa(String.fromCharCode(...new Uint8Array(old))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')!==key){await q.unsubscribe();q=null}
+  q=q||await Promise.race([reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(key)}),new Promise((_,j)=>setTimeout(()=>j(Error('Das dauert gerade zu lange. Versuch es gleich nochmal.')),30000))]);
+  const j=q.toJSON(),e=(await sb.rpc('push_on',{endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth})).error;if(e)throw e;pushSub=q}
+async function pushEnable(){if(pushBusy)return;pushBusy=true;renderPush();
+  try{const p=await Notification.requestPermission();if(p==='granted'){await pushSync();store.set('pushOff',false);toast('SOS-Nachrichten sind an.')}else toast('Ohne Erlaubnis kommt bei geschlossener App kein SOS an.',5000)}
+  catch(e){toast('Hat nicht geklappt: '+(e?.name==='AbortError'||e?.name==='NotAllowedError'?'Dieses Gerät erlaubt keine Nachrichten.':errText(e)),6000)}finally{pushBusy=false;renderPush()}}
+async function pushDisable(){const v=await ask('SOS-Nachrichten ausschalten?','Dann bekommst du ein SOS nur noch, wenn die App offen ist.',[['Anlassen',null,'pri'],['Ausschalten','y']]);if(!v)return;
+  const{error}=await sb.rpc('push_off');if(error){toast(errText(error));return}store.set('pushOff',true);try{await pushSub?.unsubscribe()}catch{}pushSub=null;renderPush()}
+async function pushTest(){if(!pushSub||pushBusy)return;pushBusy=true;renderPush();toast('Mach die App jetzt zu oder sperr das Handy. Der Probe-Alarm kommt in etwa 10 Sekunden.',8000);
+  try{const x=await fetch(SB_URL+'/functions/v1/sos-push',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({test:pushSub.endpoint}),keepalive:true});if(x.status===429)toast('Kurz warten und nochmal probieren.');else if(!(await x.json()).ok)toast('Der Probe-Alarm konnte nicht gesendet werden.',5000)}catch{}finally{pushBusy=false;renderPush()}}
+function renderPush(){const b=$('pushBtns'),btn=(t,f,cls)=>{const x=document.createElement('button');x.textContent=t;x.disabled=pushBusy;if(cls)x.className=cls;x.onclick=f;b.append(x)};b.innerHTML='';let t;
+  if(isIOS&&!standalone())t='Am iPhone geht das nur mit der installierten App: in Safari auf Teilen tippen, dann „Zum Home-Bildschirm“, und SkiCrew von dort öffnen.';
+  else if(!pushCan())t='Dieser Browser kann keine Nachrichten empfangen. Nimm am Handy Chrome oder installiere die App.';
+  else if(Notification.permission==='denied')t='Nachrichten sind für SkiCrew gesperrt. Erlaube sie in den Einstellungen deines Handys und öffne die App neu.';
+  else if(pushSub){t='✅ An. Ein SOS kommt auch, wenn das Handy gesperrt ist oder eine andere App offen ist.';btn('Probe-Alarm',pushTest,'pri');btn('Ausschalten',pushDisable)}
+  else{t='Bekomm ein SOS auch, wenn das Handy gesperrt ist oder eine andere App offen ist.';btn(pushBusy?'Moment …':'Einschalten',pushEnable,'pri')}
+  $('pushTxt').textContent=t}
+async function pushStart(){renderPush();if(!pushCan()||(isIOS&&!standalone())||store.get('pushOff'))return;
+  if(Notification.permission==='granted'){try{await pushSync()}catch{}renderPush();return}
+  if(Notification.permission!=='default'||store.get('pushAsked')||!$('modal').classList.contains('hidden')||curAlert||pocket)return;store.set('pushAsked',true);
+  if(await ask('SOS auch bei gesperrtem Handy?','Dann bekommst du eine Nachricht, wenn jemand Hilfe braucht, auch wenn die App zu ist. Tipp danach auf „Zulassen“.',[['Ja, einschalten','y','pri'],['Später',null]]))pushEnable()}
 
 /* ---------- Taschenmodus: schwarzer Bildschirm, GPS sendet weiter ---------- */
 var pocket=false,pkTimer=null,pkHoldT=null;
