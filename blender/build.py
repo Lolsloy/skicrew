@@ -42,6 +42,8 @@ MI={n:i for i,n in enumerate(MATS)}
 vs=[];fs=[];fm=[];ws=[];cs=[];uvs=[]
 def addv(p,w,c=1.,uv=(0,0)): vs.append(tuple(p)); ws.append(w); cs.append(c); uvs.append(uv); return len(vs)-1
 def addf(ix,m): fs.append(tuple(ix)); fm.append(MI[m])
+def tw(x): return .72*math.asin(math.sin(x))/(pi/2)+.28*math.sin(x)   # kantige Stofffalte
+BAG=.013 if SB else .007
 def smooth(a,b,x): t=min(1,max(0,(x-a)/(b-a))); return t*t*(3-2*t)
 def curve(keys):
     ks=[k[0] for k in keys]; vals=np.array([k[1:] for k in keys],float)
@@ -60,7 +62,7 @@ class Tube:
         cx,cy,cz,a,b=s.c(t);n=2/s.pw;su,cu=math.sin(u),math.cos(u)
         k=lambda q:math.copysign(abs(q)**n,q); fo=s.fold(u,t)
         return V((cx,cy,cz))+s.r*(k(su)*(a+fo+o))+s.f*(k(cu)*(b+fo+o))
-    def shade(s,u,t): return min(1.,max(.5,1+s.fold(u,t)*42)) if s.fold else 1
+    def shade(s,u,t): return min(1.,max(.5,1+s.fold(u,t)*30)) if s.fold else 1
     def mesh(s,t0,t1,nt,nu,mat,cap0=False,cap1=False,o=0):
         R=[]
         for j in range(nt+1):
@@ -137,11 +139,11 @@ def wt(p,t=0):
     return w
 # ---------- Jacke ----------
 def tf(u,t):
-    z=t;f=.0045*math.sin(z*46+2.2*math.sin(u*2+.5))*math.sin(u*1.5+z*7)
-    f+=.007*math.exp(-((z-1.13)/.09)**2)*math.sin(z*85+3*math.sin(u+.7));f-=.004*math.exp(-((z-1.02)/.012)**2);return f
-torso=Tube([(.835,0,.005,.835,.200,.150),(.865,0,.005,.865,.222,.170),(.93,0,.004,.93,.228,.176),(1.02,0,.002,1.02,.222,.170),(1.14,0,0,1.14,.214,.160),(1.28,0,0,1.28,.226,.166),
+    z=t;f=.0075*tw(z*40+2.4*math.sin(u*2+.5))*math.sin(u*2+z*7)
+    f+=.011*math.exp(-((z-1.13)/.08)**2)*tw(z*78+3.2*math.sin(u+.7));f-=.004*math.exp(-((z-1.02)/.012)**2);return f
+torso=Tube([(.835,0,.005,.835,.206,.156),(.865,0,.005,.865,.232,.180),(.93,0,.004,.93,.240,.188),(1.02,0,.002,1.02,.234,.182),(1.14,0,0,1.14,.224,.170),(1.28,0,0,1.28,.226,.166),
   (1.39,0,.004,1.39,.226,.160),(1.455,0,.008,1.455,.185,.135),(1.50,0,.010,1.50,.125,.110),(1.55,0,.006,1.55,.105,.105)],V((0,0,1)),wt,tf)
-torso.mesh(.835,1.55,54,44,lambda z:'main' if z>1.10 else 'dark' if z>.872 else 'accent' if z<.868 and z>.85 else 'dark',cap0=True)
+torso.mesh(.835,1.55,64,54,lambda z:'main' if z>1.10 else 'dark' if z>.872 else 'accent' if z<.868 and z>.85 else 'dark',cap0=True)
 torso.patch(-.035,.035,.86,1.50,.004,'strap',.1,2,34);torso.patch(-.012,.012,.86,1.50,.009,'metal',.1,1,34)
 torso.patch(-.05,.05,.848,.872,.016,'metal',.6,3,3)
 for s in(1,-1):
@@ -164,11 +166,11 @@ for n,s in S:
     def wa(p,t,n=n):
         x=smooth(0,.13,t);y=smooth(.055+L1-.06,.055+L1+.06,t);return{'chest':1-x,'upper_arm.'+n:x*(1-y),'forearm.'+n:x*y}
     def af(u,t,s=s):
-        e=.055+L1;f=.009*math.exp(-((t-e)/.075)**2)*math.sin(t*95+2.4*math.sin(u+s));f+=.007*smooth(e+.06,L-.04,t)*math.sin(t*120+1.8*math.sin(u*2+1))
-        return f+.004*math.sin(t*38+2*math.sin(u+2))
+        e=.055+L1;f=.014*math.exp(-((t-e)/.085)**2)*tw(t*82+2.6*math.sin(u+s));f+=.010*smooth(e+.05,L-.05,t)*tw(t*105+1.9*math.sin(u+1))
+        return f+.006*tw(t*34+2*math.sin(u+2))
     pt=lambda t:tuple(a+d*t)
-    arm=Tube([(t,*pt(t),x,y) for t,x,y in((0,.078,.085),(.07,.087,.090),(.16,.080,.083),(.34,.076,.078),(.45,.070,.070),(.545,.066,.064),(.58,.055,.053),(.605,.056,.054))],d,wa,af)
-    arm.mesh(0,.605,46,24,lambda t:'dark' if t>.572 else 'main',True,True)
+    arm=Tube([(t,*pt(t),x,y) for t,x,y in((0,.078,.085),(.07,.089,.092),(.16,.086,.089),(.34,.083,.085),(.45,.079,.079),(.535,.074,.072),(.58,.055,.053),(.605,.056,.054))],d,wa,af)
+    arm.mesh(0,.605,60,30,lambda t:'dark' if t>.572 else 'main',True,True)
     arm.patch(-pi/2-.5,-pi/2+.5,.17,.24,.007,'dark',.4,6,6) if s*arm.r.x<0 else arm.patch(pi/2-.5,pi/2+.5,.17,.24,.007,'dark',.4,6,6)
     # Faust: Daumenseite zeigt in Ruhe nach vorne (-Y)
     w={'hand.'+n:1.};o=SH(s)+d*(L1+L2);side=d.cross(V((0,-1,0))).normalized()
@@ -186,12 +188,12 @@ def wp(p,t,n):
 hip=Tube([(.80,0,.004,.80,.12,.10),(.86,0,-.004,.86,.18,.125),(.95,0,-.004,.95,.19,.130),(1.02,0,0,1.02,.18,.125)],V((0,0,1)),lambda p,t:{'hips':1.});hip.mesh(.80,1.02,8,28,'cloth',True)
 for n,s in S:
     def lf(u,t,s=s):
-        z=.97-t;f=.010*math.exp(-((z-.50)/.09)**2)*math.sin(z*70+2.6*math.sin(u+s*.6));f+=.013*smooth(.36,.20,z)*math.sin(z*92+2*math.sin(u*1+s));return f+.005*math.sin(z*30+2.5*math.sin(u*2+s))
+        z=.97-t;f=.015*math.exp(-((z-.50)/.10)**2)*tw(z*62+2.8*math.sin(u+s*.6));f+=.018*smooth(.38,.24,z)*smooth(.17,.22,z)*tw(z*80+2.2*math.sin(u+s));return f+.008*tw(z*27+2.5*math.sin(u+s))*smooth(.95,.85,z)
     ks=[]
-    for t,rx,ry in((0,.10,.125),(.10,.112,.128),(.25,.108,.116),(.42,.098,.104),(.55,.096,.104),(.68,.100,.112),(.76,.108,.122),(.80,.104,.118)):
+    for t,rx,ry in((0,.10,.125),(.10,.112+BAG*.4,.130),(.25,.108+BAG,.116+BAG),(.42,.098+BAG*1.2,.104+BAG*1.2),(.55,.096+BAG*1.3,.104+BAG*1.3),(.68,.100+BAG*1.3,.112+BAG*1.2),(.745,.104+BAG,.118+BAG),(.758,.110+BAG,.124+BAG),(.80,.108+BAG,.122+BAG)):
         z=.97-t;x=s*(.105+.012*smooth(.95,.3,z));y=-.012*math.exp(-((z-.53)/.15)**2)+.012*smooth(.4,.15,z);ks.append((t,x,y,z,rx,ry))
     leg=Tube(ks,V((0,0,-1)),lambda p,t,n=n:wp(p,t,n),lf)
-    leg.mesh(0,.80,58,28,'cloth',True,True)
+    leg.mesh(0,.80,72,34,'cloth',True,True)
     o=pi/2*(1 if leg.r.x*s>0 else -1)
     leg.patch(o-.62,o+.62,.27,.43,.016,'cloth',.15,12,10,bulge=.008);leg.patch(o-.68,o+.68,.245,.30,.026,'cloth',.25,12,5,c=.7);leg.patch(o-.05,o+.05,.285,.315,.032,'metal',.6,3,3)
     leg.patch(o-.10,o-.04,.47,.70,.006,'strap',.3,2,12);leg.patch(o-.08,o-.06,.475,.695,.009,'metal',.3,1,12)

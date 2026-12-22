@@ -113,7 +113,7 @@ if SB:
         F=Rz(th-pi/2);a=phi if lean is None else lean
         return dict(x=x,th=th-pi/2,phi=phi,hip=(cx,-sn(a)*h+by,GND+cs_(a)*h),hr=(pitch*.45+a*.35,roll*.5,yaw*.35),tr=(pitch+a*.25,roll,yaw),hd=(lk,0,look),
           ha=dict(L=L or(.46,-.10+arm*.10,-.06+arm*.14),R=R or(-.44,-.12-arm*.10,-.04-arm*.14)),kn=kn)
-    A1,LL_=1.15,9.
+    A1,LL_=1.38,9.
     def turn(t,**k):
         s=sn(TAU*t);th=math.atan(A1*TAU*cs_(TAU*t)/LL_);return s,th,A1*s
     def stance_r(t): b=sn(TAU*t);b2=sn(2*TAU*t);return ride(phi=.05*b,h=.745+.025*b2,by=.02,pitch=.30,arm=.3*b)
@@ -122,7 +122,7 @@ if SB:
     def heel_f(t): b=sn(TAU*t);b2=sn(2*TAU*t+.5);return ride(th=pi/2+.10*b,phi=-.16-.10*b2,h=.88,by=.16,pitch=1.02+.08*b2,roll=.12*b,yaw=.1,look=.05,lk=.85,lean=-.10,L=(.43,-.10+.10*b2,.10+.10*b),R=(-.44,-.04-.10*b2,.08-.12*b),kn=0)
     def toe_r(t): b=sn(TAU*t);p=.36+.05*b;return ride(th=-pi/2,phi=p,h=.74+.02*b,by=-.02,pitch=.04,yaw=.25,look=.75+.35*b,lk=-.02,lean=.27+.04*b,L=(.46,-.16,-.04),R=(-.46,-.12,-.04),kn=.22)
     def toe_f(t): b=sn(TAU*t);b2=sn(2*TAU*t+.5);return ride(th=-pi/2+.10*b,phi=.14+.10*b2,h=.88,by=.22,pitch=.98+.06*b2,yaw=.0,look=0,lk=1.0,lean=.05,L=(.34,-.30,-.18+.12*b),R=(-.34,-.30,-.18-.12*b),kn=0)
-    def turn_r(t): s,th,x=turn(t);up=cs_(TAU*t)**2;return ride(x=x,th=th,phi=.52*s,h=.765+.045*up,by=.03,pitch=.30-.16*s,yaw=.32+.16*s,look=1.15+.22*s,lk=.08,lean=.42*s,kn=.34,arm=.35*s)
+    def turn_r(t): s,th,x=turn(t);up=cs_(TAU*t)**2;fl=1-up;return ride(x=x,th=th,phi=.66*s,h=.715+.085*up,by=.03,pitch=.32-.18*s+.04*fl,roll=-.05*s,yaw=.30+.20*s,look=1.12+.24*s,lk=.08,lean=.55*s,kn=.34,L=(.50,-.10+.09*s,-.03+.10*s+.05*up),R=(-.49,-.13-.09*s,-.01-.10*s+.05*up))
     def turn_f(t): s,th,x=turn(t);b=sn(2*TAU*t);return ride(x=x*.8,th=th*.9+.12*b,phi=.26*s,h=.89,by=.10,cx=-.13,pitch=.42-.10*s,roll=-.15,yaw=-.15-.95*cs_(TAU*t),look=.35-.6*cs_(TAU*t),lk=.55,lean=.16*s,L=(.38,-.20-.25*cs_(TAU*t),.20*s),R=(-.42,.05+.30*cs_(TAU*t),.10-.2*s),kn=0)
     clip('stance_r',3.2,stance_r,5.);clip('stance_f',3.2,stance_f,5.);clip('heel_r',3.2,heel_r,1.4);clip('heel_f',3.,heel_f,1.8)
     clip('toe_r',3.2,toe_r,1.4);clip('toe_f',3.,toe_f,1.8);clip('turn_r',3.6,turn_r,LL_/3.6);clip('turn_f',3.6,turn_f,LL_/3.6)
@@ -138,7 +138,7 @@ else:
         k=sk or dict(L=(gap,-lead,0,phi,0),R=(-gap,lead,0,phi,0))
         return dict(x=x,th=th,ski=k,hip=(sn(a)*h+lat,by,GND+cs_(a)*h),hr=(pitch*.55 if hipp is None else hipp,a*.45+roll*.3,yaw*.4),tr=(pitch,roll,yaw),hd=(lk,0,yaw if look is None else look),
            ha=dict(L=L or(.38,-.36,-.07),R=R or(-.38,-.36,-.07)),hdir=dict(L=(-.05,-.95,.05),R=(.05,-.95,.05)),thumb=thumb or dict(L=(-.20,-.62,.76),R=(.20,-.62,.76)),kn=kn)
-    A1,LL_=1.25,10.5
+    A1,LL_=1.42,10.5
     def stance_r(t): b=sn(TAU*t);b2=sn(2*TAU*t);return ski(h=.765+.03*b2,by=.07,pitch=.56+.03*b2,phi=.04*b)
     def stance_f(t): b=sn(TAU*t);b2=sn(2*TAU*t+.4);return ski(h=.80+.02*b2,by=.40+.03*b2,pitch=-.16+.08*b2,hipp=-.12,lk=.05,phi=.05*b,L=(.40,-.10+.06*b,-.20+.04*b2),R=(-.40,-.10-.06*b,-.20-.04*b2))
     def plow_r(t):
@@ -149,7 +149,7 @@ else:
     def turn(t): s=sn(TAU*t);return s,math.atan(A1*TAU*cs_(TAU*t)/LL_),A1*s
     def turn_r(t):
         s,th,x=turn(t);up=cs_(TAU*t)**2;pl=lambda c:math.exp(-(((t-c+.5)%1-.5)/.05)**2);a,b_=pl(.02),pl(.52)
-        return ski(x=x,th=th,phi=-.62*s,lean=-.48*s,h=.70+.11*up,by=.06,pitch=.52,roll=-.10*s,yaw=-.62*th,look=-.75*th,gap=.15,lead=-.07*s,L=(.35,-.40-.06*b_,-.08+.05*b_),R=(-.35,-.40-.06*a,-.08+.05*a))
+        return ski(x=x,th=th,phi=-.70*s,lean=-.56*s,h=.685+.125*up,by=.06,pitch=.52,roll=-.10*s,yaw=-.62*th,look=-.75*th,gap=.15,lead=-.07*s,L=(.35,-.40-.06*b_,-.08+.05*b_),R=(-.35,-.40-.06*a,-.08+.05*a))
     def turn_f(t):
         s,th,x=turn(t);x*=.85;w=.5+.5*s
         return ski(x=x,th=th,sk=dict(L=(.17,0,-.10*max(0,-s)-.02,-.22*s,0),R=(-.17,0,.10*max(0,s)+.02,-.22*s,0)),lean=-.40*s,h=.82,by=.24,pitch=.10,hipp=.02,roll=-.62*s,yaw=.45*s*-1,look=-.2*s,lk=.35,L=(.45,-.24,-.10-.13*s),R=(-.45,-.24,-.10+.13*s))
@@ -173,7 +173,7 @@ if os.environ.get('CHECK'):
     if os.environ['CHECK']=='only': sys.exit(0)
 # ---------- Schlüsselbilder ----------
 rig.animation_data_create();meta={}
-STEP=3
+STEP=2
 for name,(dur,fn,v) in CL.items():
     act=bpy.data.actions.new(name);act.use_fake_user=True;rig.animation_data.action=act;n=round(dur*30/STEP);prev={}
     for i in range(n+1):

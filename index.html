@@ -1522,7 +1522,7 @@ $('oldRuns').onclick=async()=>{$('oldRuns').disabled=true;const{data,error}=awai
 /* ---------- Lernen ---------- */
 let learnMod=null;
 async function learnTab(on){if(!on){learnMod?.then(m=>m.close()).catch(()=>{});return}
-  try{learnMod=learnMod||import('./learn.js?v=2');const m=await learnMod;if($('vLearn').classList.contains('hidden'))return;m.open(learnOpt||{});learnOpt=null}
+  try{learnMod=learnMod||import('./learn.js?v=3');const m=await learnMod;if($('vLearn').classList.contains('hidden'))return;m.open(learnOpt||{});learnOpt=null}
   catch(e){console.error(e);learnMod=null;$('lLoad').classList.remove('hidden');$('lLoad').textContent='Das Lernmodell konnte nicht geladen werden. Prüf dein Netz und öffne den Tab noch einmal.'}}
 Object.assign(window.SkiCrewTest,{motion,rideFinish,rideDone,replayOpen,fallAsk,details:()=>details,openLearn,learn:()=>learnMod,endRun,rideClick,drawDots,sosN:()=>Object.keys(alerts).length});
 
