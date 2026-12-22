@@ -29,4 +29,13 @@ r=sim([ride(20),crash(5),lie(20),ride(30),{s:10*60,f:()=>({n:.004,kmh:0})}]);T('
 r=sim([ride(20),{s:10*60,f:()=>({n:.004,kmh:0})}]);T('10 min still ohne Sturz: kein Alarm',!r.falls.length&&!r.still.length);
 r=sim([ride(21),crash(5),lie(10)]);T('Sturz weiß, in welcher Kurve',['L','R'].includes(r.falls[0]?.s),JSON.stringify(r.falls[0]));
 r=sim([ride(20),{s:.6,f:()=>({n:.2,kmh:30,yaw:260})},crash(5),lie(10)]);T('Sturz nach ruckartiger Drehung: Ursache erkannt',r.falls[0]?.why==='ruck',JSON.stringify(r.falls[0]));
+// Sturzstelle und Abrechnung
+r=sim([ride(20),{s:1.6,f:()=>({n:.18,kmh:20,yaw:62})},crash(5),lie(10)]);T('Sturz in enger Kurve erkannt',r.falls[0]?.eng===true&&M.place(r.falls[0]).k==='eng',JSON.stringify(r.falls[0]));
+r=sim([ride(21),crash(5),lie(10)]);T('Sturz in weiter Kurve ist nicht eng',r.falls[0]?.eng===false&&M.place(r.falls[0]).k==='kurve');
+r=sim([ride(20),{s:4,f:()=>({n:.18,kmh:30,yaw:0})},crash(5),lie(10)]);T('Sturz beim Geradeausfahren',r.falls[0]?.s===null&&M.place(r.falls[0]).k==='gerade',JSON.stringify(r.falls[0]));
+{const tr=p=>Array.from({length:40},(_,i)=>[47+i*10/110540,13,1500-i*10*p/100,i]),F={ll:[47+200/110540,13],s:'L',eng:false};
+ const a=M.place(F,tr(45)),b=M.place(F,tr(20));T('steil 45 % / flacher 20 %',a.k==='steil'&&a.pct===45&&b.k==='kurve'&&b.pct===20,JSON.stringify([a,b]));T('Strecke zu weit weg: kein Gefälle',M.place({...F,ll:[47.1,13]},tr(45)).pct===null);T('eng und steil zugleich',(x=>x.k==='eng'&&x.steil)(M.place({...F,eng:true},tr(45))))}
+{const mk=(n,f)=>Array.from({length:n},(_,i)=>({s:i%2?'L':'R',d:2,ang:60,peak:40,sh:.2,v0:28,v1:26,...(f(i)||{})}));let J=M.judge(mk(12,i=>i===3?{peak:200}:i===8?{v0:30,v1:10}:0),[{s:'L'}]);const p=M.points(J),s=J.bill.reduce((a,b)=>a+b[2],0);
+ T('Abrechnung: Summe stimmt',p===s&&p===10*5-3-2-10,JSON.stringify(J.bill)+' = '+p);T('Technik = 100 minus Abzüge',J.score===100-Object.values(J.abz).reduce((a,b)=>a+b,0),J.score+' '+JSON.stringify(J.abz));
+ J=M.judge(mk(5,()=>({peak:200})),[{},{}]);T('nie unter 0 Punkte',M.points(J)===0&&J.bill.every(b=>b[2]<0))}
 console.log(ok+' ok, '+bad+' fehlgeschlagen');process.exit(bad?1:0);

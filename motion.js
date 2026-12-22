@@ -33,7 +33,7 @@ class SkiMotion{
     if(age<4500){I.n=(I.n||0)+1;if(tilt>45)I.k=(I.k||0)+1}
     if(age<2500)return;
     const tumble=(I.k||0)/(I.n||1)>.3;
-    if(this.kmh<5&&(tumble||I.m>=6)){const T=I.turn,f={t:I.t,g:Math.round(I.m*10)/10,kmh:Math.round(I.v),ll:I.ll,s:T?T.s:null,why:T?(T.peak>170?'ruck':SkiMotion.fault(T,.25)):null};
+    if(this.kmh<5&&(tumble||I.m>=6)){const T=I.turn,f={t:I.t,g:Math.round(I.m*10)/10,kmh:Math.round(I.v),ll:I.ll,s:T?T.s:null,why:T?(T.peak>170?'ruck':SkiMotion.fault(T,.25)):null,eng:T?SkiMotion.tight(T,I.v):false};
       this.falls.push(f);this.imp=null;this.coolUntil=t+15000;this.watch={f,t0:t,since:t,g:this.g.slice()};this.onFall(f);return}
     if(age>12000||(this.kmh>8&&age>4500&&!tumble))this.imp=null;
   }
@@ -54,6 +54,14 @@ class SkiMotion{
   _end(t){const c=this.cur;this.cur=null;const d=(t-c.t0)/1000;if(c.ang<25||d<.45)return;
     const T={t:c.t0,s:c.s>0?'L':'R',ang:Math.round(c.ang),d:Math.round(d*10)/10,peak:Math.round(c.peak),sh:Math.round(c.sh/c.n*100)/100,v0:Math.round(c.v0),v1:Math.round(c.vmin),ll:c.ll};this.turns.push(T);this.onTurn(T)}
   take(t0,t1){const f=x=>x.t>=t0-2000&&x.t<=t1+2000;const r={turns:this.turns.filter(f),falls:this.falls.filter(x=>x.t<=t1+2000)};this.turns=this.turns.filter(x=>x.t>t1);this.falls=this.falls.filter(x=>x.t>t1+2000);return r}
+  /* Enge Kurve: kleiner Radius (Tempo durch Drehrate) oder sehr weit herum */
+  static tight(T,kmh){const w=T.ang/(T.d||1)*Math.PI/180;return T.ang>=100||(T.ang>=30&&kmh/3.6/(w||.01)<9)}
+  /* Wo der Sturz war. pts = Strecke [lat,lng,Höhe,...]. Gefälle aus den rund 60 m davor und danach, nur wenn die Strecke dafür reicht.
+     k: eng | steil | kurve | gerade, steil: ja/nein, pct: Gefälle in % */
+  static place(f,pts){let pct=null;
+    if(f.ll&&pts&&pts.length>2){const kx=Math.cos(f.ll[0]*Math.PI/180)*111320,D=(a,b)=>Math.hypot((a[0]-b[0])*110540,(a[1]-b[1])*kx);let i=0,m=1e9;pts.forEach((p,j)=>{const d=D(p,f.ll);if(d<m){m=d;i=j}});
+      if(m<60){let a=i,b=i,da=0,db=0;while(a>0&&da<60){da+=D(pts[a],pts[a-1]);a--}while(b<pts.length-1&&db<60){db+=D(pts[b],pts[b+1]);b++}if(da+db>=40&&da+db<400)pct=Math.max(0,Math.round((pts[a][2]-pts[b][2])/(da+db)*100))}}
+    const steil=pct!=null&&pct>=38;return{k:f.eng?'eng':steil?'steil':f.s?'kurve':'gerade',steil,pct}}
   /* Was an einer Kurve nicht gepasst hat. mSh = übliche Unruhe dieser Fahrt */
   static fault(t,mSh){const mean=t.ang/t.d;if(t.peak>130&&t.peak/mean>1.9)return'ruck';if(t.v0>=14&&t.v1<t.v0*.55)return'brems';if(t.sh>.45&&t.sh>mSh*1.7)return'unruhig';return null}
   /* Bewertung einer ganzen Abfahrt */
@@ -63,19 +71,25 @@ class SkiMotion{
     const out=turns.map(t=>({...t,f:SkiMotion.fault(t,mSh)}));
     const n=out.length,cnt=k=>out.filter(t=>t.f===k).length,tips=[];
     const c={ruck:cnt('ruck'),brems:cnt('brems'),unruhig:cnt('unruhig')};
-    if(n<4)return{turns:out,falls,score:null,tips:n?['Zu wenige Kurven für eine Bewertung.']:[],c};
+    if(n<4)return{turns:out,falls,score:null,tips:n?['Zu wenige Kurven für eine Bewertung.']:[],c,abz:{}};
     const L=out.filter(t=>t.s==='L'),R=out.filter(t=>t.s==='R'),avg=(a,k)=>a.reduce((s,x)=>s+x[k],0)/(a.length||1);
     let asym=0;if(L.length>2&&R.length>2){const a=avg(L,'d'),b=avg(R,'d');asym=Math.abs(a-b)/Math.max(a,b)}
     if(c.ruck/n>.2)tips.push(['ruck','Du drehst oft ruckartig. Leite die Kurve ruhiger ein und lass die Kante arbeiten.']);
     if(c.brems/n>.25)tips.push(['brems','Du bremst in vielen Kurven stark ab. Fahr die Kurve runder zu Ende.']);
     if(c.unruhig/n>.2)tips.push(['unruhig','Einige Kurven waren unruhig. Geh tiefer in die Knie und halte den Druck gleichmäßig.']);
     if(asym>.28)tips.push(['seite',(avg(L,'d')<avg(R,'d')?'Links':'Rechts')+'kurven sind viel kürzer als die andere Seite. Üb diese Seite extra.']);
-    const score=Math.max(20,Math.round(100-60*(c.ruck/n)-35*(c.brems/n)-40*(c.unruhig/n)-(asym>.28?12:0)-Math.min(20,falls.length*10)));
+    const abz={ruck:Math.round(60*c.ruck/n),brems:Math.round(35*c.brems/n),unruhig:Math.round(40*c.unruhig/n),seite:asym>.28?12:0,sturz:Math.min(20,falls.length*10)};
+    const score=Math.max(20,100-Object.values(abz).reduce((a,b)=>a+b,0));
     if(!tips.length)tips.push(['gut','Saubere, gleichmäßige Kurven. Weiter so!']);
-    return{turns:out,falls,score,tips,c}}
-  /* Punkte: jede saubere Kurve zählt, Serien und perfekte Läufe extra. Tempo bringt absichtlich nichts. */
-  static points(J){if(J.score==null)return 0;let p=0,run=0;for(const t of J.turns){if(t.f){run=0;continue}run++;p+=run>=5?7:5}
-    J.perfect=J.score>=95&&J.turns.length>=8&&!J.falls.length&&!J.turns.some(t=>t.f);if(J.perfect)p+=100;return Math.min(p,1500)}
+    return{turns:out,falls,score,tips,c,abz}}
+  /* Punkte-Abrechnung: saubere Kurven und Serien bringen Punkte, Fehler und Stürze kosten welche. Tempo bringt absichtlich nichts.
+     Ein Lauf hat nie weniger als 0 Punkte. J.bill = Zeilen [Art, Anzahl, Punkte] */
+  static points(J){J.bill=[];if(J.score==null)return 0;let run=0,ok=0,ser=0;for(const t of J.turns){if(t.f){run=0;continue}ok++;if(++run>=5)ser++}
+    J.perfect=J.score>=95&&J.turns.length>=8&&!J.falls.length&&!J.turns.some(t=>t.f);
+    const M=SkiMotion.MINUS,add=(k,n,p)=>{if(n)J.bill.push([k,n,p])};add('ok',ok,ok*5);add('serie',ser,ser*2);add('perfekt',J.perfect?1:0,100);
+    for(const k of['ruck','brems','unruhig'])add(k,J.c[k],-J.c[k]*M[k]);add('sturz',J.falls.length,-J.falls.length*M.sturz);
+    const p=J.bill.reduce((a,b)=>a+b[2],0);return Math.max(0,Math.min(p,1500))}
 }
+SkiMotion.MINUS={ruck:3,brems:2,unruhig:2,sturz:10};
 root.SkiMotion=SkiMotion;if(typeof module!=='undefined')module.exports=SkiMotion;
 })(typeof window!=='undefined'?window:globalThis);

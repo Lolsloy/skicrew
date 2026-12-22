@@ -309,6 +309,11 @@ nav .dot{position:absolute;top:9px;left:calc(50% + 9px);width:10px;height:10px;b
 .ptl{font-size:13px;font-weight:700;color:var(--accent)}
 .runrow button{flex:none}
 .ckl{display:flex;align-items:center;gap:10px;color:var(--ink);margin-top:14px}.ckl input{width:22px;min-height:22px;flex:none}
+#runPill{position:absolute;left:12px;right:76px;top:calc(env(safe-area-inset-top,0px) + 184px);z-index:505;display:flex;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--sh-lg);overflow:hidden}#runPill.hidden{display:none}
+#runPill button{border:0;border-radius:0;background:none;color:var(--ink);box-shadow:none}#rpT{flex:1;min-width:0;text-align:left;display:grid;gap:1px;padding:10px 4px 10px 14px;font-weight:400}#rpX{flex:none;width:48px;padding:0}
+.bill{width:100%;border-collapse:collapse;margin:8px 0}.bill td{padding:7px 0;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.3}.bill td:last-child{text-align:right;font-weight:700;white-space:nowrap;padding-left:12px;font-variant-numeric:tabular-nums}.bill .mi td:last-child{color:var(--red)}.bill .pl td:last-child{color:#2f9e54}.bill .su td{font-weight:700;font-size:16px;border:0}
+@media (prefers-color-scheme:dark){.bill .mi td:last-child{color:#ff9d94}.bill .pl td:last-child{color:#7fdc9d}}
+.bd summary{cursor:pointer;min-height:36px;display:flex;align-items:center;font-size:13px;text-decoration:underline;text-underline-offset:3px}
 #coachBar{max-height:58%;overflow:auto;z-index:610}
 #rideBar .rr,#coachBar .rr{display:flex;align-items:center;gap:10px}#rideBar input{flex:1;min-width:0;padding:0;min-height:36px}
 #rideBar button{flex:none;min-width:48px}
@@ -468,8 +473,9 @@ nav{background:color-mix(in srgb,var(--card) 97%,transparent)}
       <div id="gpsBar"><button class="pri hidden" id="bGps">GPS starten</button><button class="pri hidden" id="bPocket">🌙 Taschenmodus</button></div>
       <div id="meetBar" class="hidden bar-bottom" style="display:flex;gap:10px;align-items:center;justify-content:space-between"><span id="pickText">Tippe auf die Karte, wo ihr euch trefft.</span><button id="meetCancel">Abbrechen</button></div>
       <div id="netBar" class="hidden pill" style="position:absolute;left:12px;right:76px;top:calc(env(safe-area-inset-top,0px) + 132px);z-index:500;font-size:14px"></div>
+      <div id="runPill" class="hidden"><button id="rpT"></button><button id="rpX" aria-label="Schließen">✕</button></div>
       <div id="coachBar" class="hidden bar-bottom"><div class="rr"><div id="cbIn" class="coach" style="flex:1;min-width:0"></div><button id="cbClose" aria-label="Schließen" style="align-self:flex-start;flex:none;min-width:48px">✕</button></div></div>
-      <div id="rideBar" class="hidden bar-bottom"><div class="rr"><div style="flex:1;min-width:0"><b id="rdTitle"></b><div class="mute" id="rdSub"></div></div><button id="rdClose" aria-label="Schließen">✕</button></div><div class="rr" style="margin-top:8px"><button id="rdPlay" class="pri" aria-label="Abspielen oder anhalten">❚❚</button><input type="range" id="rdPos" min="0" max="1" step="0.1" value="0" aria-label="Zeitpunkt"></div><div class="mute" id="rdNow"></div></div>
+      <div id="rideBar" class="hidden bar-bottom"><div class="rr"><div style="flex:1;min-width:0"><b id="rdTitle"></b><div class="mute" id="rdSub"></div></div><button id="rdBill" class="hidden">Punkte</button><button id="rdClose" aria-label="Schließen">✕</button></div><div class="rr" style="margin-top:8px"><button id="rdPlay" class="pri" aria-label="Abspielen oder anhalten">❚❚</button><input type="range" id="rdPos" min="0" max="1" step="0.1" value="0" aria-label="Zeitpunkt"></div><div class="mute" id="rdNow"></div></div>
       <div id="routeBar" class="hidden bar-bottom">
         <b>Route planen</b> <span class="mute">– tippe Pisten und Lifte in der Reihenfolge an</span>
         <ol id="routeList"></ol>
@@ -602,7 +608,7 @@ nav{background:color-mix(in srgb,var(--card) 97%,transparent)}
 </div>
 <script src="https://unpkg.com/maplibre-gl@5.24.2/dist/maplibre-gl.js" integrity="sha384-X6kbdejl82fAIaiA17OIV7LfhWyT6rQvwuUjE6h1+vcrMM+DMjVkzy6lgHDrNksF" crossorigin="anonymous"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="motion.js?v=2"></script>
+<script src="motion.js?v=3"></script>
 <script>
 {
 const SB_URL='https://axnjpxbvdlwxsqbeurhu.supabase.co';
@@ -1412,13 +1418,32 @@ const COACH={
  sturz:{t:'Sturz',col:'#d92d20',
   ski:{w:'Häufige Ursachen: Rücklage oder zu viel Gewicht am Innenski.',k:[['Schienbeine','Gegen die Schuhzunge drücken, Hüfte über die Füße.'],['Außenbein','In der Kurve fast das ganze Gewicht auf den Außenski.'],['Hände','Beide vorne, dann kippst du nicht nach hinten.']],u:'Dieselbe Stelle langsamer und mit größeren Kurven fahren.'},
   board:{w:'Häufige Ursache: verkantet. Die talseitige Kante greift, bevor das Board gedreht hat.',k:[['Vorderes Bein','Zum Kurvenstart belasten, das Board zuerst flach stellen.'],['Knöchel','Erst auf die neue Kante gehen, wenn das Board ins Tal zeigt.'],['Knie und Blick','Tief bleiben und zum Kurvenende schauen.']],u:'Dieselbe Stelle langsamer fahren, zuerst schräg zum Hang rutschen.'}}};
+/* Sturz-Tipps je nach Stelle */
+const ORT={
+ eng:{ski:{w:'In engen Kurven wird oft zu spät und zu hastig gedreht. Dann kippst du nach innen oder der Außenski rutscht weg.',k:[['Tempo','Vor der engen Stelle bremsen, nicht mittendrin.'],['Außenbein','Fast das ganze Gewicht auf den Außenski, Schultern bleiben darüber.'],['Blick','Früh zum Ausgang der Kurve.']],u:'Kurze Schwünge auf einer blauen Piste, bei jedem Schwung kurz den Stock setzen.'},
+  board:{w:'In engen Kurven wird das Board oft herumgerissen. Dann greift die talseitige Kante, bevor es gedreht hat.',k:[['Tempo','Vor der engen Stelle auf der Kante abbremsen.'],['Vorderes Bein','Belasten, Board flach stellen, erst dann auf die neue Kante.'],['Blick und Schulter','Früh zum Ausgang der Kurve.']],u:'Kurven auf einer blauen Piste Stück für Stück enger fahren.'}},
+ steil:{ski:{w:'Im Steilen lehnt man sich leicht zum Berg zurück. Dann verlieren die Skispitzen den Druck und rutschen weg.',k:[['Oberkörper','Nach vorne ins Tal, auch wenn es sich komisch anfühlt.'],['Schienbeine','Fest gegen die Schuhzunge.'],['Tempo','Jede Kurve weit zu Ende fahren, bis du quer zum Hang stehst.']],u:'Seitlich abrutschen und stoppen üben. So kommst du überall sicher hinunter.'},
+  board:{w:'Im Steilen lehnt man sich leicht zum Berg oder aufs hintere Bein. Dann rutscht die Kante weg.',k:[['Gewicht','Auf beide Beine, zum Kurvenstart etwas mehr nach vorne.'],['Knie','Tief bleiben, Oberkörper aufrecht.'],['Tempo','Jede Kurve weit zu Ende fahren, bis das Board quer steht.']],u:'Auf der Fersenkante langsam abrutschen und stoppen, dann erst die nächste Kurve.'}},
+ gerade:{ski:{w:'Beim Geradeausfahren sitzt man oft zu weit hinten, oder ein Ski verschneidet.',k:[['Stand','Knöchel und Knie locker gebeugt, Hüfte über den Füßen.'],['Ski','Hüftbreit und parallel, beide gleich belastet.'],['Hände','Vorne, damit du nicht nach hinten kippst.']],u:'Schuss auf flacher Piste, dabei abwechselnd klein und groß machen.'},
+  board:{w:'Mit ganz flachem Board verkantet man beim Geradeausfahren am leichtesten.',k:[['Kante','Immer ganz leicht auf einer Kante fahren, nie ganz flach.'],['Knie','Locker, damit sie Wellen schlucken.'],['Blick','Weit voraus, nicht aufs Board.']],u:'Auf flacher Piste lange, sanfte Bögen von Kante zu Kante fahren.'}}};
+const fallOrt=t=>t?.ort||SkiMotion.place(t||{},null);
+function ortText(t){const o=fallOrt(t),s=t.s==='L'?'Linkskurve':'Rechtskurve';return(o.k==='eng'?'in einer engen '+s:t.s?'in einer '+s:'beim Geradeausfahren')+(o.steil?', steiles Stück':'')}
+/* Punkte-Abrechnung */
+const BILL={ok:['Saubere Kurven'],serie:['Serie','ab der 5. sauberen Kurve hintereinander'],perfekt:['🏆 Perfekter Lauf','kein Fehler, kein Sturz'],ruck:['Ruckartig gedreht','zu schnell herumgerissen'],brems:['Stark gebremst','in der Kurve fast das halbe Tempo verloren'],unruhig:['Unruhig gefahren','die Kante ist gerutscht'],sturz:['Sturz']};
+function billHtml(A,btn){if(!A?.bill)return'';if(!A.bill.length)return'<b style="font-size:16px">Keine Punkte</b><div class="mute">Zu wenige Kurven für eine Bewertung.</div>';
+  const n=x=>(x>0?'+':'−')+Math.abs(x),raw=A.bill.reduce((a,b)=>a+b[2],0),mi=A.bill.filter(b=>b[2]<0).reduce((a,b)=>a+b[2],0),top=A.bill.filter(b=>b[2]<0).sort((a,b)=>a[2]-b[2])[0],
+    why=k=>k==='sturz'?[...new Set(A.falls.map(ortText))].join('; '):BILL[k][1]||'',tq=Object.entries(A.abz||{}).filter(x=>x[1]).map(([k,v])=>({ruck:'ruckartig',brems:'gebremst',unruhig:'unruhig',seite:'eine Seite schwächer',sturz:'Sturz'})[k]+' −'+v);
+  return'<b style="font-size:16px">So kommen deine Punkte zusammen</b><table class="bill">'+A.bill.map(([k,c,p])=>'<tr class="'+(p<0?'mi':'pl')+'"><td>'+BILL[k][0]+(k==='perfekt'?'':' <span class="mute">× '+c+'</span>')+(why(k)?'<div class="mute">'+why(k)+'</div>':'')+'</td><td>'+n(p)+'</td></tr>').join('')+
+    (raw<0?'<tr class="pl"><td>Ausgleich<div class="mute">ein Lauf hat nie weniger als 0 Punkte</div></td><td>+'+-raw+'</td></tr>':raw>1500?'<tr class="mi"><td>Höchstwert<div class="mute">mehr als 1500 Punkte gibt ein Lauf nicht</div></td><td>−'+(raw-1500)+'</td></tr>':'')+'<tr class="su"><td>Punkte</td><td>'+A.points+'</td></tr></table>'+
+    '<div class="mute">Technik '+A.score+'/100'+(tq.length?'. Abzug: '+tq.join(', '):'')+'</div>'+(mi?'':'<div style="margin-top:4px">Nichts abgezogen. Stark!</div>')+
+    (btn&&top?'<button class="sm pri" style="margin-top:8px" data-l3="'+(top[0]==='sturz'?A.falls[0].why||fallOrt(A.falls[0]).k:top[0])+'|'+A.sport+'">Größten Abzug verbessern: Animation</button>':'')}
 const sportOf=()=>store.get('sport')==='ski'?'ski':'board';
 const rideCfg={get fall(){return store.get('fallOn')!==false},get dots(){return store.get('dotsOn')!==false}};
 
 /* ---------- Sensoren ---------- */
 let motionOn=false,motionSeen=0,lastGps=0;
 const iosMotion=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-const motion=new SkiMotion({onFall:()=>{drawDots();toast('Sturz auf deiner Karte markiert.')},onStill:f=>{if(rideCfg.fall)fallAsk(f)}});
+const motion=new SkiMotion({onFall:f=>{f.ort=SkiMotion.place(f,run.state==='down'?run.pts:null);drawDots();toast('Sturz '+ortText(f)+' markiert. Tipp auf den Punkt für Hilfe.',5000)},onStill:f=>{if(rideCfg.fall)fallAsk(f)}});
 function onMotion(e){const a=e.accelerationIncludingGravity,w=e.rotationRate;if(!a||a.x==null)return;motionSeen=Date.now();const s=iosMotion?-1:1;motion.sample([a.x*s,a.y*s,a.z*s],w&&w.alpha!=null?[w.beta,w.gamma,w.alpha]:null,Date.now())}
 async function startMotion(){
   if(motionOn||typeof DeviceMotionEvent==='undefined')return;
@@ -1450,13 +1475,17 @@ let details={},ptsTotal=0,replay=null;
 function packTrack(pts){const t0=pts[0][3],o=[];let l=null;for(const p of pts){if(l&&p!==pts[pts.length-1]&&dist(l,p)<5)continue;l=p;o.push([+p[0].toFixed(6),+p[1].toFixed(6),Math.round(p[2]),Math.round((p[3]-t0)/1000),Math.round(p[4]||0)])}
   while(o.length>2500)for(let i=o.length-2;i>0;i-=2)o.splice(i,1);return o}
 function rideFinish(row,pts){
-  const t0=pts[0][3],t1=pts[pts.length-1][3],m=motion.take(t0,t1),J=SkiMotion.judge(m.turns,m.falls);J.points=SkiMotion.points(J);J.sport=sportOf();
+  const t0=pts[0][3],t1=pts[pts.length-1][3],m=motion.take(t0,t1),J=SkiMotion.judge(m.turns,m.falls);J.points=SkiMotion.points(J);J.sport=sportOf();m.falls.forEach(f=>f.ort=SkiMotion.place(f,pts));
   const slim=x=>({...x,t:Math.round((x.t-t0)/1000),ll:x.ll?[+x.ll[0].toFixed(6),+x.ll[1].toFixed(6)]:null});
-  row.points=J.points;const an={score:J.score,points:J.points,sport:J.sport,tips:J.tips,c:J.c,sensor:motion.gyro,turns:J.turns.slice(0,400).map(slim),falls:m.falls.map(slim)};
+  row.points=J.points;const an={score:J.score,points:J.points,sport:J.sport,tips:J.tips,c:J.c,abz:J.abz,bill:J.bill,sensor:motion.gyro,turns:J.turns.slice(0,400).map(slim),falls:m.falls.map(slim)};
   const d={person_id:person.id,started_at:row.started_at,track:packTrack(pts),analysis:an};
   details[+new Date(row.started_at)]=d;send({t:'run_details',row:d});return J}
-function rideDone(row,J){const bad=J.turns.filter(t=>t.f).length;if(J.score==null)return;ptsTotal+=J.points;
+function rideDone(row,J){const bad=J.turns.filter(t=>t.f).length;if(J.score==null)return;ptsTotal+=J.points;runPill(row,J);
   toast((J.points>=100&&J.perfect?'🏆 Perfekter Lauf! ':'')+'+'+J.points+' Punkte · Technik '+J.score+'/100'+(bad?' · '+bad+' Stelle'+(bad===1?'':'n')+' zum Üben auf deiner Karte':''),6000);drawDots()}
+/* Hinweis nach dem Lauf. Verdeckt SOS nicht und bleibt, bis man ihn öffnet oder schließt */
+function runPill(row,J){const mi=J.bill.filter(b=>b[2]<0).reduce((a,b)=>a+b[2],0);$('rpT').innerHTML='<b>Lauf fertig: +'+J.points+' Punkte</b><span class="mute">'+(mi?'−'+-mi+' abgezogen. Tippen: warum?':'Nichts abgezogen. Tippen für Details')+'</span>';$('runPill').classList.remove('hidden');
+  $('rpT').onclick=()=>{$('runPill').classList.add('hidden');const d=details[+new Date(row.started_at)];if(d)barOpen(billHtml(d.analysis,true))}}
+$('rpX').onclick=()=>$('runPill').classList.add('hidden');
 async function rideLoad(){const since=dayStart().toISOString();const[a,b]=await Promise.all([sb.from('run_details').select('*').gte('started_at',since),sb.from('runs').select('points').eq('person_id',person.id).gt('points',0).limit(5000)]);
   if(a.data){for(const d of a.data)details[+new Date(d.started_at)]=d}if(b.data)ptsTotal=b.data.reduce((s,x)=>s+x.points,0);drawDots()}
 const LEVELS=[[0,'Pistenfloh'],[300,'Kurvenkratzer'],[900,'Hangflitzer'],[2000,'Kantenkönner'],[4000,'Carving-Profi'],[8000,'Pistenlegende']];
@@ -1468,17 +1497,17 @@ function dotFeat(d,all){const A=d.analysis||{},sp=A.sport||'board',f=[];const ke
   (A.falls||[]).forEach((t,i)=>{if(t.ll)f.push({type:'Feature',properties:{k:'sturz',i,key,sp,c:COACH.sturz.col,r:9+(t===coachSel?6:0)},geometry:{type:'Point',coordinates:LL(t.ll)}})});return f}
 const liveD=()=>({live:true,started_at:0,analysis:{sport:sportOf(),turns:[],falls:motion.falls}});   // Stürze, die noch zu keiner gespeicherten Abfahrt gehören
 function drawDots(){if(!map)return;setSrc('rturn',replay?FC(dotFeat(replay.d,true)):rideCfg.dots?FC([...Object.values(details).filter(d=>new Date(d.started_at)>=dayStart()),liveD()].flatMap(d=>dotFeat(d,false))):EMPTY)}
-function coachHtml(k,sp,t){const fall=k==='sturz',w=fall&&t?.why?t.why:k,c=COACH[w],x=c[sp]||{w:'',k:[],u:''},les=fall&&!t?.why?(t?.s?'gut':'unruhig'):w,seite=t?.s?(t.s==='L'?'Linkskurve':'Rechtskurve'):'';
-  return '<b style="font-size:16px">'+(fall?'Sturz'+(seite?' in der '+seite:''):c.t)+'</b>'+(t?'<div class="mute">'+(fall?t.kmh+' km/h':seite+' · '+t.v0+' km/h')+'</div>':'')+'<div style="margin-top:4px">'+(fall&&t?.why?'<b>Kurz davor: '+c.t+'.</b> ':'')+x.w+'</div>'+(x.k.length?'<ul class="cl">'+x.k.map(([a,b])=>'<li><b>'+a+':</b> '+b+'</li>').join('')+'</ul>':'')+(x.u?'<div><b>Übung:</b> '+x.u+'</div>':'')+'<button class="sm pri" style="margin-top:8px" data-l3="'+les+'|'+sp+'">So geht’s richtig: Animation ansehen</button>'}
+function coachHtml(k,sp,t){const fall=k==='sturz',o=fall&&t?fallOrt(t):null,c=COACH[k],x=(o&&ORT[o.k]||c)[sp]||{w:'',k:[],u:''},les=!fall?k:o?(o.k==='kurve'&&t.why||o.k):'gut',seite=t?.s?(t.s==='L'?'Linkskurve':'Rechtskurve'):'';
+  return '<b style="font-size:16px">'+(fall?'Sturz'+(t?' '+ortText(t):''):c.t)+'</b>'+(t?'<div class="mute">'+(fall?t.kmh+' km/h'+(o.pct!=null?' · Gefälle ca. '+o.pct+' %':''):seite+' · '+t.v0+' km/h')+'</div>':'')+'<div style="margin-top:4px">'+(fall&&t?.why?'<b>Kurz davor: '+COACH[t.why].t+'.</b> ':'')+x.w+'</div>'+(x.k.length?'<ul class="cl">'+x.k.map(([a,b])=>'<li><b>'+a+':</b> '+b+'</li>').join('')+'</ul>':'')+(x.u?'<div><b>Übung:</b> '+x.u+'</div>':'')+'<button class="sm pri" style="margin-top:8px" data-l3="'+les+'|'+sp+'">So geht’s richtig: Animation ansehen</button>'}
 function rideClick(e){if(!map.getLayer('ride-turn'))return false;const p=e.point,h=map.queryRenderedFeatures([[p.x-12,p.y-12],[p.x+12,p.y+12]],{layers:['ride-turn']}).map(f=>{const q=map.project(f.geometry.coordinates);return{f,d:Math.hypot(q.x-p.x,q.y-p.y)+(f.properties.k==='ok'?6:0)}}).sort((a,b)=>a.d-b.d)[0]?.f;if(!h)return false;
   const q=h.properties,d=q.key?details[q.key]||replay?.d:liveD();if(!d)return false;const t=q.k==='sturz'?d.analysis.falls[q.i]:d.analysis.turns[q.i];
-  $('cbIn').innerHTML=(q.k==='ok'?'<b style="font-size:16px">Saubere Kurve</b><div class="mute">'+(t.s==='L'?'Links':'Rechts')+' · '+t.d.toFixed(1).replace('.',',')+' s · '+t.v0+' km/h</div>':coachHtml(q.k,q.sp,t))+'<div class="mute" style="margin-top:6px">Nur du siehst diesen Punkt.</div>';
-  closePop();coachSel=t;drawDots();follow=false;$('rideBar').classList.add('hidden');['sosBtn','gpsBar'].forEach(i=>$(i).classList.add('hidden'));$('coachBar').classList.remove('hidden');$('coachBar').scrollTop=0;
-  if(replay&&replay.play)$('rdPlay').onclick();map.easeTo({center:LL(t.ll),offset:[0,-140],duration:500});
-  document.querySelectorAll('[data-l3]').forEach(b=>b.onclick=()=>{const[k,sp]=b.dataset.l3.split('|');coachClose();if(replay)replayStop();openLearn(k,sp)});return true}
+  barOpen((q.k==='ok'?'<b style="font-size:16px">Saubere Kurve</b><div class="mute">'+(t.s==='L'?'Links':'Rechts')+' · '+t.d.toFixed(1).replace('.',',')+' s · '+t.v0+' km/h</div>':coachHtml(q.k,q.sp,t))+'<div class="mute" style="margin-top:6px">Nur du siehst diesen Punkt.</div>',t);map.easeTo({center:LL(t.ll),offset:[0,-140],duration:500});return true}
+function barOpen(html,t=null){$('cbIn').innerHTML=html;closePop();coachSel=t;drawDots();if(t)follow=false;$('rideBar').classList.add('hidden');['sosBtn','gpsBar'].forEach(i=>$(i).classList.add('hidden'));$('coachBar').classList.remove('hidden');$('coachBar').scrollTop=0;
+  if(replay&&replay.play)$('rdPlay').onclick();
+  $('cbIn').querySelectorAll('[data-l3]').forEach(b=>b.onclick=()=>{const[k,sp]=b.dataset.l3.split('|');coachClose();if(replay)replayStop();openLearn(k,sp)})}
 let coachSel=null;function coachClose(){if($('coachBar').classList.contains('hidden'))return;coachSel=null;$('coachBar').classList.add('hidden');if(replay)$('rideBar').classList.remove('hidden');else['sosBtn','gpsBar'].forEach(i=>$(i).classList.remove('hidden'));drawDots()}
 $('cbClose').onclick=coachClose;
-const FIXL={board:{ruck:'turn',brems:'heel',unruhig:'stance',seite:'turn',gut:'turn'},ski:{ruck:'turn',brems:'turn',unruhig:'stance',seite:'turn',gut:'turn'}};
+const FIXL={board:{eng:'turn',kurve:'turn',steil:'heel',gerade:'stance',ruck:'turn',brems:'heel',unruhig:'stance',seite:'turn',gut:'turn'},ski:{eng:'turn',kurve:'turn',steil:'stop',gerade:'stance',ruck:'turn',brems:'turn',unruhig:'stance',seite:'turn',gut:'turn'}};
 let learnOpt=null;function openLearn(k,sp){learnOpt={sport:sp,lesson:FIXL[sp][k]||'turn',mode:'v'};tab('vLearn')}
 const spCol=v=>v<15?'#4dabf7':v<30?'#2f9e54':v<45?'#f5b301':v<60?'#f08c00':'#d92d20';
 async function replayOpen(started,row){const key=+new Date(started);let d=details[key];
@@ -1492,7 +1521,7 @@ async function replayOpen(started,row){const key=+new Date(started);let d=detail
   replay.mk=Mk(T[0],pinIcon(person,false,false),{z:40});
   ['sosBtn','gpsBar'].forEach(i=>$(i).classList.add('hidden'));$('rideBar').classList.remove('hidden');
   $('rdTitle').textContent=(row?.piste||'Abfahrt')+' · '+hhmm(started);const bad=(A.turns||[]).filter(t=>t.f).length;
-  $('rdSub').textContent=A.score!=null?'Technik '+A.score+'/100 · +'+A.points+' Punkte · '+A.turns.length+' Kurven, '+bad+' zum Üben':A.sensor===false?'Ohne Bewegungssensor aufgenommen, keine Kurvenbewertung':'Zu wenige Kurven für eine Bewertung';
+  $('rdSub').textContent=A.score!=null?'Technik '+A.score+'/100 · +'+A.points+' Punkte · '+A.turns.length+' Kurven, '+bad+' zum Üben':A.sensor===false?'Ohne Bewegungssensor aufgenommen, keine Kurvenbewertung':'Zu wenige Kurven für eine Bewertung';$('rdBill').classList.toggle('hidden',!A.bill?.length);$('rdBill').onclick=()=>barOpen(billHtml(A,true));
   $('rdPos').max=replay.dur;$('rdPlay').textContent='❚❚';replay.last=performance.now();replay.raf=requestAnimationFrame(replayStep)}
 function replayShow(){const r=replay,T=r.T;let i=1;while(i<T.length-1&&T[i][3]<r.t)i++;const a=T[i-1],b=T[i],k=Math.min(1,Math.max(0,(r.t-a[3])/((b[3]-a[3])||1)));
   r.mk.setLatLng([a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k]);r.mk.inner.classList.add('moving');r.mk.inner.style.setProperty('--h',brg(a,b)+'deg');
@@ -1504,12 +1533,12 @@ $('rdPos').oninput=()=>{if(!replay)return;replay.play=false;$('rdPlay').textCont
 $('rdClose').onclick=replayStop;
 
 /* ---------- Statistik: Punkte, Einstellungen, frühere Abfahrten ---------- */
-function runRow(x,n){const d=details[+new Date(x.started_at)],s=d?.analysis?.score;return '<div class="runrow" data-run="'+esc(x.started_at)+'"><b class="big" style="font-size:22px">'+n+'</b><div>'+esc(x.piste||'Abfahrt')+'<div class="mute">'+hhmm(x.started_at)+' · '+Math.round(x.vertical_m)+' Hm · '+fmtDist(x.distance_m)+' · max '+Math.round(x.max_kmh)+' km/h</div>'+(x.points?'<div class="ptl">+'+x.points+' Punkte'+(s!=null?' · Technik '+s+'/100':'')+'</div>':'')+'</div><button class="sm" aria-label="Strecke ansehen">Strecke</button></div>'}
+function runRow(x,n){const d=details[+new Date(x.started_at)],s=d?.analysis?.score;return '<div class="runrow" data-run="'+esc(x.started_at)+'"><b class="big" style="font-size:22px">'+n+'</b><div>'+esc(x.piste||'Abfahrt')+'<div class="mute">'+hhmm(x.started_at)+' · '+Math.round(x.vertical_m)+' Hm · '+fmtDist(x.distance_m)+' · max '+Math.round(x.max_kmh)+' km/h</div>'+(x.points?'<div class="ptl">+'+x.points+' Punkte'+(s!=null?' · Technik '+s+'/100':'')+'</div>':'')+(d?.analysis?.bill?.length?'<details class="bd"><summary>Plus und Minus ansehen</summary><div class="coach">'+billHtml(d.analysis)+'</div></details>':'')+'</div><button class="sm" aria-label="Strecke ansehen">Strecke</button></div>'}
 function bindRuns(box,list){box.querySelectorAll('[data-run]').forEach(el=>el.querySelector('button').onclick=()=>replayOpen(el.dataset.run,list.find(r=>r.started_at===el.dataset.run)))}
 function renderRide(){
   const L=level(ptsTotal),today=runsToday.reduce((s,x)=>s+(x.points||0),0),pc=L.to?Math.min(100,(ptsTotal-L.from)/(L.to-L.from)*100):100;
   const tips={};Object.values(details).filter(d=>new Date(d.started_at)>=dayStart()).forEach(d=>Object.entries(d.analysis?.c||{}).forEach(([k,n])=>tips[k]=(tips[k]||0)+n));const top=Object.entries(tips).sort((a,b)=>b[1]-a[1])[0];
-  $('ptsCard').innerHTML='<div class="head" style="margin-bottom:4px"><div><div class="mute">Level '+(L.i+1)+'</div><h3 style="font-size:26px">'+L.n+'</h3></div><div style="text-align:right"><b class="big">'+ptsTotal.toLocaleString('de-AT')+'</b><div class="mute">Punkte'+(today?' · heute +'+today:'')+'</div></div></div><div class="ptbar"><i style="width:'+pc+'%"></i></div><p class="mute" style="margin:8px 0 0">'+(L.to?'Noch '+(L.to-ptsTotal).toLocaleString('de-AT')+' Punkte bis „'+L.next+'“. ':'')+'Saubere Kurven bringen Punkte, ein perfekter Lauf gibt 100 extra. Tempo zählt nicht.</p>'+
+  $('ptsCard').innerHTML='<div class="head" style="margin-bottom:4px"><div><div class="mute">Level '+(L.i+1)+'</div><h3 style="font-size:26px">'+L.n+'</h3></div><div style="text-align:right"><b class="big">'+ptsTotal.toLocaleString('de-AT')+'</b><div class="mute">Punkte'+(today?' · heute +'+today:'')+'</div></div></div><div class="ptbar"><i style="width:'+pc+'%"></i></div><p class="mute" style="margin:8px 0 0">'+(L.to?'Noch '+(L.to-ptsTotal).toLocaleString('de-AT')+' Punkte bis „'+L.next+'“. ':'')+'Saubere Kurven bringen Punkte, ein perfekter Lauf gibt 100 extra. Fehler kosten 2 bis 3 Punkte, ein Sturz 10. Tempo zählt nicht.</p>'+
     (top&&top[1]?'<div class="coach tipbox">'+coachHtml(top[0],sportOf())+'</div>':'');
   $('ptsCard').querySelectorAll('[data-l3]').forEach(b=>b.onclick=()=>{const[k,sp]=b.dataset.l3.split('|');openLearn(k,sp)});
   $('coSport').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===sportOf()));
