@@ -314,6 +314,10 @@ nav .dot{position:absolute;top:9px;left:calc(50% + 9px);width:10px;height:10px;b
 .bill{width:100%;border-collapse:collapse;margin:8px 0}.bill td{padding:7px 0;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.3}.bill td:last-child{text-align:right;font-weight:700;white-space:nowrap;padding-left:12px;font-variant-numeric:tabular-nums}.bill .mi td:last-child{color:var(--red)}.bill .pl td:last-child{color:#2f9e54}.bill .su td{font-weight:700;font-size:16px;border:0}
 @media (prefers-color-scheme:dark){.bill .mi td:last-child{color:#ff9d94}.bill .pl td:last-child{color:#7fdc9d}}
 .bd summary{cursor:pointer;min-height:36px;display:flex;align-items:center;font-size:13px;text-decoration:underline;text-underline-offset:3px}
+#simBar{display:none}body.sim #simBar{display:block}body.sim :is(#sosBtn,#gpsBar,#bMeet,#bReport,#bRoute){display:none!important}
+body.sim #vMap:has(#rideBar:not(.hidden),#coachBar:not(.hidden)) #simBar{display:none}
+#simBar .rr{display:flex;align-items:center;gap:8px;flex-wrap:wrap}#simBar .rr:first-child{flex-wrap:nowrap}#simBtns.hidden{display:none}#simBtns button{flex:1 1 auto;padding:10px 8px;font-size:15px}
+.simcard{display:flex;align-items:center;gap:14px}.simcard>div{flex:1;min-width:0}.simcard button{flex:none}
 #coachBar{max-height:58%;overflow:auto;z-index:610}
 #rideBar .rr,#coachBar .rr{display:flex;align-items:center;gap:10px}#rideBar input{flex:1;min-width:0;padding:0;min-height:36px}
 #rideBar button{flex:none;min-width:48px}
@@ -473,6 +477,7 @@ nav{background:color-mix(in srgb,var(--card) 97%,transparent)}
       <div id="gpsBar"><button class="pri hidden" id="bGps">GPS starten</button><button class="pri hidden" id="bPocket">🌙 Taschenmodus</button></div>
       <div id="meetBar" class="hidden bar-bottom" style="display:flex;gap:10px;align-items:center;justify-content:space-between"><span id="pickText">Tippe auf die Karte, wo ihr euch trefft.</span><button id="meetCancel">Abbrechen</button></div>
       <div id="netBar" class="hidden pill" style="position:absolute;left:12px;right:76px;top:calc(env(safe-area-inset-top,0px) + 132px);z-index:500;font-size:14px"></div>
+      <div id="simBar" class="bar-bottom"><div class="rr"><div style="flex:1;min-width:0"><b>Simulation · 8 Leute</b><div class="mute" id="simTxt" aria-live="polite"></div></div><button id="simEnd">Beenden</button></div><div class="rr hidden" id="simBtns" style="margin-top:10px"><button class="pri" id="simWay">Weg und Punkte</button><button id="simSos">Notfall</button><button id="simAgain">Nochmal</button></div></div>
       <div id="runPill" class="hidden"><button id="rpT"></button><button id="rpX" aria-label="Schließen">✕</button></div>
       <div id="coachBar" class="hidden bar-bottom"><div class="rr"><div id="cbIn" class="coach" style="flex:1;min-width:0"></div><button id="cbClose" aria-label="Schließen" style="align-self:flex-start;flex:none;min-width:48px">✕</button></div></div>
       <div id="rideBar" class="hidden bar-bottom"><div class="rr"><div style="flex:1;min-width:0"><b id="rdTitle"></b><div class="mute" id="rdSub"></div></div><button id="rdBill" class="hidden">Punkte</button><button id="rdClose" aria-label="Schließen">✕</button></div><div class="rr" style="margin-top:8px"><button id="rdPlay" class="pri" aria-label="Abspielen oder anhalten">❚❚</button><input type="range" id="rdPos" min="0" max="1" step="0.1" value="0" aria-label="Zeitpunkt"></div><div class="mute" id="rdNow"></div></div>
@@ -551,6 +556,7 @@ nav{background:color-mix(in srgb,var(--card) 97%,transparent)}
       <div class="head"><h2><span class="hl">Admin</span></h2><button id="bNewGroup" class="pri">Neue Gruppe</button></div>
       <div class="kpis" id="adKpis"></div>
       <div id="adSos"></div>
+      <div class="card simcard"><div><h3 style="font-size:24px">Simulation</h3><p class="mute" style="margin:2px 0 0">8 erfundene Leute fahren über deine Karte, eine Person stürzt. Zum Herzeigen: Nichts wird gespeichert oder verschickt.</p></div><button class="pri" id="bSim">Starten</button></div>
       <div class="card" style="padding:12px 14px">
         <input id="adQ" type="search" placeholder="Suchen: Person oder Gruppe" autocomplete="off" aria-label="Suchen nach Person oder Gruppe">
         <div class="filters" id="adF"></div>
@@ -700,9 +706,11 @@ $('loginForm').onsubmit=async e=>{e.preventDefault();$('loginErr').textContent='
     if(invite)history.replaceState(null,'',location.pathname);
     person=data;await start();
   }catch(err){$('loginErr').textContent=errText(err)}finally{$('bLogin').disabled=false}};
+/* Nur abmelden, wenn die Anmeldung wirklich ungültig ist, nicht bei fehlendem Empfang oder vollem Limit */
+const deadSession=e=>!!e&&([401,403,404].includes(e.status)||/session.*missing/i.test(e.message||''));
 async function freshSession(){
   let{data:{session}}=await sb.auth.getSession();
-  if(session){const{error}=await sb.auth.getUser();if(error){await sb.auth.signOut({scope:'local'}).catch(()=>{});session=null}}
+  if(session){const{error}=await sb.auth.getUser();if(deadSession(error)){await sb.auth.signOut({scope:'local'}).catch(()=>{});session=null}}
   if(!session){const r=await sb.auth.signInAnonymously();if(r.error)throw r.error;session=r.data.session}
   me=session.user;return session}
 async function logout(){stopGps();try{await sb.rpc('logout')}catch{}await sb.auth.signOut();store.del('queue');location.href=location.pathname}
@@ -713,8 +721,8 @@ $('bWaitLogout').onclick=logout;
 async function boot(){
   if(!invite)await maybeInstall();
   let{data:{session}}=await sb.auth.getSession();
-  if(session){const{error}=await sb.auth.getUser();if(error){await sb.auth.signOut({scope:'local'}).catch(()=>{});session=null}}
-  if(session&&!invite){me=session.user;const{data:pid}=await sb.rpc('my_person');if(pid){const{data:p}=await sb.from('people').select('*').eq('id',pid).maybeSingle();if(p){person=p;await start();return}}}
+  if(session){const{error}=await sb.auth.getUser();if(deadSession(error)){await sb.auth.signOut({scope:'local'}).catch(()=>{});session=null}}
+  if(session&&!invite){me=session.user;const{data:pid,error:pe}=await sb.rpc('my_person');if(pe)$('loginErr').textContent='Keine Verbindung. Öffne die App noch einmal, sobald du Empfang hast. Du bleibst angemeldet.';if(pid){const{data:p}=await sb.from('people').select('*').eq('id',pid).maybeSingle();if(p){person=p;await start();return}}}
   if(session&&invite)me=session.user;
   show('gLogin');
 }
@@ -755,8 +763,6 @@ async function loadRuns(){const since=dayStart().toISOString();const[a,b]=await 
 function subscribe(){
   if(channel)sb.removeChannel(channel);
   channel=sb.channel('all-'+person.id)
-    .on('postgres_changes',{event:'*',schema:'public',table:'positions'},pl=>{const p=pl.new;if(!p?.person_id)return;trackHeading(p);positions[p.person_id]=p;if(p.person_id!==person.id||Date.now()-myPosAt>30e3)addTrail(p.person_id,[p.lat,p.lng]);renderMarkers();renderGroupTab();if(isAdmin)renderAdminSoon()})
-    .on('postgres_changes',{event:'*',schema:'public',table:'speeds'},pl=>{const p=pl.new;if(p?.person_id){speeds[p.person_id]=p;renderGroupTabSoon()}})
     .on('postgres_changes',{event:'*',schema:'public',table:'people'},pl=>{onPeople(pl)})
     .on('postgres_changes',{event:'*',schema:'public',table:'groups'},pl=>{onGroups(pl)})
     .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},pl=>{onMsg(pl.new)})
@@ -764,6 +770,18 @@ function subscribe(){
     .on('postgres_changes',{event:'*',schema:'public',table:'reports'},pl=>{onReport(pl)})
     .subscribe();
 }
+/* Positionen: ein Aufruf sendet die eigene und holt die der eigenen Gruppe. Einzelne Live-Nachrichten je Person würden bei
+   80 Leuten das Limit von Supabase sprengen und damit auch Chat und SOS bremsen. */
+let liveAt=0,liveBusy=0;
+const seeCrew=()=>document.visibilityState==='visible'&&!pocket;
+async function live(c,kmh){
+  const now=Date.now();if(!person||!navigator.onLine||now-liveBusy<9000)return;liveBusy=liveAt=now;const want=seeCrew(),pid=person.id;
+  try{const{data}=await sb.rpc('live',{...(c?{la:c.latitude,lo:c.longitude,al:c.altitude,ac:c.accuracy,kmh}:{}),gid:isAdmin?viewGid:null,want});if(data&&person?.id===pid)liveApply(data)}catch{}finally{liveBusy=0}}
+function liveApply(rows){let ch=false;
+  for(const[id,lat,lng,t,kmh]of rows){const o=positions[id];if(o&&+new Date(o.updated_at)===t)continue;ch=true;
+    const p={person_id:id,lat,lng,updated_at:new Date(t).toISOString()};trackHeading(p);positions[id]=p;if(kmh!=null)speeds[id]={person_id:id,kmh,updated_at:p.updated_at};addTrail(id,[lat,lng],true)}
+  if(!ch)return;drawTrail();renderMarkers();if(!$('vGroup').classList.contains('hidden'))renderGroupTab();if(isAdmin&&!$('vAdmin').classList.contains('hidden'))renderAdminSoon()}
+setInterval(()=>{if(person&&!$('app').classList.contains('hidden')&&seeCrew()&&Date.now()-liveAt>5500)live()},1500);
 async function onPeople(pl){
   const p=pl.new;
   if(pl.eventType==='DELETE'){const id=pl.old?.id;if(id===person.id){toast('Dein Profil wurde vom Admin gelöscht.');setTimeout(logout,2500);return}delete people[id];renderAll();return}
@@ -799,14 +817,14 @@ function onMsg(m){
 function onAlert(pl){
   const a=pl.new;if(!a?.id)return;
   if(a.resolved_at){delete alerts[a.id];if(curAlert?.id===a.id)closeSos();renderAll();return}
-  const fresh=!alerts[a.id];alerts[a.id]=a;renderAll();
+  const fresh=!alerts[a.id];if(fresh&&sim)simStop();alerts[a.id]=a;renderAll();
   if(fresh&&a.person_id!==person.id&&pl.eventType==='INSERT')sosAlert(a);
 }
 let rq=0;function renderGroupTabSoon(){clearTimeout(rq);rq=setTimeout(()=>{renderGroupTab();renderMarkers()},300)}
 let ra=0;function renderAdminSoon(){clearTimeout(ra);ra=setTimeout(renderAdmin,800)}
 function renderAll(){renderReports();renderMarkers();renderGroupTab();renderMessages();renderStats();renderMeet();renderHome();if(isAdmin)renderAdmin();$('adminDot').classList.toggle('hidden',!Object.keys(alerts).length)}
 setInterval(()=>{if(person&&!$('app').classList.contains('hidden')){renderGroupTab();renderMarkers();renderMeet();renderReports();renderHome();checkHome()}},15000);
-setInterval(async()=>{if(person&&document.visibilityState==='visible'&&navigator.onLine){await loadAll();renderAll()}},60000);
+setInterval(async()=>{if(person&&document.visibilityState==='visible'&&navigator.onLine&&!pocket){await loadAll();renderAll()}},110000+Math.random()*30000);
 document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'&&person){await loadAll();renderAll();if(wakeLock===null&&($('wake').checked||pocket))reqWake()}});
 
 /* tabs */
@@ -836,7 +854,7 @@ const ov={pisten:EMPTY,trails:EMPTY,acc:EMPTY,flash:EMPTY,route:EMPTY,ride:EMPTY
 function setSrc(k,data){ov[k]=data;if(pocket)return;const src=map&&map.getSource&&map.getSource(k);if(src)src.setData(data)}
 function go(ll,z){if(!map)return;map.easeTo({center:LL(ll),zoom:z??map.getZoom(),duration:800})}
 function fitTo(pts,pad=50,maxZoom=17){if(!map||!pts.length)return;const b=new maplibregl.LngLatBounds();pts.forEach(p=>b.extend(LL(p)));map.fitBounds(b,{padding:pad,maxZoom,bearing:map.getBearing(),pitch:map.getPitch(),duration:900})}
-let pop=null;
+let pop=null,sim=null;
 function closePop(){if(pop){pop.remove();pop=null}}
 function openPop(ll,html,off){closePop();pop=new maplibregl.Popup({offset:off||20,maxWidth:'260px',focusAfterOpen:false}).setLngLat(LL(ll)).setHTML(html).addTo(map);
   pop.getElement().querySelectorAll('[data-rmrep]').forEach(b=>b.onclick=async()=>{const id=+b.dataset.rmrep;const{error}=await sb.from('reports').delete().eq('id',id);if(error){toast(errText(error));return}delete reports[id];closePop();renderReports();toast('Meldung entfernt.')});
@@ -1029,9 +1047,11 @@ function brg(a,b){const r=Math.PI/180,y=Math.sin((b[1]-a[1])*r)*Math.cos(b[0]*r)
 function trackHeading(p){const o=positions[p.person_id];if(!o)return;const a=[o.lat,o.lng],b=[p.lat,p.lng];if(dist(a,b)>6)heads[p.person_id]={h:brg(a,b),t:Date.now()}}
 function setDir(w,p){const hd=heads[p.id],moving=!!hd&&Date.now()-hd.t<45000&&(speeds[p.id]?.kmh??3)>1.5;w.inner.classList.toggle('moving',moving);if(hd)w.inner.style.setProperty('--h',hd.h+'deg')}
 const sosOf=pid=>Object.values(alerts).find(a=>a.person_id===pid);
-function visiblePeople(){return Object.values(people).filter(p=>isAdmin||p.group_id===person.group_id)}
+/* Karte: nur die eigene Gruppe. Admins sehen die ausgewählte Gruppe, dazu andere Admins und jeden mit offenem SOS. */
+function visiblePeople(){const g=isAdmin?viewGid||person.group_id:person.group_id;return Object.values(people).filter(p=>p.group_id===g||(isAdmin&&(p.role==='admin'||sosOf(p.id))))}
 function renderMarkers(){
   if(!map)return;
+  if(sim){for(const id of Object.keys(markers)){markers[id].remove();delete markers[id]}return}
   const seen=new Set();
   for(const p of visiblePeople()){
     const pos=positions[p.id];if(!pos||p.id===person.id)continue;seen.add(p.id);
@@ -1083,9 +1103,7 @@ function onPos(p){
   addTrail(person.id,ll);
   if(c.heading!=null&&!isNaN(c.heading)&&kmh>5)setHeading(c.heading,'gps');else drawHead();
   if(firstFix){firstFix=false;for(const[k,a]of Object.entries(AREAS))if(dist(ll,a.center)<5000){if(k!==area)setArea(k,false);go(ll,16)}}
-  if(Date.now()-lastSent>5000||(kmh>3&&Date.now()-lastSent>3000)){lastSent=Date.now();const now=new Date().toISOString();
-    sb.from('positions').upsert({person_id:person.id,lat:ll[0],lng:ll[1],alt:c.altitude,accuracy:c.accuracy,updated_at:now}).then(()=>{});
-    sb.from('speeds').upsert({person_id:person.id,kmh,updated_at:now}).then(()=>{})}
+  if(Date.now()-lastSent>(kmh>3?3800:8000)&&Date.now()-liveBusy>9000){lastSent=Date.now();live(c,kmh)}
   rideGps(kmh,t,ll);
   if(c.accuracy<=50)detect(ll,c.altitude,kmh,t);
   prev={ll,t};
@@ -1243,6 +1261,7 @@ function renderMeet(){
 /* ---------- Taschenmodus: schwarzer Bildschirm, GPS sendet weiter ---------- */
 var pocket=false,pkTimer=null,pkHoldT=null;
 async function pocketOn(){
+  if(sim)simStop();
   if(!('geolocation'in navigator)){toast('Dein Gerät kann keinen Standort liefern.');return}
   startGps();pocket=true;$('pocket').classList.remove('hidden');$('map').style.visibility='hidden';
   if(!wakeLock&&'wakeLock'in navigator)await reqWake();
@@ -1307,8 +1326,8 @@ function checkHome(){const g=myGroup();if(!g||!g.home_at)return;const left=new D
   else if(eta&&left>0&&left<=(eta+5)*60000)hit(key+'|go','🏠 Langsam losfahren: du brauchst ca. '+eta+' min bis zur Talstation.')}
 
 /* ---------- trails ---------- */
-function addTrail(id,ll){const t=Date.now(),a=trails[id]||(trails[id]=[]);const lastP=a[a.length-1];if(!lastP||dist(lastP,ll)>8)a.push([ll[0],ll[1],t]);while(a.length&&t-a[0][2]>10*60e3)a.shift();drawTrail(id)}
-function drawTrail(){if(!map)return;setSrc('trails',FC(Object.entries(trails).map(([id,a])=>{const p=people[id]||(id===person.id?person:null);return p&&a.length>1?{type:'Feature',properties:{color:p.color||'#1b77a1'},geometry:{type:'LineString',coordinates:a.map(x=>[x[1],x[0]])}}:null}).filter(Boolean)))}
+function addTrail(id,ll,quiet){const t=Date.now(),a=trails[id]||(trails[id]=[]);const lastP=a[a.length-1];if(!lastP||dist(lastP,ll)>8)a.push([ll[0],ll[1],t]);while(a.length&&t-a[0][2]>10*60e3)a.shift();if(!quiet)drawTrail()}
+function drawTrail(){if(!map)return;if(sim)return;const vis=new Set(visiblePeople().map(p=>p.id)).add(person.id);setSrc('trails',FC(Object.entries(trails).filter(([id])=>vis.has(id)).map(([id,a])=>{const p=people[id]||(id===person.id?person:null);return p&&a.length>1?{type:'Feature',properties:{color:p.color||'#1b77a1'},geometry:{type:'LineString',coordinates:a.map(x=>[x[1],x[0]])}}:null}).filter(Boolean)))}
 
 /* ---------- offline queue ---------- */
 const isNet=err=>!navigator.onLine||/fetch|network|Load failed|timeout/i.test(err?.message||'');
@@ -1474,17 +1493,18 @@ async function fallSend(f){const pos=f?.ll||myPos,reason='Automatisch: Sturz, da
 let details={},ptsTotal=0,replay=null;
 function packTrack(pts){const t0=pts[0][3],o=[];let l=null;for(const p of pts){if(l&&p!==pts[pts.length-1]&&dist(l,p)<5)continue;l=p;o.push([+p[0].toFixed(6),+p[1].toFixed(6),Math.round(p[2]),Math.round((p[3]-t0)/1000),Math.round(p[4]||0)])}
   while(o.length>2500)for(let i=o.length-2;i>0;i-=2)o.splice(i,1);return o}
-function rideFinish(row,pts){
-  const t0=pts[0][3],t1=pts[pts.length-1][3],m=motion.take(t0,t1),J=SkiMotion.judge(m.turns,m.falls);J.points=SkiMotion.points(J);J.sport=sportOf();m.falls.forEach(f=>f.ort=SkiMotion.place(f,pts));
+function rideAnalyse(mo,pts){
+  const t0=pts[0][3],t1=pts[pts.length-1][3],m=mo.take(t0,t1),J=SkiMotion.judge(m.turns,m.falls);J.points=SkiMotion.points(J);J.sport=sportOf();m.falls.forEach(f=>f.ort=SkiMotion.place(f,pts));
   const slim=x=>({...x,t:Math.round((x.t-t0)/1000),ll:x.ll?[+x.ll[0].toFixed(6),+x.ll[1].toFixed(6)]:null});
-  row.points=J.points;const an={score:J.score,points:J.points,sport:J.sport,tips:J.tips,c:J.c,abz:J.abz,bill:J.bill,sensor:motion.gyro,turns:J.turns.slice(0,400).map(slim),falls:m.falls.map(slim)};
+  return{J,an:{score:J.score,points:J.points,sport:J.sport,tips:J.tips,c:J.c,abz:J.abz,bill:J.bill,sensor:mo.gyro,turns:J.turns.slice(0,400).map(slim),falls:m.falls.map(slim)}}}
+function rideFinish(row,pts){const{J,an}=rideAnalyse(motion,pts);row.points=J.points;
   const d={person_id:person.id,started_at:row.started_at,track:packTrack(pts),analysis:an};
   details[+new Date(row.started_at)]=d;send({t:'run_details',row:d});return J}
 function rideDone(row,J){const bad=J.turns.filter(t=>t.f).length;if(J.score==null)return;ptsTotal+=J.points;runPill(row,J);
   toast((J.points>=100&&J.perfect?'🏆 Perfekter Lauf! ':'')+'+'+J.points+' Punkte · Technik '+J.score+'/100'+(bad?' · '+bad+' Stelle'+(bad===1?'':'n')+' zum Üben auf deiner Karte':''),6000);drawDots()}
 /* Hinweis nach dem Lauf. Verdeckt SOS nicht und bleibt, bis man ihn öffnet oder schließt */
-function runPill(row,J){const mi=J.bill.filter(b=>b[2]<0).reduce((a,b)=>a+b[2],0);$('rpT').innerHTML='<b>Lauf fertig: +'+J.points+' Punkte</b><span class="mute">'+(mi?'−'+-mi+' abgezogen. Tippen: warum?':'Nichts abgezogen. Tippen für Details')+'</span>';$('runPill').classList.remove('hidden');
-  $('rpT').onclick=()=>{$('runPill').classList.add('hidden');const d=details[+new Date(row.started_at)];if(d)barOpen(billHtml(d.analysis,true))}}
+function runPill(row,J,D){const mi=J.bill.filter(b=>b[2]<0).reduce((a,b)=>a+b[2],0);$('rpT').innerHTML='<b>Lauf fertig: +'+J.points+' Punkte</b><span class="mute">'+(mi?'−'+-mi+' abgezogen. Tippen: warum?':'Nichts abgezogen. Tippen für Details')+'</span>';$('runPill').classList.remove('hidden');
+  $('rpT').onclick=()=>{$('runPill').classList.add('hidden');const d=D||details[+new Date(row.started_at)];if(d)barOpen(billHtml(d.analysis,true))}}
 $('rpX').onclick=()=>$('runPill').classList.add('hidden');
 async function rideLoad(){const since=dayStart().toISOString();const[a,b]=await Promise.all([sb.from('run_details').select('*').gte('started_at',since),sb.from('runs').select('points').eq('person_id',person.id).gt('points',0).limit(5000)]);
   if(a.data){for(const d of a.data)details[+new Date(d.started_at)]=d}if(b.data)ptsTotal=b.data.reduce((s,x)=>s+x.points,0);drawDots()}
@@ -1496,11 +1516,11 @@ function dotFeat(d,all){const A=d.analysis||{},sp=A.sport||'board',f=[];const ke
   (A.turns||[]).forEach((t,i)=>{if(t.ll&&(t.f||all))f.push({type:'Feature',properties:{k:t.f||'ok',i,key,sp,c:t.f?COACH[t.f].col:'#2f9e54',r:(t.f?7:4)+(t===coachSel?6:0)},geometry:{type:'Point',coordinates:LL(t.ll)}})});
   (A.falls||[]).forEach((t,i)=>{if(t.ll)f.push({type:'Feature',properties:{k:'sturz',i,key,sp,c:COACH.sturz.col,r:9+(t===coachSel?6:0)},geometry:{type:'Point',coordinates:LL(t.ll)}})});return f}
 const liveD=()=>({live:true,started_at:0,analysis:{sport:sportOf(),turns:[],falls:motion.falls}});   // Stürze, die noch zu keiner gespeicherten Abfahrt gehören
-function drawDots(){if(!map)return;setSrc('rturn',replay?FC(dotFeat(replay.d,true)):rideCfg.dots?FC([...Object.values(details).filter(d=>new Date(d.started_at)>=dayStart()),liveD()].flatMap(d=>dotFeat(d,false))):EMPTY)}
+function drawDots(){if(!map)return;setSrc('rturn',replay?FC(dotFeat(replay.d,true)):sim?FC(sim.dots?dotFeat(sim.dots,false):[]):rideCfg.dots?FC([...Object.values(details).filter(d=>new Date(d.started_at)>=dayStart()),liveD()].flatMap(d=>dotFeat(d,false))):EMPTY)}
 function coachHtml(k,sp,t){const fall=k==='sturz',o=fall&&t?fallOrt(t):null,c=COACH[k],x=(o&&ORT[o.k]||c)[sp]||{w:'',k:[],u:''},les=!fall?k:o?(o.k==='kurve'&&t.why||o.k):'gut',seite=t?.s?(t.s==='L'?'Linkskurve':'Rechtskurve'):'';
   return '<b style="font-size:16px">'+(fall?'Sturz'+(t?' '+ortText(t):''):c.t)+'</b>'+(t?'<div class="mute">'+(fall?t.kmh+' km/h'+(o.pct!=null?' · Gefälle ca. '+o.pct+' %':''):seite+' · '+t.v0+' km/h')+'</div>':'')+'<div style="margin-top:4px">'+(fall&&t?.why?'<b>Kurz davor: '+COACH[t.why].t+'.</b> ':'')+x.w+'</div>'+(x.k.length?'<ul class="cl">'+x.k.map(([a,b])=>'<li><b>'+a+':</b> '+b+'</li>').join('')+'</ul>':'')+(x.u?'<div><b>Übung:</b> '+x.u+'</div>':'')+'<button class="sm pri" style="margin-top:8px" data-l3="'+les+'|'+sp+'">So geht’s richtig: Animation ansehen</button>'}
 function rideClick(e){if(!map.getLayer('ride-turn'))return false;const p=e.point,h=map.queryRenderedFeatures([[p.x-12,p.y-12],[p.x+12,p.y+12]],{layers:['ride-turn']}).map(f=>{const q=map.project(f.geometry.coordinates);return{f,d:Math.hypot(q.x-p.x,q.y-p.y)+(f.properties.k==='ok'?6:0)}}).sort((a,b)=>a.d-b.d)[0]?.f;if(!h)return false;
-  const q=h.properties,d=q.key?details[q.key]||replay?.d:liveD();if(!d)return false;const t=q.k==='sturz'?d.analysis.falls[q.i]:d.analysis.turns[q.i];
+  const q=h.properties,d=replay?replay.d:sim?sim.dots:q.key?details[q.key]:liveD();if(!d)return false;const t=q.k==='sturz'?d.analysis.falls[q.i]:d.analysis.turns[q.i];
   barOpen((q.k==='ok'?'<b style="font-size:16px">Saubere Kurve</b><div class="mute">'+(t.s==='L'?'Links':'Rechts')+' · '+t.d.toFixed(1).replace('.',',')+' s · '+t.v0+' km/h</div>':coachHtml(q.k,q.sp,t))+'<div class="mute" style="margin-top:6px">Nur du siehst diesen Punkt.</div>',t);map.easeTo({center:LL(t.ll),offset:[0,-140],duration:500});return true}
 function barOpen(html,t=null){$('cbIn').innerHTML=html;closePop();coachSel=t;drawDots();if(t)follow=false;$('rideBar').classList.add('hidden');['sosBtn','gpsBar'].forEach(i=>$(i).classList.add('hidden'));$('coachBar').classList.remove('hidden');$('coachBar').scrollTop=0;
   if(replay&&replay.play)$('rdPlay').onclick();
@@ -1510,7 +1530,7 @@ $('cbClose').onclick=coachClose;
 const FIXL={board:{eng:'turn',kurve:'turn',steil:'heel',gerade:'stance',ruck:'turn',brems:'heel',unruhig:'stance',seite:'turn',gut:'turn'},ski:{eng:'turn',kurve:'turn',steil:'stop',gerade:'stance',ruck:'turn',brems:'turn',unruhig:'stance',seite:'turn',gut:'turn'}};
 let learnOpt=null;function openLearn(k,sp){learnOpt={sport:sp,lesson:FIXL[sp][k]||'turn',mode:'v'};tab('vLearn')}
 const spCol=v=>v<15?'#4dabf7':v<30?'#2f9e54':v<45?'#f5b301':v<60?'#f08c00':'#d92d20';
-async function replayOpen(started,row){const key=+new Date(started);let d=details[key];
+async function replayOpen(started,row,demo){const key=+new Date(started);let d=demo||details[key];
   if(!d){const{data}=await sb.from('run_details').select('*').eq('person_id',person.id).eq('started_at',started).maybeSingle();d=data;if(d)details[key]=d}
   if(!d||d.track.length<2){toast('Für diese Abfahrt ist keine Strecke gespeichert.');return}
   if(replay)replayStop();const T=d.track,A=d.analysis||{};
@@ -1518,7 +1538,7 @@ async function replayOpen(started,row){const key=+new Date(started);let d=detail
   replay={d,row,T,t:0,dur:T[T.length-1][3]||1,play:true,last:0,mk:null,raf:0};tab('vMap');follow=false;$('bCompass').classList.remove('follow');
   const F=[];let s=[LL(T[0])],c=spCol(T[0][4]);for(let i=1;i<T.length;i++){const n=spCol(T[i][4]);s.push(LL(T[i]));if(n!==c||i===T.length-1){F.push({type:'Feature',properties:{c},geometry:{type:'LineString',coordinates:s}});s=[LL(T[i])];c=n}}
   setSrc('ride',FC(F));drawDots();setTimeout(()=>fitTo(T,{top:150,bottom:250,left:50,right:80}),120);
-  replay.mk=Mk(T[0],pinIcon(person,false,false),{z:40});
+  replay.mk=Mk(T[0],pinIcon(row?.p||person,false,false),{z:40});if(sim)simPins(false);
   ['sosBtn','gpsBar'].forEach(i=>$(i).classList.add('hidden'));$('rideBar').classList.remove('hidden');
   $('rdTitle').textContent=(row?.piste||'Abfahrt')+' · '+hhmm(started);const bad=(A.turns||[]).filter(t=>t.f).length;
   $('rdSub').textContent=A.score!=null?'Technik '+A.score+'/100 · +'+A.points+' Punkte · '+A.turns.length+' Kurven, '+bad+' zum Üben':A.sensor===false?'Ohne Bewegungssensor aufgenommen, keine Kurvenbewertung':'Zu wenige Kurven für eine Bewertung';$('rdBill').classList.toggle('hidden',!A.bill?.length);$('rdBill').onclick=()=>barOpen(billHtml(A,true));
@@ -1527,10 +1547,70 @@ function replayShow(){const r=replay,T=r.T;let i=1;while(i<T.length-1&&T[i][3]<r
   r.mk.setLatLng([a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k]);r.mk.inner.classList.add('moving');r.mk.inner.style.setProperty('--h',brg(a,b)+'deg');
   $('rdPos').value=r.t;$('rdNow').textContent=Math.round(a[4]+(b[4]-a[4])*k)+' km/h · '+Math.round(a[2]+(b[2]-a[2])*k)+' m · '+Math.floor(r.t/60)+':'+String(Math.floor(r.t%60)).padStart(2,'0')}
 function replayStep(n){if(!replay)return;const r=replay,dt=Math.min(.1,(n-r.last)/1000);r.last=n;if(r.play){r.t+=dt*Math.max(1,r.dur/25);if(r.t>=r.dur){r.t=r.dur;r.play=false;$('rdPlay').textContent='▶'}replayShow()}r.raf=requestAnimationFrame(replayStep)}
-function replayStop(){if(!replay)return;coachClose();cancelAnimationFrame(replay.raf);replay.mk.remove();replay=null;setSrc('ride',EMPTY);drawDots();closePop();$('rideBar').classList.add('hidden');['sosBtn','gpsBar'].forEach(i=>$(i).classList.remove('hidden'))}
+function replayStop(){if(!replay)return;coachClose();cancelAnimationFrame(replay.raf);replay.mk.remove();replay=null;if(sim)simPins(true);setSrc('ride',EMPTY);drawDots();closePop();$('rideBar').classList.add('hidden');['sosBtn','gpsBar'].forEach(i=>$(i).classList.remove('hidden'))}
 $('rdPlay').onclick=()=>{const r=replay;if(!r)return;if(!r.play&&r.t>=r.dur)r.t=0;r.play=!r.play;$('rdPlay').textContent=r.play?'❚❚':'▶'};
 $('rdPos').oninput=()=>{if(!replay)return;replay.play=false;$('rdPlay').textContent='▶';replay.t=+$('rdPos').value;replayShow()};
 $('rdClose').onclick=replayStop;
+
+/* ---------- Simulation für Admins ----------
+   Liegt nur als Schicht über der Karte: eigene Marker, eigene Daten. Nichts davon geht an die Datenbank oder an andere Handys.
+   Der Sturz läuft durch dieselbe Erkennung wie eine echte Fahrt (erfundene Sensorwerte -> SkiMotion). */
+const SIMP=[['Lena','Berger'],['Max','Huber'],['Sara','Koch'],['Tim','Wolf'],['Nina','Fuchs'],['Paul','Steiner'],['Mia','Gruber'],['Jonas','Bauer']];
+function simLine(c){const p=c.map(x=>[x[1],x[0]]),d=[0];for(let i=1;i<p.length;i++)d.push(d[i-1]+dist(p[i-1],p[i]));
+  return{len:d[d.length-1],at(m){m=Math.max(0,Math.min(d[d.length-1],m));let i=1;while(i<d.length-1&&d[i]<m)i++;const k=(m-d[i-1])/((d[i]-d[i-1])||1),a=p[i-1],b=p[i];return[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,brg(a,b)]}}}
+const simOff=(p,m)=>{const h=(p[2]+90)*Math.PI/180;return[p[0]+Math.cos(h)*m/110540,p[1]+Math.sin(h)*m/(111320*Math.cos(p[0]*Math.PI/180))]};   // m Meter quer zur Fahrtrichtung
+/* Lenas Fahrt: 50 Messwerte pro Sekunde. Eine Kurve gerissen, eine stark gebremst, dann Sturz in einer engen Kurve */
+function simRun(L){
+  const fallM=L.len*.62,v0=28/3.6,T=[],t0=Date.now()-600000,mo=new SkiMotion(),hz=50,n3=()=>[Math.random()-.5,Math.random()-.5,Math.random()-.5];
+  const S=[];let n=0;for(let m=0;m<fallM-14;n++){const jerk=n===3,brk=n===5,d=jerk||brk?3:2.4+Math.random()*1.4,v=v0*(.9+Math.random()*.25);S.push({d,y:(n%2?-1:1)*(jerk?0:28+Math.random()*12),jerk,s:n%2?-1:1,v,brk});m+=v*d*(brk?.72:1)}
+  S.push({d:1.7,y:(n%2?-1:1)*64,v:v0*.8,eng:true},{d:.16,v:v0*.8,hit:true},{d:14,v:0,lie:true},{d:5,v:1.2});
+  let rest=0;n++;while(rest<L.len-fallM){const d=2.4+Math.random()*1.4;S.push({d,y:(n%2?-1:1)*(28+Math.random()*12),v:v0,s:n%2?-1:1});rest+=v0*d;n++}
+  const pts=[];let t=t0,m=0,off=0,fallT=null,upT=null,alt=1500,last=null,sec=0;
+  for(const q of S){const st=t;if(q.hit)fallT=t;if(q.lie)upT=t+q.d*1000;
+    while(t-st<q.d*1000){const x=(t-st)/1000,k=x/q.d;let v=q.v;if(q.brk)v*=k<.7?1-k*.95:.33+(k-.7)*2.2;
+      const steep=m>fallM-90&&m<fallM+60?.5:.24,dm=v/hz;m+=dm;alt-=dm*steep;
+      const want=q.s?q.s*7*Math.sin(Math.PI*k):q.eng?3*k:0;off+=(want-off)*.06;
+      if(t-(last??-1e9)>=1000){last=t;const p=simOff(L.at(m),off);pts.push([p[0],p[1],alt,t,v*3.6]);mo.gps(v*3.6,t,[p[0],p[1]])}
+      const down=q.lie||q.hit,nz=q.lie?.02:.18,r=n3(),g=q.hit?5.2:1,a=down?[9.81*g+r[0]*nz*9.81,r[1]*nz*9.81,r[2]*nz*9.81]:[r[0]*nz*9.81,r[1]*nz*9.81,9.81+r[2]*nz*9.81];
+      const y=q.jerk?q.s*(x>.4&&x<.75?235:14):q.y!=null?q.y*(q.eng?1:Math.min(1,Math.sin(Math.PI*k)*1.5)):0;
+      mo.sample(a,down?[y,0,0]:[0,0,y],t);t+=1000/hz}}
+  const{J,an}=rideAnalyse(mo,pts);
+  return{pts,J,d:{person_id:'sim0',started_at:new Date(t0).toISOString(),track:packTrack(pts),analysis:an},t0,dur:t-t0,fallT:fallT-t0,upT:upT-t0}}
+function simPins(on){sim?.P.forEach(p=>p.mk&&(p.mk.el.style.display=on?'':'none'));if(meMarker)meMarker.el.style.display=sim&&on?'none':sim?'none':''}
+function simStart(){
+  if(!map||!features.length){toast('Die Karte lädt noch. Versuch es gleich noch einmal.');return}
+  if(sim)simStop();if(replay)replayStop();coachClose();if(routeMode)setRouteMode(false);if(meetMode)setMeetMode(false);$('runPill').classList.add('hidden');
+  const all=features.filter(f=>f.properties.area===area).map(f=>({f,L:simLine(f.geometry.coordinates)})),run=all.filter(x=>x.f.properties.kind==='piste'&&x.L.len>530),
+    lift=all.filter(x=>x.f.properties.kind==='lift').sort((a,b)=>b.L.len-a.L.len)[0],
+    main=run.slice().sort((a,b)=>(b.f.properties.difficulty!=='easy')-(a.f.properties.difficulty!=='easy')||b.L.len-a.L.len)[0];
+  if(!main||!lift)return;const near=run.filter(x=>x!==main&&dist(x.L.at(0),main.L.at(0))<1500);
+  const R=simRun(main.L),rate=R.dur/45000;
+  const mk=(i,o)=>{const p={id:'sim'+i,first_name:SIMP[i][0],last_name:SIMP[i][1],color:COLORS[i],role:'member'};return{p,tr:[],...o}};
+  const P=[mk(0,{run:R,line:main})];for(let i=1;i<8;i++){const L=i>5?lift:i<3||!near.length?main:near[(i-3)%near.length];P.push(mk(i,{line:L,v:i>5?4.5:6.5+i*.45,start:i>5?L.L.len*(i-5)*.22:L.L.len*(.04+.05*i),up:i>5}))}
+  sim={P,R,rate,main,t0:performance.now(),dots:null,fell:false,done:false,raf:0,lastTr:0};
+  document.body.classList.add('sim');tab('vMap');follow=false;$('bCompass').classList.remove('follow');renderMarkers();simPins(true);drawDots();
+  P.forEach(q=>{const a=q.run?q.run.pts[0]:q.line.L.at(q.start);q.mk=Mk([a[0],a[1]],pinIcon(q.p,false,false),{z:q.run?30:10})});
+  const box=[];P.forEach(q=>{for(let k=0;k<=8;k++)box.push(q.line.L.at(q.line.L.len*k/8).slice(0,2))});fitTo(box,{top:150,bottom:210,left:36,right:84});
+  $('simBtns').classList.add('hidden');$('simTxt').textContent='Alle sind unterwegs. Gleich stürzt Lena (LB).';sim.raf=requestAnimationFrame(simStep)}
+function simStep(n){const S=sim;if(!S)return;const el=Math.max(0,n-S.t0)*S.rate,sec=el/1000,R=S.R,tr=n-S.lastTr>400;
+  for(const q of S.P){let p,kmh,mv=true;
+    if(q.run){const T=R.pts,x=Math.min(T.length-1,el/1000),i=Math.min(T.length-2,Math.floor(x)),k=x-i,a=T[i],b=T[i+1];p=[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k];kmh=a[4];mv=kmh>2&&el<R.dur;if(mv)q.h=brg(a,b)}
+    else{const L=q.line.L,g=q.start+q.v*sec*L.len/900;   // Piste hinunter, dann im Lift wieder hinauf
+      const cyc=q.up?L.len*1.5:L.len*2,m=g%cyc,lift=q.up?m<L.len:m>L.len,A=L.at(0),B=L.at(L.len);
+      if(lift){const k=q.up?m/L.len:(m-L.len)/L.len,a=q.up?A:B,b=q.up?B:A;p=[a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k];kmh=16;q.h=brg(a,b);q.st='im Lift'}
+      else if(q.up){p=[B[0]+(A[0]-B[0])*(m/L.len-1)*2,B[1]+(A[1]-B[1])*(m/L.len-1)*2];kmh=30;q.h=brg(B,A);q.st='fährt'}
+      else{const c=L.at(m);p=simOff(c,7*Math.sin(m/13));kmh=q.v*3.6+4*Math.sin(m/30);q.h=c[2];q.st='fährt'}}
+    q.mk.setLatLng(p);q.mk.inner.classList.toggle('moving',mv);if(mv)q.mk.inner.style.setProperty('--h',q.h+'deg');
+    if(tr){q.tr.push([p[1],p[0]]);q.mk.tip('<b>'+esc(fullName(q.p))+'</b> · '+Math.round(kmh)+' km/h<br><span class="mute">Simulation · '+(q.run?mv?'fährt':el<R.dur?'liegt am Boden':'wartet unten':q.st)+'</span>')}}
+  if(tr){S.lastTr=n;setSrc('trails',FC(S.P.filter(q=>q.tr.length>1).map(q=>({type:'Feature',properties:{color:q.p.color},geometry:{type:'LineString',coordinates:q.tr}}))))}
+  if(!S.fell&&el>R.fallT+2600){S.fell=true;const f=R.d.analysis.falls[0];if(f){S.dots={...R.d,analysis:{...R.d.analysis,turns:[]}};drawDots();if(!replay)map.easeTo({center:LL(f.ll),zoom:15.2,offset:[0,-110],duration:1200});$('simTxt').textContent='Lena ist gestürzt: '+ortText(f)+'. Den roten Punkt sieht in echt nur Lena. Tipp ihn an.';$('simBtns').classList.remove('hidden')}}
+  if(S.fell&&!S.done&&el>=R.dur){S.done=true;S.dots=R.d;drawDots();if(!S.sos)$('simTxt').textContent='Lena ist unten. Orange Punkte sind Kurven zum Üben. Schau dir ihren Weg und die Punkte an.';if(!replay)runPill(null,R.J,R.d)}
+  S.raf=requestAnimationFrame(simStep)}
+function simStop(){if(!sim)return;const S=sim;coachClose();if(replay)replayStop();sim=null;cancelAnimationFrame(S.raf);S.P.forEach(q=>q.mk.remove());closePop();document.body.classList.remove('sim');$('runPill').classList.add('hidden');if(meMarker)meMarker.el.style.display='';drawTrail();renderMarkers();drawDots()}
+$('bSim').onclick=simStart;$('simAgain').onclick=simStart;$('simEnd').onclick=()=>{simStop();tab('vAdmin')};
+$('simWay').onclick=()=>{$('runPill').classList.add('hidden');replayOpen(sim.R.d.started_at,{piste:'Lenas Abfahrt',p:sim.P[0].p},sim.R.d)};
+$('simSos').onclick=()=>{const S=sim,q=S.P[0],f=S.R.d.analysis.falls[0];S.sos=true;cancelAnimationFrame(S.raf);q.mk.setLatLng(f.ll).setHtml(pinIcon(q.p,false,true)).tip('<b>SOS · '+esc(fullName(q.p))+'</b><br><span class="mute">Simulation · '+esc(whereText(f.ll))+'</span>').open();q.mk.inner.classList.remove('moving');map.easeTo({center:LL(f.ll),zoom:16,offset:[0,-60],duration:800});
+  $('simTxt').textContent='Bewegt sich Lena 8 Minuten gar nicht, fragt ihr Handy „Alles ok?“. Ohne Antwort sieht die ganze Gruppe sie so.'};
 
 /* ---------- Statistik: Punkte, Einstellungen, frühere Abfahrten ---------- */
 function runRow(x,n){const d=details[+new Date(x.started_at)],s=d?.analysis?.score;return '<div class="runrow" data-run="'+esc(x.started_at)+'"><b class="big" style="font-size:22px">'+n+'</b><div>'+esc(x.piste||'Abfahrt')+'<div class="mute">'+hhmm(x.started_at)+' · '+Math.round(x.vertical_m)+' Hm · '+fmtDist(x.distance_m)+' · max '+Math.round(x.max_kmh)+' km/h</div>'+(x.points?'<div class="ptl">+'+x.points+' Punkte'+(s!=null?' · Technik '+s+'/100':'')+'</div>':'')+(d?.analysis?.bill?.length?'<details class="bd"><summary>Plus und Minus ansehen</summary><div class="coach">'+billHtml(d.analysis)+'</div></details>':'')+'</div><button class="sm" aria-label="Strecke ansehen">Strecke</button></div>'}
@@ -1553,7 +1633,7 @@ let learnMod=null;
 async function learnTab(on){if(!on){learnMod?.then(m=>m.close()).catch(()=>{});return}
   try{learnMod=learnMod||import('./learn.js?v=3');const m=await learnMod;if($('vLearn').classList.contains('hidden'))return;m.open(learnOpt||{});learnOpt=null}
   catch(e){console.error(e);learnMod=null;$('lLoad').classList.remove('hidden');$('lLoad').textContent='Das Lernmodell konnte nicht geladen werden. Prüf dein Netz und öffne den Tab noch einmal.'}}
-Object.assign(window.SkiCrewTest,{motion,rideFinish,rideDone,replayOpen,fallAsk,details:()=>details,openLearn,learn:()=>learnMod,endRun,rideClick,drawDots,sosN:()=>Object.keys(alerts).length});
+Object.assign(window.SkiCrewTest,{motion,rideFinish,rideDone,replayOpen,fallAsk,details:()=>details,openLearn,learn:()=>learnMod,endRun,rideClick,drawDots,simStart,simStop,liveApply,sim:()=>sim,sosN:()=>Object.keys(alerts).length});
 
 /* ---------- start ---------- */
 boot();
