@@ -302,6 +302,11 @@ nav .dot{position:absolute;top:9px;left:calc(50% + 9px);width:10px;height:10px;b
 #lLes button[aria-pressed=true]{background:var(--accent);color:var(--card);border-color:var(--accent)}
 #lText h3{font-size:24px;margin:4px 0 2px}#lText h3.f{color:var(--red)}
 #lText ul,.coach .cl{margin:4px 0 12px;padding-left:20px}#lText li{margin:3px 0}#lText p{margin:4px 0}
+/* Rangliste */
+.rk{display:grid;grid-template-columns:30px 40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.rk:last-of-type{border-bottom:0}
+.rk .pl{font:600 20px Jost;text-align:center;color:var(--mute)}.rk .pl.m{font-size:24px}.rk .av{width:38px;height:38px;font-size:13px}.rk .nm{overflow-wrap:anywhere;line-height:1.25}
+.rk .sum{font:600 24px Jost;text-align:right;font-variant-numeric:tabular-nums}.rk.me{background:var(--card2);border-radius:12px;padding:10px 8px;margin:4px -8px;border-bottom-color:transparent}.rk.nil{opacity:.6}
+.rkup{color:#1c7a3f;font-size:13px;font-weight:700;margin-left:6px}@media (prefers-color-scheme:dark){.rkup{color:#7fdc9d}}
 /* Fahr-Coach */
 .coach{font-size:14px;line-height:1.4}.coach .cl{margin:6px 0;padding-left:18px}
 .tipbox{margin-top:12px;padding:12px;border-radius:14px;background:var(--card2);border:1px solid var(--line)}
@@ -316,7 +321,7 @@ nav .dot{position:absolute;top:9px;left:calc(50% + 9px);width:10px;height:10px;b
 .bd summary{cursor:pointer;min-height:36px;display:flex;align-items:center;font-size:13px;text-decoration:underline;text-underline-offset:3px}
 #simBar{display:none}body.sim #simBar{display:block}body.sim :is(#sosBtn,#gpsBar,#bMeet,#bReport,#bRoute){display:none!important}
 body.sim #vMap:has(#rideBar:not(.hidden),#coachBar:not(.hidden)) #simBar{display:none}
-#simBar .rr{display:flex;align-items:center;gap:8px;flex-wrap:wrap}#simBar .rr:first-child{flex-wrap:nowrap}#simBtns.hidden{display:none}#simBtns button{flex:1 1 auto;padding:10px 8px;font-size:15px}
+#simBar .rr{display:flex;align-items:center;gap:8px;flex-wrap:wrap}#simBar .rr:first-child{flex-wrap:nowrap}#simBtns.hidden{display:none}#simBtns button{flex:1 1 40%;padding:10px 8px;font-size:15px}
 .simcard{display:flex;align-items:center;gap:14px}.simcard>div{flex:1;min-width:0}.simcard button{flex:none}
 #coachBar{max-height:58%;overflow:auto;z-index:610}
 #rideBar .rr,#coachBar .rr{display:flex;align-items:center;gap:10px}#rideBar input{flex:1;min-width:0;padding:0;min-height:36px}
@@ -477,7 +482,7 @@ nav{background:color-mix(in srgb,var(--card) 97%,transparent)}
       <div id="gpsBar"><button class="pri hidden" id="bGps">GPS starten</button><button class="pri hidden" id="bPocket">🌙 Taschenmodus</button></div>
       <div id="meetBar" class="hidden bar-bottom" style="display:flex;gap:10px;align-items:center;justify-content:space-between"><span id="pickText">Tippe auf die Karte, wo ihr euch trefft.</span><button id="meetCancel">Abbrechen</button></div>
       <div id="netBar" class="hidden pill" style="position:absolute;left:12px;right:76px;top:calc(env(safe-area-inset-top,0px) + 132px);z-index:500;font-size:14px"></div>
-      <div id="simBar" class="bar-bottom"><div class="rr"><div style="flex:1;min-width:0"><b>Simulation · 8 Leute</b><div class="mute" id="simTxt" aria-live="polite"></div></div><button id="simEnd">Beenden</button></div><div class="rr hidden" id="simBtns" style="margin-top:10px"><button class="pri" id="simWay">Weg und Punkte</button><button id="simSos">Notfall</button><button id="simAgain">Nochmal</button></div></div>
+      <div id="simBar" class="bar-bottom"><div class="rr"><div style="flex:1;min-width:0"><b>Simulation · 8 Leute</b><div class="mute" id="simTxt" aria-live="polite"></div></div><button id="simEnd">Beenden</button></div><div class="rr hidden" id="simBtns" style="margin-top:10px"><button class="pri" id="simWay">Weg und Punkte</button><button id="simRank">🏆 Rangliste</button><button id="simSos">Notfall</button><button id="simAgain">Nochmal</button></div></div>
       <div id="runPill" class="hidden"><button id="rpT"></button><button id="rpX" aria-label="Schließen">✕</button></div>
       <div id="coachBar" class="hidden bar-bottom"><div class="rr"><div id="cbIn" class="coach" style="flex:1;min-width:0"></div><button id="cbClose" aria-label="Schließen" style="align-self:flex-start;flex:none;min-width:48px">✕</button></div></div>
       <div id="rideBar" class="hidden bar-bottom"><div class="rr"><div style="flex:1;min-width:0"><b id="rdTitle"></b><div class="mute" id="rdSub"></div></div><button id="rdBill" class="hidden">Punkte</button><button id="rdClose" aria-label="Schließen">✕</button></div><div class="rr" style="margin-top:8px"><button id="rdPlay" class="pri" aria-label="Abspielen oder anhalten">❚❚</button><input type="range" id="rdPos" min="0" max="1" step="0.1" value="0" aria-label="Zeitpunkt"></div><div class="mute" id="rdNow"></div></div>
@@ -508,6 +513,10 @@ nav{background:color-mix(in srgb,var(--card) 97%,transparent)}
       <div class="card hidden" id="meetCard"></div>
       <div class="card hidden" id="homeCard"></div>
       <div class="card"><div id="members"></div></div>
+      <div class="card" id="rankCard"><div class="head" style="margin-bottom:8px"><h3 style="font-size:26px">🏆 Rangliste</h3></div>
+        <div class="seg" id="rkWho" style="margin-bottom:8px"><button data-w="me">In der Gruppe</button><button data-w="all">Alle Gruppen</button></div>
+        <div class="seg" id="rkSeg"><button data-r="day">Heute</button><button data-r="all">Gesamt</button></div>
+        <div id="rkList"></div></div>
       <div class="card">
         <div class="mute">Angemeldet als</div>
         <h3 style="font-size:26px" id="meLine"></h3>
@@ -523,7 +532,7 @@ nav{background:color-mix(in srgb,var(--card) 97%,transparent)}
     </section>
 
     <section class="view hidden" id="vChat">
-      <div class="head" style="margin-bottom:6px"><h2><span class="hl">Chat</span></h2><select id="chatGroup" class="sm hidden" aria-label="Gruppe wählen"></select><span class="mute" id="chatGrpName"></span></div>
+      <div class="head" style="margin-bottom:6px"><h2><span class="hl">Chat</span></h2><select id="chatGroup" class="sm hidden" aria-label="Gruppe wählen"></select><span class="mute" id="chatGrpName" style="flex:1;min-width:0"></span><button id="bRank" class="sm" aria-label="Rangliste der Gruppe öffnen">🏆 Rangliste</button></div>
       <div class="seg" id="chanSeg"></div>
       <div id="msgs"></div>
       <form id="chatForm"><input id="chatIn" placeholder="Nachricht an die Gruppe" maxlength="500" autocomplete="off"><button class="pri" type="submit">Senden</button></form>
@@ -824,12 +833,12 @@ let rq=0;function renderGroupTabSoon(){clearTimeout(rq);rq=setTimeout(()=>{rende
 let ra=0;function renderAdminSoon(){clearTimeout(ra);ra=setTimeout(renderAdmin,800)}
 function renderAll(){renderReports();renderMarkers();renderGroupTab();renderMessages();renderStats();renderMeet();renderHome();if(isAdmin)renderAdmin();$('adminDot').classList.toggle('hidden',!Object.keys(alerts).length)}
 setInterval(()=>{if(person&&!$('app').classList.contains('hidden')){renderGroupTab();renderMarkers();renderMeet();renderReports();renderHome();checkHome()}},15000);
-setInterval(async()=>{if(person&&document.visibilityState==='visible'&&navigator.onLine&&!pocket){await loadAll();renderAll()}},110000+Math.random()*30000);
+setInterval(async()=>{if(person&&document.visibilityState==='visible'&&navigator.onLine&&!pocket){await loadAll();renderAll();if(!$('vGroup').classList.contains('hidden'))loadRank()}},110000+Math.random()*30000);
 document.addEventListener('visibilitychange',async()=>{if(document.visibilityState==='visible'&&person){await loadAll();renderAll();if(wakeLock===null&&($('wake').checked||pocket))reqWake()}});
 
 /* tabs */
 document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.v));
-function tab(v){document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));{const sec=$(v);sec.classList.add('enter');clearTimeout(sec._t);sec._t=setTimeout(()=>sec.classList.remove('enter'),800)}document.querySelectorAll('.view').forEach(s=>s.classList.toggle('hidden',s.id!==v));if(v==='vMap'&&map)setTimeout(()=>map.resize(),50);if(v==='vChat'){$('chatDot').classList.add('hidden');unread[chan]=0;renderMessages();scrollChat()}if(v==='vStats'){loadRuns().then(renderStats)}learnTab(v==='vLearn');if(v!=='vMap'){coachClose();if(replay)replayStop()}if(v==='vAdmin')renderAdmin()}
+function tab(v){document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===v));{const sec=$(v);sec.classList.add('enter');clearTimeout(sec._t);sec._t=setTimeout(()=>sec.classList.remove('enter'),800)}document.querySelectorAll('.view').forEach(s=>s.classList.toggle('hidden',s.id!==v));if(v==='vMap'&&map)setTimeout(()=>map.resize(),50);if(v==='vChat'){$('chatDot').classList.add('hidden');unread[chan]=0;renderMessages();scrollChat()}if(v==='vStats'){loadRuns().then(renderStats)}learnTab(v==='vLearn');if(v!=='vMap'){coachClose();if(replay)replayStop()}if(v==='vAdmin')renderAdmin();if(v==='vGroup')loadRank()}
 
 /* ---------- map (MapLibre: Vektorkarte, drehen, kippen, 3D-Berge) ---------- */
 const LL=p=>Array.isArray(p)?[p[1],p[0]]:[p.lng,p.lat];
@@ -1133,7 +1142,7 @@ async function endRun(){
   const mid=pts[Math.floor(pts.length/2)],f=nearest([mid[0],mid[1]],'piste')||nearest([mid[0],mid[1]]);
   const row={person_id:person.id,started_at:new Date(pts[0][3]).toISOString(),ended_at:new Date(pts[pts.length-1][3]).toISOString(),distance_m:Math.round(d),vertical_m:Math.round(vert),max_kmh:Math.round(mx*10)/10,avg_kmh:secs>0?Math.round(d/secs*36)/10:0,piste:f?f.properties.name:null};
   const J=rideFinish(row,pts);const res=await send({t:'runs',row});
-  if(!res.error){runsToday.push(row);setTimeout(()=>rideDone(row,J),3000);toast('Abfahrt '+runsToday.length+' gespeichert: '+Math.round(vert)+' Hm, max '+Math.round(mx)+' km/h');loadRuns().then(renderStats)}
+  if(!res.error){runsToday.push(row);setTimeout(()=>rideDone(row,J),3000);toast('Abfahrt '+runsToday.length+' gespeichert: '+Math.round(vert)+' Hm, max '+Math.round(mx)+' km/h');loadRuns().then(renderStats);loadRank()}
 }
 window.SkiCrewTest={onPos,run,get map(){return map}};
 async function reqWake(){try{wakeLock=await navigator.wakeLock.request('screen');wakeLock.addEventListener('release',()=>{wakeLock=null})}catch{toast('Dein Browser kann den Bildschirm nicht anlassen.')}}
@@ -1173,6 +1182,31 @@ async function shareInvite(g,tok){const url=location.origin+location.pathname+'?
   if(navigator.share){try{await navigator.share({text});return}catch(e){if(e.name==='AbortError')return}}
   try{await navigator.clipboard.writeText(text);toast('Einladungslink kopiert.')}catch{ask('Einladungslink',url,[['OK',1,'pri']])}}
 
+/* ---------- Rangliste je Gruppe: Fahrpunkte + 10 Punkte je Abfahrt ---------- */
+const RUNP=10,ranks={};let rkP='day';
+function rankRows(list){const a=list.map(x=>({...x,sum:x.points+x.runs*RUNP})).sort((x,y)=>y.sum-x.sum||y.runs-x.runs||fullName(x.p).localeCompare(fullName(y.p)));
+  a.forEach((x,i)=>x.pl=!x.runs?null:i&&a[i-1].sum===x.sum?a[i-1].pl:i+1);return a}
+function rankHtml(list,meId){if(!list.length)return'<p class="mute" style="margin:0">Noch niemand in dieser Gruppe.</p>';return rankRows(list).map(x=>'<div class="rk'+(x.p.id===meId?' me':'')+(x.runs?'':' nil')+'"><div class="pl'+(x.pl&&x.pl<4?' m':'')+'"'+(x.pl?' aria-label="Platz '+x.pl+'"':'')+'>'+(x.pl?['🥇','🥈','🥉'][x.pl-1]||x.pl:'–')+'</div><div class="av" style="background:'+esc(x.p.color)+'">'+initials(x.p)+'</div><div class="nm"><b>'+esc(fullName(x.p))+'</b>'+(x.up?'<span class="rkup">▲ '+x.up+'</span>':'')+'<div class="mute">'+(x.runs?x.runs+' Abfahrt'+(x.runs===1?'':'en')+' × '+RUNP+' + '+x.points.toLocaleString('de-AT'):'noch keine Abfahrt')+'</div></div><div class="sum">'+x.sum.toLocaleString('de-AT')+'</div></div>').join('')+
+  '<p class="mute" style="margin:10px 0 0">Jede Abfahrt zählt '+RUNP+' Punkte, dazu kommen die Fahrpunkte. Fehler und Stürze sind schon abgezogen. Tempo zählt nicht.</p>'}
+/* Gruppen gegeneinander: Schnitt je Person, damit große Gruppen keinen Vorteil haben. Keine Namen aus fremden Gruppen. */
+const grpCol=n=>(Object.entries({rot:'#d7263d',blau:'#1f6feb','grün':'#1a9b5a',gelb:'#c99700',orange:'#f08c00',lila:'#8e44ad',grau:'#6b7785','weiß':'#8fa3b5',schwarz:'#2d3436',rosa:'#e84393',pink:'#e84393'}).find(([k])=>n.toLowerCase().includes(k))||[])[1]||COLORS[[...n].reduce((s,c)=>s+c.codePointAt(0),0)%COLORS.length];
+function groupRankHtml(list,mine){const a=list.map(g=>{const sum=+g.points+g.runs*RUNP;return{...g,sum,avg:g.members?Math.round(sum/g.members):0}}).sort((x,y)=>y.avg-x.avg||y.sum-x.sum||x.name.localeCompare(y.name));a.forEach((x,i)=>x.pl=!x.runs?null:i&&a[i-1].avg===x.avg?a[i-1].pl:i+1);
+  return a.map(x=>'<div class="rk'+(x.group_id===mine?' me':'')+(x.runs?'':' nil')+'" data-g="'+esc(x.group_id)+'"><div class="pl'+(x.pl&&x.pl<4?' m':'')+'"'+(x.pl?' aria-label="Platz '+x.pl+'"':'')+'>'+(x.pl?['🥇','🥈','🥉'][x.pl-1]||x.pl:'–')+'</div><div class="av" style="background:'+grpCol(x.name)+'">'+esc([...x.name.replace(/^Gruppe /i,'')][0]?.toUpperCase()||'?')+'</div><div class="nm"><b>'+esc(x.name)+'</b><div class="mute">'+x.members+(x.members===1?' Person · ':' Leute · ')+(x.runs?x.runs+' Abfahrt'+(x.runs===1?'':'en')+' · gesamt '+x.sum.toLocaleString('de-AT'):'noch keine Abfahrt')+'</div></div><div class="sum">'+x.avg.toLocaleString('de-AT')+'<div class="mute" style="font:400 12px Open Sans,sans-serif">je Person</div></div></div>').join('')+
+  '<p class="mute" style="margin:10px 0 0">Es zählt der Schnitt pro Person. So ist es fair, auch wenn eine Gruppe größer ist.</p>'}
+let rkW='me';const rankGid=()=>(viewGroup()||myGroup())?.id;
+const rankMode=()=>rkW==='all'||!rankGid()?'all':'me',rankKey=()=>(rankMode()==='all'?'*':rankGid())+rkP;
+function renderRank(){const gid=rankGid(),m=rankMode(),R=ranks[rankKey()];
+  $('rkWho').querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.w===m);b.disabled=b.dataset.w==='me'&&!gid});
+  $('rkSeg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.r===rkP));
+  $('rkList').innerHTML=!R?'<p class="mute" style="margin:0">Rangliste wird geladen …</p>':m==='all'?(R.length?groupRankHtml(R,person.group_id||gid):'<p class="mute" style="margin:0">Noch keine Gruppen.</p>'):rankHtml(Object.values(people).filter(p=>p.group_id===gid).map(p=>{const s=R.find(x=>x.person_id===p.id);return{p,runs:s?.runs||0,points:+(s?.points||0)}}),person.id);
+  if(isAdmin&&m==='all')$('rkList').querySelectorAll('[data-g]').forEach(el=>{el.style.cursor='pointer';el.onclick=async()=>{await selectGroup(el.dataset.g);rkW='me';loadRank()}})}
+async function loadRank(){const gid=rankGid(),k=rankKey(),m=rankMode();renderRank();const since=rkP==='day'?dayStart().toISOString():'2000-01-01T00:00:00Z';
+  const{data,error}=m==='all'?await sb.rpc('groups_ranking',{since}):await sb.rpc('group_ranking',{since,gid});
+  if(error){if(!ranks[k]&&k===rankKey())$('rkList').innerHTML='<p class="mute" style="margin:0">Die Rangliste konnte nicht geladen werden. Prüf dein Netz.</p>';return}ranks[k]=data||[];renderRank()}
+$('rkWho').querySelectorAll('button').forEach(b=>b.onclick=()=>{rkW=b.dataset.w;loadRank()});
+$('rkSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{rkP=b.dataset.r;loadRank()});
+$('bRank').onclick=()=>{tab('vGroup');setTimeout(()=>$('rankCard').scrollIntoView({behavior:'smooth',block:'start'}),60)};
+
 /* ---------- chat ---------- */
 function chans(){const c=[];if(person.group_id||isAdmin)c.push(['group','Gruppe']);if(person.role==='leader'||isAdmin)c.push(['leaders','Teamleiter']);if(isAdmin)c.push(['admins','Admins']);return c}
 function renderMessages(){
@@ -1181,6 +1215,7 @@ function renderMessages(){
   $('chanSeg').classList.toggle('hidden',cs.length<2);
   $('chanSeg').innerHTML=cs.map(([k,l])=>'<button data-ch="'+k+'" aria-pressed="'+(k===chan)+'">'+l+(unread[k]&&k!==chan?' <span style="color:var(--red)">●</span>':'')+'</button>').join('');
   $('chanSeg').querySelectorAll('button').forEach(b=>b.onclick=async()=>{chan=b.dataset.ch;unread[chan]=0;await loadMessages();renderMessages();scrollChat()});
+  $('bRank').classList.toggle('hidden',chan!=='group');
   $('chatGrpName').textContent=chan==='group'&&!isAdmin?(groups[gid]?.name||''):'';
   $('chatGroup').classList.toggle('hidden',!(isAdmin&&chan==='group'));
   $('chatIn').placeholder=chan==='group'?'Nachricht an die Gruppe':chan==='leaders'?'Nachricht an alle Teamleiter':'Nachricht an alle Admins';
@@ -1204,7 +1239,7 @@ function scrollChat(){const b=$('msgs');b.scrollTop=b.scrollHeight}
 $('chatForm').onsubmit=async e=>{e.preventDefault();const body=$('chatIn').value.trim();const gid=viewGid||person.group_id;if(!body||(chan==='group'&&!gid))return;$('chatIn').value='';
   const res=await send({t:'messages',row:{channel:chan,group_id:chan==='group'?gid:null,person_id:person.id,body}});
   if(res.error){toast('Nicht gesendet: '+errText(res.error));$('chatIn').value=body}else if(res.queued){msgs.push({...res.row,pending:true});renderMessages();scrollChat()}};
-async function selectGroup(gid){viewGid=gid;const g=groups[gid];if(g)setArea(g.area);await loadMessages();renderAll()}
+async function selectGroup(gid){viewGid=gid;rkW='me';const g=groups[gid];if(g)setArea(g.area);await loadMessages();renderAll();if(!$('vGroup').classList.contains('hidden'))loadRank()}
 
 /* ---------- SOS ---------- */
 const btn=$('sosBtn');let sosT0=0,sosRaf=0,sosPid=null;
@@ -1608,6 +1643,15 @@ function simStep(n){const S=sim;if(!S)return;const el=Math.max(0,n-S.t0)*S.rate,
   S.raf=requestAnimationFrame(simStep)}
 function simStop(){if(!sim)return;const S=sim;coachClose();if(replay)replayStop();sim=null;cancelAnimationFrame(S.raf);S.P.forEach(q=>q.mk.remove());closePop();document.body.classList.remove('sim');$('runPill').classList.add('hidden');if(meMarker)meMarker.el.style.display='';drawTrail();renderMarkers();drawDots()}
 $('bSim').onclick=simStart;$('simAgain').onclick=simStart;$('simEnd').onclick=()=>{simStop();tab('vAdmin')};
+/* Erfundener Skitag. Lenas laufende Abfahrt zählt erst, wenn sie unten ist. */
+const SIMR=[[2,190],[5,560],[4,455],[6,350],[3,300],[4,240],[2,150],[1,70]];
+const SIMG=[['Gruppe Rot',11,38,4900],['Gruppe Grün',10,31,3720],['Gruppe Gelb',12,40,4390],['Gruppe Weiß',9,22,2650],['Gruppe Orange',10,24,2380],['Gruppe Lila',11,19,1990],['Gruppe Grau',10,14,1310]];
+function simRank(w){const S=sim,mk=d=>S.P.map((q,i)=>({p:q.p,runs:SIMR[i][0]+(d&&!i?1:0),points:SIMR[i][1]+(d&&!i?S.R.J.points:0)})),pl=l=>rankRows(l).findIndex(x=>x.p.id==='sim0'),L=mk(S.done);if(S.done)L[0].up=Math.max(0,pl(mk(false))-pl(L));
+  const own={group_id:'own',name:'Gruppe Blau',members:8,runs:L.reduce((a,x)=>a+x.runs,0),points:L.reduce((a,x)=>a+x.points,0)};
+  $('runPill').classList.add('hidden');barOpen('<b style="font-size:16px">🏆 Rangliste</b><div class="mute" style="margin-bottom:8px">'+(S.done?'Lenas Abfahrt ist schon dabei: +'+S.R.J.points+' Fahrpunkte +'+RUNP+' für die Abfahrt.':'Lena ist noch unterwegs. Unten angekommen zählt ihre Abfahrt dazu.')+'</div><div class="seg" style="margin-bottom:6px"><button data-w="me" aria-pressed="'+(w==='me')+'">Gruppe Blau</button><button data-w="all" aria-pressed="'+(w==='all')+'">Alle Gruppen</button></div>'+
+    (w==='all'?groupRankHtml([own,...SIMG.map((g,i)=>({group_id:'g'+i,name:g[0],members:g[1],runs:g[2],points:g[3]}))],'own'):rankHtml(L,'sim0')));
+  $('cbIn').querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>simRank(b.dataset.w))}
+$('simRank').onclick=()=>simRank('me');
 $('simWay').onclick=()=>{$('runPill').classList.add('hidden');replayOpen(sim.R.d.started_at,{piste:'Lenas Abfahrt',p:sim.P[0].p},sim.R.d)};
 $('simSos').onclick=()=>{const S=sim,q=S.P[0],f=S.R.d.analysis.falls[0];S.sos=true;cancelAnimationFrame(S.raf);q.mk.setLatLng(f.ll).setHtml(pinIcon(q.p,false,true)).tip('<b>SOS · '+esc(fullName(q.p))+'</b><br><span class="mute">Simulation · '+esc(whereText(f.ll))+'</span>').open();q.mk.inner.classList.remove('moving');map.easeTo({center:LL(f.ll),zoom:16,offset:[0,-60],duration:800});
   $('simTxt').textContent='Bewegt sich Lena 8 Minuten gar nicht, fragt ihr Handy „Alles ok?“. Ohne Antwort sieht die ganze Gruppe sie so.'};
