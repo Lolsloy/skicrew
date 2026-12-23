@@ -1,25 +1,20 @@
 {
- "v": 22,
+ "v": 23,
  "items": [
   [
-   "🎬",
-   "Deine Abfahrt als 3D-Film",
-   "Die Kamera fliegt deine Abfahrt am Berg nach, mit Tempo, Kilometern und Höhenmetern. Auch Stürze und Stellen zum Üben siehst du darin. Du findest den Knopf „Film“ im Tab Statistik bei jeder Abfahrt."
+   "🏔️",
+   "Neues Skigebiet: Dachstein West",
+   "Gosau, Rußbach und Annaberg sind jetzt zusammen auf der Karte, mit allen Pisten und Liften. Tipp oben auf der Karte auf den Namen vom Skigebiet und wähl „Dachstein West“."
   ],
   [
-   "🔒",
-   "Nur für dich",
-   "Den Film und dein Tempo darin siehst nur du."
+   "🏠",
+   "Heimfahrt mit eigener Talstation",
+   "Dachstein West hat mehrere Talstationen. Der Teamleiter wählt bei der Heimfahrt aus, wo ihr euch trefft."
   ],
   [
-   "⚡",
-   "Karte läuft flüssiger",
-   "Zoomen und Schieben auf der 3D-Karte braucht jetzt weniger Leistung."
-  ],
-  [
-   "❓",
-   "Tour jederzeit starten",
-   "Tipp auf der Karte links auf das Fragezeichen."
+   "👥",
+   "Gruppen in Dachstein West",
+   "Admins können Gruppen für das neue Skigebiet anlegen oder umstellen."
   ]
  ]
 }
